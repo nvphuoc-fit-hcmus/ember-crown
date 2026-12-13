@@ -1271,6 +1271,377 @@
    "desc": "Tốc độ hành quân +10%, sức chứa +5% mỗi cấp"
   }
  },
+ "consumables": {
+  "atk": {
+   "name": "Lệnh Công Kích",
+   "icon": "i_atk",
+   "kind": "buff",
+   "buff": "atk",
+   "v": 0.2,
+   "sec": 1800,
+   "price": 150,
+   "desc": "Toàn quân +20% công trong 30 phút"
+  },
+  "def": {
+   "name": "Khiên Thép Bất Hoại",
+   "icon": "i_def",
+   "kind": "buff",
+   "buff": "def",
+   "v": 0.2,
+   "sec": 1800,
+   "price": 150,
+   "desc": "Toàn quân +20% thủ trong 30 phút"
+  },
+  "hp": {
+   "name": "Huyết Tửu Chiến Binh",
+   "icon": "i_hp",
+   "kind": "buff",
+   "buff": "hp",
+   "v": 0.15,
+   "sec": 1800,
+   "price": 150,
+   "desc": "Toàn quân +15% máu trong 30 phút"
+  },
+  "speed": {
+   "name": "Kèn Hành Quân",
+   "icon": "i_speed",
+   "kind": "buff",
+   "buff": "speed",
+   "v": 0.5,
+   "sec": 1800,
+   "price": 100,
+   "desc": "Tốc độ hành quân +50% trong 30 phút"
+  },
+  "harvest": {
+   "name": "Bùa Mùa Màng",
+   "icon": "i_harvest",
+   "kind": "buff",
+   "buff": "prod",
+   "v": 0.25,
+   "sec": 3600,
+   "price": 200,
+   "desc": "Sản lượng tài nguyên +25% trong 60 phút"
+  },
+  "sp5": {
+   "name": "Đồng Hồ Cát · 5 phút",
+   "icon": "i_hourglass",
+   "kind": "speedup",
+   "sec": 300,
+   "price": 40,
+   "desc": "Rút ngắn 5 phút công việc đang chạy (xây → nghiên cứu → luyện quân)"
+  },
+  "sp60": {
+   "name": "Đồng Hồ Cát · 60 phút",
+   "icon": "i_hourglass",
+   "kind": "speedup",
+   "sec": 3600,
+   "price": 400,
+   "desc": "Rút ngắn 60 phút công việc đang chạy",
+   "hue": "hue-rotate(150deg) saturate(1.6)"
+  },
+  "chest": {
+   "name": "Rương Tài Nguyên",
+   "icon": "i_chest",
+   "kind": "chest",
+   "mult": 1,
+   "price": 250,
+   "desc": "Lương thực, gỗ, vàng theo cấp Lâu Đài"
+  },
+  "chest2": {
+   "name": "Rương Hoàng Gia",
+   "icon": "i_chest2",
+   "kind": "chest",
+   "mult": 3,
+   "gear": true,
+   "extra": 2,
+   "price": 0,
+   "desc": "Tài nguyên ×3, 1 trang bị Sử thi trở lên và 2 vật phẩm buff ngẫu nhiên"
+  }
+ },
+ "bag": {
+  "maxBuffSec": 86400,
+  "priceGrowth": 1.1,
+  "priceCap": 40,
+  "drop": {
+   "camp": 0.25,
+   "raid": 0.3,
+   "bounty": 1.0,
+   "hold": 1.0,
+   "ruin": 1.0
+  },
+  "buffPool": [
+   "atk",
+   "def",
+   "hp",
+   "speed",
+   "harvest",
+   "sp5"
+  ],
+  "start": {
+   "atk": 1,
+   "speed": 1,
+   "sp5": 2
+  }
+ },
+ "events": {
+  "dailyCount": 6,
+  "daily": [
+   {
+    "id": "d_harvest",
+    "text": "Thu hoạch {n} lần",
+    "stat": "harvests",
+    "base": 6,
+    "per": 0.3,
+    "pts": 15
+   },
+   {
+    "id": "d_train",
+    "text": "Luyện {n} binh sĩ",
+    "stat": "trainedAll",
+    "base": 100,
+    "per": 40,
+    "pts": 20
+   },
+   {
+    "id": "d_win",
+    "text": "Thắng {n} trận",
+    "stat": "wins",
+    "base": 3,
+    "per": 0.15,
+    "pts": 20
+   },
+   {
+    "id": "d_upgrade",
+    "text": "Hoàn thành {n} lần xây/nâng cấp",
+    "stat": "upgrades",
+    "base": 2,
+    "per": 0.1,
+    "pts": 15
+   },
+   {
+    "id": "d_gather",
+    "text": "Thu thập tài nguyên {n} lần",
+    "stat": "gathers",
+    "base": 2,
+    "per": 0.1,
+    "pts": 15
+   },
+   {
+    "id": "d_kill",
+    "text": "Hạ {n} quân địch",
+    "stat": "kills",
+    "base": 150,
+    "per": 90,
+    "pts": 20
+   },
+   {
+    "id": "d_use",
+    "text": "Dùng {n} vật phẩm",
+    "stat": "used",
+    "base": 1,
+    "per": 0,
+    "pts": 10
+   },
+   {
+    "id": "d_camp",
+    "text": "Hạ {n} trại quái",
+    "stat": "campWins",
+    "base": 3,
+    "per": 0.1,
+    "pts": 20
+   },
+   {
+    "id": "d_research",
+    "text": "Hoàn thành {n} nghiên cứu",
+    "stat": "researchDone",
+    "base": 1,
+    "per": 0,
+    "pts": 15,
+    "castle": 3
+   }
+  ],
+  "activity": [
+   {
+    "pts": 20,
+    "reward": {
+     "res": 0.5,
+     "bag": [
+      "sp5"
+     ]
+    }
+   },
+   {
+    "pts": 40,
+    "reward": {
+     "res": 0.8,
+     "bag": [
+      "speed"
+     ]
+    }
+   },
+   {
+    "pts": 60,
+    "reward": {
+     "res": 1.0,
+     "bag": [
+      "atk",
+      "def"
+     ]
+    }
+   },
+   {
+    "pts": 80,
+    "reward": {
+     "res": 1.5,
+     "bag": [
+      "sp60"
+     ]
+    }
+   },
+   {
+    "pts": 100,
+    "reward": {
+     "res": 2.0,
+     "bag": [
+      "chest2"
+     ]
+    }
+   }
+  ],
+  "login": [
+   {
+    "res": 0.5,
+    "bag": [
+     "sp5"
+    ]
+   },
+   {
+    "res": 0.6,
+    "bag": [
+     "speed",
+     "harvest"
+    ]
+   },
+   {
+    "res": 0.8,
+    "bag": [
+     "chest"
+    ]
+   },
+   {
+    "res": 1.0,
+    "bag": [
+     "atk",
+     "hp"
+    ]
+   },
+   {
+    "res": 1.2,
+    "bag": [
+     "sp60"
+    ]
+   },
+   {
+    "res": 1.5,
+    "bag": [
+     "def",
+     "chest"
+    ]
+   },
+   {
+    "res": 2.5,
+    "bag": [
+     "chest2"
+    ],
+    "gear": true
+   }
+  ],
+  "weekly": [
+   {
+    "id": "w_hunt",
+    "name": "Tuần Săn Quái",
+    "icon": "💀",
+    "stat": "campPts",
+    "unit": "điểm (mỗi trại = cấp trại)",
+    "desc": "Hạ trại quái trên bản đồ — trại càng cao càng nhiều điểm.",
+    "goals": [
+     10,
+     30,
+     70,
+     140,
+     250
+    ]
+   },
+   {
+    "id": "w_build",
+    "name": "Tuần Kiến Thiết",
+    "icon": "🏗️",
+    "stat": "buildPts",
+    "unit": "điểm (mỗi lần nâng = cấp mới)",
+    "desc": "Nâng cấp công trình — cấp càng cao càng nhiều điểm.",
+    "goals": [
+     20,
+     60,
+     140,
+     260,
+     420
+    ]
+   },
+   {
+    "id": "w_train",
+    "name": "Tuần Luyện Binh",
+    "icon": "⚔️",
+    "stat": "trainPts",
+    "unit": "điểm (mỗi lính = bậc quân)",
+    "desc": "Luyện quân — quân bậc cao cho nhiều điểm hơn.",
+    "goals": [
+     300,
+     900,
+     2000,
+     4000,
+     7000
+    ]
+   }
+  ],
+  "weeklyScale": 0.06,
+  "weeklyReward": [
+   {
+    "res": 1.0,
+    "bag": [
+     "sp5",
+     "speed"
+    ]
+   },
+   {
+    "res": 1.5,
+    "bag": [
+     "atk",
+     "def"
+    ]
+   },
+   {
+    "res": 2.0,
+    "bag": [
+     "chest",
+     "sp60"
+    ]
+   },
+   {
+    "res": 3.0,
+    "bag": [
+     "chest2"
+    ]
+   },
+   {
+    "res": 5.0,
+    "bag": [
+     "chest2",
+     "chest2"
+    ],
+    "gear": true
+   }
+  ]
+ },
  "achievements": [
   {
    "id": "a_up5",
@@ -2823,6 +3194,378 @@
    "reward": {
     "gold": 0
    }
+  },
+  {
+   "id": "q21",
+   "title": "Hầm chứa của Đế Chế",
+   "text": "Nâng Nhà Kho lên cấp 12 — Kho Ngầm giữ tài nguyên khi bị đột kích.",
+   "goal": {
+    "type": "building",
+    "id": "warehouse",
+    "level": 12
+   },
+   "reward": {
+    "food": 5510,
+    "wood": 5510,
+    "gold": 1650,
+    "bag": [
+     "chest"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q22",
+   "title": "Tường thành dày hơn",
+   "text": "Nâng Cổng Thành lên cấp 10 để đủ điều kiện mở rộng Lâu Đài.",
+   "goal": {
+    "type": "building",
+    "id": "gate",
+    "level": 10
+   },
+   "reward": {
+    "food": 5510,
+    "wood": 5510,
+    "gold": 1650,
+    "bag": [
+     "def"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q23",
+   "title": "Pháo Đài Đá vươn cao",
+   "text": "Nâng Lâu Đài lên cấp 12.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 12
+   },
+   "reward": {
+    "food": 8600,
+    "wood": 8600,
+    "gold": 2580,
+    "bag": [
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q24",
+   "title": "Vệ Binh Thép",
+   "text": "Nâng Doanh Trại cấp 11 và luyện 200 Vệ Binh Thép (T2).",
+   "goal": {
+    "type": "trainId",
+    "id": "infantry2",
+    "count": 200
+   },
+   "reward": {
+    "food": 8600,
+    "wood": 8600,
+    "gold": 2580,
+    "bag": [
+     "atk"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q25",
+   "title": "Doanh Trại Tro Thiêu",
+   "text": "Hạ một trại quái cấp 12.",
+   "goal": {
+    "type": "camp",
+    "level": 12
+   },
+   "reward": {
+    "food": 11180,
+    "wood": 11180,
+    "gold": 3350,
+    "bag": [
+     "hp",
+     "chest"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q26",
+   "title": "Học Viện rực sáng",
+   "text": "Đạt tổng 20 cấp nghiên cứu ở Học Viện.",
+   "goal": {
+    "type": "stat",
+    "stat": "rlevels",
+    "count": 20,
+    "go": "research"
+   },
+   "reward": {
+    "food": 11180,
+    "wood": 11180,
+    "gold": 3350,
+    "bag": [
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q27",
+   "title": "Hoàng Thành Hào Nước",
+   "text": "Nâng Lâu Đài lên cấp 15 — mở thợ xây thứ 3.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 15
+   },
+   "reward": {
+    "food": 23620,
+    "wood": 23620,
+    "gold": 7090,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q28",
+   "title": "Dấu chân người xưa",
+   "text": "Thám hiểm cả 6 Di Tích Cổ trên bản đồ.",
+   "goal": {
+    "type": "stat",
+    "stat": "ruins",
+    "count": 6,
+    "go": "ruin"
+   },
+   "reward": {
+    "food": 18900,
+    "wood": 18900,
+    "gold": 5670,
+    "bag": [
+     "speed",
+     "harvest"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q29",
+   "title": "Giữ cửa tro",
+   "text": "Vượt qua đợt 5 của Thử Thách Tro Tàn.",
+   "goal": {
+    "type": "stat",
+    "stat": "bestWave",
+    "count": 5,
+    "go": "trial"
+   },
+   "reward": {
+    "food": 26620,
+    "wood": 26620,
+    "gold": 7980,
+    "bag": [
+     "atk",
+     "def"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q30",
+   "title": "Lãnh Chúa Ngọc Bích",
+   "text": "Nâng Lâu Đài lên cấp 20 — Thành Sao Ngọc Bích.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 20
+   },
+   "reward": {
+    "food": 87720,
+    "wood": 87720,
+    "gold": 26310,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q31",
+   "title": "Xạ Thủ Hoàng Kim",
+   "text": "Nâng Doanh Trại cấp 21 và luyện 300 Thần Tiễn Sương (T3).",
+   "goal": {
+    "type": "trainId",
+    "id": "archer3",
+    "count": 300
+   },
+   "reward": {
+    "food": 98830,
+    "wood": 98830,
+    "gold": 29650,
+    "bag": [
+     "atk",
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q32",
+   "title": "Thành Lũy Hắc Hỏa",
+   "text": "Hạ một trại quái cấp 20.",
+   "goal": {
+    "type": "camp",
+    "level": 20
+   },
+   "reward": {
+    "food": 128470,
+    "wood": 128470,
+    "gold": 38540,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q33",
+   "title": "Bạch Ngọc Cung",
+   "text": "Nâng Lâu Đài lên cấp 25.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 25
+   },
+   "reward": {
+    "food": 325680,
+    "wood": 325680,
+    "gold": 97700,
+    "bag": [
+     "chest2",
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q34",
+   "title": "Săn quái huyền thoại",
+   "text": "Hạ một trại quái cấp 25.",
+   "goal": {
+    "type": "camp",
+    "level": 25
+   },
+   "reward": {
+    "food": 477010,
+    "wood": 477010,
+    "gold": 143100,
+    "bag": [
+     "hp",
+     "def",
+     "atk"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q35",
+   "title": "Long Kỵ Sĩ",
+   "text": "Nâng Doanh Trại cấp 31 và luyện 500 Long Kỵ Sĩ (T4).",
+   "goal": {
+    "type": "trainId",
+    "id": "cavalry4",
+    "count": 500
+   },
+   "reward": {
+    "food": 1362400,
+    "wood": 1362400,
+    "gold": 408720,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q36",
+   "title": "Xích Long Điện",
+   "text": "Nâng Lâu Đài lên cấp 30.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 30
+   },
+   "reward": {
+    "food": 1209230,
+    "wood": 1209230,
+    "gold": 362770,
+    "bag": [
+     "chest2",
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q37",
+   "title": "Diệt Thành Lũy cuối cùng",
+   "text": "Hạ một trại quái cấp 30.",
+   "goal": {
+    "type": "camp",
+    "level": 30
+   },
+   "reward": {
+    "food": 2302450,
+    "wood": 2302450,
+    "gold": 690740,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q38",
+   "title": "Phượng Hoàng Kim Thành",
+   "text": "Nâng Lâu Đài lên cấp 35.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 35
+   },
+   "reward": {
+    "food": 4489780,
+    "wood": 4489780,
+    "gold": 1346930,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q39",
+   "title": "Hoàng Đế Tro Tàn",
+   "text": "Nâng Lâu Đài lên cấp 40 — Vương Miện Tro Tàn.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 40
+   },
+   "reward": {
+    "food": 22226990,
+    "wood": 22226990,
+    "gold": 6668100,
+    "bag": [
+     "chest2",
+     "chest2",
+     "chest2"
+    ]
+   },
+   "chapter": 2
   }
  ]
 }

@@ -246,6 +246,67 @@ raid = {"after": "thorn", "intervalSec": 300, "firstSec": 90, "warnSec": 25, "ar
 researchCost = {"base": {"food": 500, "wood": 500, "gold": 150}, "growth": 1.9, "time": 20, "timeGrowth": 1.55, "knee": 5, "growth2": 1.32, "timeGrowth2": 1.16}
 heroXp = {"base": 60, "growth": 1.5, "growth2": 1.17, "max": 40, "marchPerLevel": 25}
 
+# ----- Vật phẩm tiêu hao (v2.1) -----
+# buff: kiểu → giá trị, thời gian (giây). Dùng lại cùng loại = cộng dồn thời gian (tối đa 24 giờ).
+consumables = {
+    "atk":     {"name": "Lệnh Công Kích", "icon": "i_atk", "kind": "buff", "buff": "atk", "v": 0.20, "sec": 1800, "price": 150,
+                "desc": "Toàn quân +20% công trong 30 phút"},
+    "def":     {"name": "Khiên Thép Bất Hoại", "icon": "i_def", "kind": "buff", "buff": "def", "v": 0.20, "sec": 1800, "price": 150,
+                "desc": "Toàn quân +20% thủ trong 30 phút"},
+    "hp":      {"name": "Huyết Tửu Chiến Binh", "icon": "i_hp", "kind": "buff", "buff": "hp", "v": 0.15, "sec": 1800, "price": 150,
+                "desc": "Toàn quân +15% máu trong 30 phút"},
+    "speed":   {"name": "Kèn Hành Quân", "icon": "i_speed", "kind": "buff", "buff": "speed", "v": 0.50, "sec": 1800, "price": 100,
+                "desc": "Tốc độ hành quân +50% trong 30 phút"},
+    "harvest": {"name": "Bùa Mùa Màng", "icon": "i_harvest", "kind": "buff", "buff": "prod", "v": 0.25, "sec": 3600, "price": 200,
+                "desc": "Sản lượng tài nguyên +25% trong 60 phút"},
+    "sp5":     {"name": "Đồng Hồ Cát · 5 phút", "icon": "i_hourglass", "kind": "speedup", "sec": 300, "price": 40,
+                "desc": "Rút ngắn 5 phút công việc đang chạy (xây → nghiên cứu → luyện quân)"},
+    "sp60":    {"name": "Đồng Hồ Cát · 60 phút", "icon": "i_hourglass", "kind": "speedup", "sec": 3600, "price": 400,
+                "desc": "Rút ngắn 60 phút công việc đang chạy", "hue": "hue-rotate(150deg) saturate(1.6)"},
+    "chest":   {"name": "Rương Tài Nguyên", "icon": "i_chest", "kind": "chest", "mult": 1, "price": 250,
+                "desc": "Lương thực, gỗ, vàng theo cấp Lâu Đài"},
+    "chest2":  {"name": "Rương Hoàng Gia", "icon": "i_chest2", "kind": "chest", "mult": 3, "gear": True, "extra": 2, "price": 0,
+                "desc": "Tài nguyên ×3, 1 trang bị Sử thi trở lên và 2 vật phẩm buff ngẫu nhiên"},
+}
+bag = {"maxBuffSec": 86400, "priceGrowth": 1.1, "priceCap": 40,
+       "drop": {"camp": 0.25, "raid": 0.3, "bounty": 1.0, "hold": 1.0, "ruin": 1.0},
+       "buffPool": ["atk", "def", "hp", "speed", "harvest", "sp5"],
+       "start": {"atk": 1, "speed": 1, "sp5": 2}}
+
+# ----- Sự kiện ngày / tuần (v2.1) -----
+events = {
+    "dailyCount": 6,
+    "daily": [
+        {"id": "d_harvest", "text": "Thu hoạch {n} lần", "stat": "harvests", "base": 6, "per": 0.3, "pts": 15},
+        {"id": "d_train", "text": "Luyện {n} binh sĩ", "stat": "trainedAll", "base": 100, "per": 40, "pts": 20},
+        {"id": "d_win", "text": "Thắng {n} trận", "stat": "wins", "base": 3, "per": 0.15, "pts": 20},
+        {"id": "d_upgrade", "text": "Hoàn thành {n} lần xây/nâng cấp", "stat": "upgrades", "base": 2, "per": 0.1, "pts": 15},
+        {"id": "d_gather", "text": "Thu thập tài nguyên {n} lần", "stat": "gathers", "base": 2, "per": 0.1, "pts": 15},
+        {"id": "d_kill", "text": "Hạ {n} quân địch", "stat": "kills", "base": 150, "per": 90, "pts": 20},
+        {"id": "d_use", "text": "Dùng {n} vật phẩm", "stat": "used", "base": 1, "per": 0, "pts": 10},
+        {"id": "d_camp", "text": "Hạ {n} trại quái", "stat": "campWins", "base": 3, "per": 0.1, "pts": 20},
+        {"id": "d_research", "text": "Hoàn thành {n} nghiên cứu", "stat": "researchDone", "base": 1, "per": 0, "pts": 15, "castle": 3}],
+    "activity": [
+        {"pts": 20, "reward": {"res": 0.5, "bag": ["sp5"]}},
+        {"pts": 40, "reward": {"res": 0.8, "bag": ["speed"]}},
+        {"pts": 60, "reward": {"res": 1.0, "bag": ["atk", "def"]}},
+        {"pts": 80, "reward": {"res": 1.5, "bag": ["sp60"]}},
+        {"pts": 100, "reward": {"res": 2.0, "bag": ["chest2"]}}],
+    "login": [
+        {"res": 0.5, "bag": ["sp5"]}, {"res": 0.6, "bag": ["speed", "harvest"]}, {"res": 0.8, "bag": ["chest"]},
+        {"res": 1.0, "bag": ["atk", "hp"]}, {"res": 1.2, "bag": ["sp60"]}, {"res": 1.5, "bag": ["def", "chest"]}, {"res": 2.5, "bag": ["chest2"], "gear": True}],
+    "weekly": [
+        {"id": "w_hunt", "name": "Tuần Săn Quái", "icon": "💀", "stat": "campPts", "unit": "điểm (mỗi trại = cấp trại)",
+         "desc": "Hạ trại quái trên bản đồ — trại càng cao càng nhiều điểm.", "goals": [10, 30, 70, 140, 250]},
+        {"id": "w_build", "name": "Tuần Kiến Thiết", "icon": "🏗️", "stat": "buildPts", "unit": "điểm (mỗi lần nâng = cấp mới)",
+         "desc": "Nâng cấp công trình — cấp càng cao càng nhiều điểm.", "goals": [20, 60, 140, 260, 420]},
+        {"id": "w_train", "name": "Tuần Luyện Binh", "icon": "⚔️", "stat": "trainPts", "unit": "điểm (mỗi lính = bậc quân)",
+         "desc": "Luyện quân — quân bậc cao cho nhiều điểm hơn.", "goals": [300, 900, 2000, 4000, 7000]}],
+    "weeklyScale": 0.06,
+    "weeklyReward": [{"res": 1.0, "bag": ["sp5", "speed"]}, {"res": 1.5, "bag": ["atk", "def"]}, {"res": 2.0, "bag": ["chest", "sp60"]},
+                     {"res": 3.0, "bag": ["chest2"]}, {"res": 5.0, "bag": ["chest2", "chest2"], "gear": True}],
+}
+
 # ----- Kẻ địch trên bản đồ -----
 def camp_army(L):
     n = round(55 * 1.29 ** (min(L, 10) - 1) * 1.18 ** max(0, L - 10))
@@ -368,10 +429,41 @@ quests = [
     q("q20", "Vương Miện Tro Tàn", "Tiêu diệt Hắc Long Vyrmax và thắp lại Lửa Mẹ.", {"type": "stronghold", "id": "citadel"},
       {"gold": 0}),
 ]
+CHAPTER2_FROM = len(quests)
+# ----- Chương 2: Đế Chế Trỗi Dậy (v2.1) — dẫn người chơi từ Lâu Đài 10 tới 40 -----
+def rw(L, m=1.0, bag=None):
+    base = 400 * 1.3 ** (L - 1)
+    r = {"food": int(round(base * m, -1)), "wood": int(round(base * m, -1)), "gold": int(round(base * m * 0.3, -1))}
+    if bag: r["bag"] = bag
+    return r
+ch2 = [
+    ("Hầm chứa của Đế Chế", "Nâng Nhà Kho lên cấp 12 — Kho Ngầm giữ tài nguyên khi bị đột kích.", {"type": "building", "id": "warehouse", "level": 12}, rw(11, 1.0, ["chest"])),
+    ("Tường thành dày hơn", "Nâng Cổng Thành lên cấp 10 để đủ điều kiện mở rộng Lâu Đài.", {"type": "building", "id": "gate", "level": 10}, rw(11, 1.0, ["def"])),
+    ("Pháo Đài Đá vươn cao", "Nâng Lâu Đài lên cấp 12.", {"type": "building", "id": "castle", "level": 12}, rw(12, 1.2, ["sp60"])),
+    ("Vệ Binh Thép", "Nâng Doanh Trại cấp 11 và luyện 200 Vệ Binh Thép (T2).", {"type": "trainId", "id": "infantry2", "count": 200}, rw(12, 1.2, ["atk"])),
+    ("Doanh Trại Tro Thiêu", "Hạ một trại quái cấp 12.", {"type": "camp", "level": 12}, rw(13, 1.2, ["hp", "chest"])),
+    ("Học Viện rực sáng", "Đạt tổng 20 cấp nghiên cứu ở Học Viện.", {"type": "stat", "stat": "rlevels", "count": 20, "go": "research"}, rw(13, 1.2, ["sp60"])),
+    ("Hoàng Thành Hào Nước", "Nâng Lâu Đài lên cấp 15 — mở thợ xây thứ 3.", {"type": "building", "id": "castle", "level": 15}, rw(15, 1.5, ["chest2"])),
+    ("Dấu chân người xưa", "Thám hiểm cả 6 Di Tích Cổ trên bản đồ.", {"type": "stat", "stat": "ruins", "count": 6, "go": "ruin"}, rw(15, 1.2, ["speed", "harvest"])),
+    ("Giữ cửa tro", "Vượt qua đợt 5 của Thử Thách Tro Tàn.", {"type": "stat", "stat": "bestWave", "count": 5, "go": "trial"}, rw(16, 1.3, ["atk", "def"])),
+    ("Lãnh Chúa Ngọc Bích", "Nâng Lâu Đài lên cấp 20 — Thành Sao Ngọc Bích.", {"type": "building", "id": "castle", "level": 20}, rw(20, 1.5, ["chest2"])),
+    ("Xạ Thủ Hoàng Kim", "Nâng Doanh Trại cấp 21 và luyện 300 Thần Tiễn Sương (T3).", {"type": "trainId", "id": "archer3", "count": 300}, rw(21, 1.3, ["atk", "sp60"])),
+    ("Thành Lũy Hắc Hỏa", "Hạ một trại quái cấp 20.", {"type": "camp", "level": 20}, rw(22, 1.3, ["chest2"])),
+    ("Bạch Ngọc Cung", "Nâng Lâu Đài lên cấp 25.", {"type": "building", "id": "castle", "level": 25}, rw(25, 1.5, ["chest2", "sp60"])),
+    ("Săn quái huyền thoại", "Hạ một trại quái cấp 25.", {"type": "camp", "level": 25}, rw(27, 1.3, ["hp", "def", "atk"])),
+    ("Long Kỵ Sĩ", "Nâng Doanh Trại cấp 31 và luyện 500 Long Kỵ Sĩ (T4).", {"type": "trainId", "id": "cavalry4", "count": 500}, rw(31, 1.3, ["chest2"])),
+    ("Xích Long Điện", "Nâng Lâu Đài lên cấp 30.", {"type": "building", "id": "castle", "level": 30}, rw(30, 1.5, ["chest2", "chest2"])),
+    ("Diệt Thành Lũy cuối cùng", "Hạ một trại quái cấp 30.", {"type": "camp", "level": 30}, rw(33, 1.3, ["chest2"])),
+    ("Phượng Hoàng Kim Thành", "Nâng Lâu Đài lên cấp 35.", {"type": "building", "id": "castle", "level": 35}, rw(35, 1.5, ["chest2", "sp60", "sp60"])),
+    ("Hoàng Đế Tro Tàn", "Nâng Lâu Đài lên cấp 40 — Vương Miện Tro Tàn.", {"type": "building", "id": "castle", "level": 40}, rw(40, 2.0, ["chest2", "chest2", "chest2"])),
+]
+for k, (t, txt, g, r) in enumerate(ch2):
+    quests.append(q(f"q{21 + k}", t, txt, g, r))
+for qq in quests[CHAPTER2_FROM:]: qq["chapter"] = 2
 
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
-        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
+        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
         "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":
