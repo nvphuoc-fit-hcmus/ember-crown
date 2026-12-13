@@ -146,7 +146,7 @@
       camControls(this, W, H);
       const cam = this.cameras.main;
       cam.setZoom(Math.max(this._minZoom, Math.min(0.9, this.scale.width / 1500)));
-      cam.centerOn(W / 2, H * 0.44);
+      cam.centerOn(this.pos ? 1700 * W / 3400 : W / 2, 980 * H / 2271);
       // ánh nắng + bóng mây trôi
       bg.setTint(0xfff4e2);   // nắng ấm: tint trực tiếp, không phủ thêm lớp
       this.clouds = [];
@@ -157,6 +157,7 @@
       // đom đóm / tàn lửa
       this.add.particles(0, 0, 'spark', { x: { min: 0, max: W }, y: { min: 0, max: H }, lifespan: 4000, speedY: { min: -12, max: -4 }, speedX: { min: -6, max: 6 },
         scale: { start: 0.35, end: 0 }, alpha: { start: 0.7, end: 0 }, tint: [0xffd27a, 0xfff2b0], frequency: 260, blendMode: 'ADD' }).setDepth(5001);
+      this.drawZones();
       this.slots = {};
       for (const id in D.buildings) this.makeSlot(id);
       this.walkers = [];
@@ -169,13 +170,31 @@
       this.events.once('shutdown', () => { this._h.forEach(([e, f]) => { G.listeners[e] = (G.listeners[e] || []).filter(x => x !== f); }); Scenes.city = null; });
     }
     pos(id) {
-      const p = D.buildings[id].plot;
-      return [this.W / 2 + p[0] * 170, this.H * 0.42 + p[1] * 111];
+      const b = D.buildings[id]; if (b.pos) return [b.pos[0] * this.W / 3400, b.pos[1] * this.H / 2271];
+      const p = b.plot; return [this.W / 2 + p[0] * 170, this.H * 0.42 + p[1] * 111];
+    }
+    // khu chức năng: nền màu nhẹ + viền nét đứt + biển tên
+    drawZones() {
+      for (const z of D.cityZones || []) {
+        const col = parseInt(z.color), key = 'tx_zone_' + z.id;
+        bake(this, key, g => {
+          g.fillStyle(col, 0.07); g.fillRoundedRect(0, 0, z.w, z.h, 60);
+          g.lineStyle(5, col, 0.45);
+          // viền nét đứt
+          const seg = 34, gap = 22, r = 60, pts = [];
+          const path = [[r, 0, z.w - r, 0], [z.w, r, z.w, z.h - r], [z.w - r, z.h, r, z.h], [0, z.h - r, 0, r]];
+          for (const [x0, y0, x1, y1] of path) { const L = Math.hypot(x1 - x0, y1 - y0); for (let t = 0; t < L; t += seg + gap) { const t2 = Math.min(L, t + seg); g.lineBetween(x0 + (x1 - x0) * t / L, y0 + (y1 - y0) * t / L, x0 + (x1 - x0) * t2 / L, y0 + (y1 - y0) * t2 / L); } }
+          for (const [cx, cy, a0] of [[r, r, 180], [z.w - r, r, 270], [z.w - r, z.h - r, 0], [r, z.h - r, 90]]) { g.beginPath(); g.arc(cx, cy, r, Phaser.Math.DegToRad(a0), Phaser.Math.DegToRad(a0 + 90)); g.strokePath(); }
+        }, 0, 0, z.w + 4, z.h + 4);
+        this.add.image(z.x, z.y, key).setOrigin(0).setDepth(1);
+        const ban = label(this, z.x + z.w / 2, z.id === 'royal' ? z.y + z.h - 2 : z.y + 4, `${z.icon} ${z.name}`, { size: 34, bg: '#1b130be6', stroke: 3, color: '#ffe3a3' }).setDepth(8800);
+        ban.setInteractive({ useHandCursor: true }).on('pointerup', () => { if (!this._dragged) UI.openZone(z.id); });
+      }
     }
     makeSlot(id) {
       const [x, y] = this.pos(id), b = D.buildings[id];
       const c = this.add.container(x, y).setDepth(y);
-      const w = id === 'castle' ? 340 : 250;
+      const w = id === 'castle' ? 520 : 240;
       const img = this.add.image(0, 0, id === 'castle' ? F.look(G.s.b.castle || 1).img : b.img).setOrigin(0.5, 0.72);
       img.setScale(w / img.width);
       // ô đất trống
@@ -247,7 +266,7 @@
       if (id === 'castle') {
         const lk = F.look(Math.max(1, L)), li = D.castleLooks.indexOf(lk);
         if (s.img.texture.key !== lk.img) s.img.setTexture(lk.img);
-        s.baseScale = (300 + 26 * li) / s.img.width; s._L = -1;
+        s.baseScale = (470 + 32 * li) / s.img.width; s._L = -1;
       }
       const sc = s.baseScale * (1 + (id === 'castle' ? 0.004 : 0.012) * Math.max(0, L - 1));
       if (s._L !== L) { s._L = L; s.img.setScale(sc); s.baseScale2 = sc; }

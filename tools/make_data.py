@@ -273,6 +273,23 @@ bag = {"maxBuffSec": 86400, "priceGrowth": 1.1, "priceCap": 40,
        "buffPool": ["atk", "def", "hp", "speed", "harvest", "sp5"],
        "start": {"atk": 1, "speed": 1, "sp5": 2}}
 
+# ----- Quy hoạch thành (v2.2): toạ độ tuyệt đối trên nền 3400×2271, chia khu -----
+cityLayout = {
+    "castle": [1700, 1010], "tavern": [1700, 1440], "gate": [1700, 1720],
+    "watch": [790, 900], "barracks": [1120, 900], "hospital": [790, 1240], "forge": [1120, 1240],
+    "warehouse": [2280, 900], "market": [2610, 900], "mine": [2280, 1240], "mine2": [2610, 1240], "mine3": [2945, 1070],
+    "farm": [560, 450], "farm2": [890, 410], "farm3": [1220, 450], "farm4": [430, 700],
+    "sawmill": [2840, 450], "sawmill2": [2510, 410], "sawmill3": [2180, 450], "sawmill4": [2970, 700],
+}
+for bid, pos in cityLayout.items(): buildings[bid]["pos"] = pos
+cityZones = [
+    {"id": "royal", "name": "Hoàng Cung", "icon": "👑", "x": 1400, "y": 620, "w": 600, "h": 1220, "color": "0xffc24a"},
+    {"id": "military", "name": "Khu Quân Sự", "icon": "⚔️", "x": 610, "y": 700, "w": 690, "h": 700, "color": "0xe0503a"},
+    {"id": "trade", "name": "Thương Khố & Mỏ Vàng", "icon": "💰", "x": 2100, "y": 700, "w": 1030, "h": 700, "color": "0xffd34a"},
+    {"id": "farms", "name": "Đồng Lúa", "icon": "🌾", "x": 260, "y": 200, "w": 1150, "h": 640, "color": "0x9be07a"},
+    {"id": "woods", "name": "Rừng Gỗ", "icon": "🪵", "x": 1990, "y": 200, "w": 1150, "h": 640, "color": "0x7ac0ff"},
+]
+
 # ----- Sự kiện ngày / tuần (v2.1) -----
 events = {
     "dailyCount": 6,
@@ -501,7 +518,7 @@ sidequests = [
 
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
-        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "sidequests": sidequests, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
+        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "sidequests": sidequests, "cityZones": cityZones, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
         "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":

@@ -29,6 +29,9 @@
       $('#btn-chores').onclick = () => { snd('click'); UI.openChores(); };
       $('#btn-bag').onclick = () => { snd('click'); UI.openBag(); };
       $('#btn-ev').onclick = () => { snd('click'); UI.openEvents(); };
+      G.on('harvestAll', (got, n) => { snd('coin'); UI.toast(`🌾 Thu ${n} công trình: ${resHtml(got)}`); for (const r in got) UI.bump(r, got[r]); UI.refresh(); if (Scenes.city) Scenes.city.updBubbles(); });
+      G.on('quickUp', st => { if (!st.length) return UI.toast(G.s.queue.length >= F.builders() ? `Cả ${F.builders()} thợ xây đang bận` : 'Không có công trình nào đủ điều kiện/tài nguyên để nâng', true);
+        snd('build'); UI.toast(`⚡ Bắt đầu nâng: ${st.map(x => `${D.buildings[x.id].name} → ${x.to}`).join(', ')}`); UI.refresh(); });
       G.on('bag', (id, n) => { UI._bagNew = true; });
       G.on('used', (id, got) => { const c = D.consumables[id]; snd(c.kind === 'chest' ? 'coin' : 'levelup');
         UI.toast(c.kind === 'chest' ? `🎁 Mở ${c.name}: ${resHtml(got)}${got.item ? ' + trang bị ' + esc(got.item.name) : ''}${got.bag ? ' + ' + got.bag.map(b => D.consumables[b].name).join(', ') : ''}`
@@ -156,7 +159,7 @@
         e.querySelector('small').textContent = '/' + fmt(cap);
       }
       $('#power').textContent = '⚔️ ' + fmt(F.power());
-      UI.renderBuffs();
+      UI.renderBuffs(); UI.renderQuickBar();
       const evb = $('#btn-ev'); if (evb) { evb.classList.toggle('hidden', !(s.ev && s.ev.daily)); const n = G.eventsReady(), ed = $('#evdot'); ed.textContent = n; ed.classList.toggle('hidden', !n); }
       const bd = $('#bagdot'); if (bd) { const n = Object.values(s.bag || {}).reduce((a, b) => a + b, 0); bd.textContent = n; bd.classList.toggle('hidden', !UI._bagNew || !n); }
       $('#btn-mute').textContent = s.muted ? '🔇' : '🔊';
@@ -419,6 +422,49 @@
           ${i.max || lock ? '' : `<button class="btn sm ${i.reason ? 'off' : ''}" data-rs="${id}">Nghiên cứu</button>`}</div>`;
       }).join('');
       return `<div class="sub">Học Viện của Lâu Đài: mỗi lần chỉ nghiên cứu một hạng mục. Hiệu quả áp ngay cho mọi trận và sản lượng.</div>${job}<div class="list">${rows}</div>`;
+    },
+    zoneBuildings(zid) {
+      const z = D.cityZones.find(x => x.id === zid);
+      return Object.keys(D.buildings).filter(id => { const p = D.buildings[id].pos; return p && p[0] >= z.x && p[0] <= z.x + z.w && p[1] >= z.y && p[1] <= z.y + z.h; });
+    },
+    openZone(zid) {
+      const z = D.cityZones.find(x => x.id === zid);
+      UI.open(() => {
+        const s = G.s, ids = UI.zoneBuildings(zid);
+        const rows = ids.map(id => { const b = D.buildings[id], L = s.b[id] || 0, i = G.upgradeInfo(id), q = s.queue.find(x => x.id === id);
+          return `<div class="bitem"><div class="bic" data-open="${id}" style="cursor:pointer"><img src="${IMG(id === 'castle' ? F.look(Math.max(1, L)).img : b.img)}" style="width:46px;height:46px;object-fit:contain"></div>
+            <div class="bt"><b>${b.name} <span class="tag">${L ? 'Cấp ' + L : 'Chưa xây'}</span></b><small>${q ? `🔨 Đang nâng lên ${q.to} · ${fmtT((q.end - G.now()) / 1000)}` : i.max ? 'Đã tối đa' : i.reason ? i.reason : `${costHtml(i.cost)} · ⏱ ${fmtT(i.time)}`}</small></div>
+            ${q || i.max ? '' : `<button class="btn sm ${i.reason ? 'off' : ''}" data-zup="${id}">${L ? 'Nâng' : 'Xây'}</button>`}</div>`; }).join('');
+        const tot = ids.reduce((a, id) => a + (s.b[id] || 0), 0);
+        return `<h3>${z.icon} ${z.name}</h3><div class="sub">${ids.length} công trình · tổng cấp ${tot} · thợ rảnh ${F.builders() - s.queue.length}/${F.builders()}</div>
+          <div class="actions" style="margin:6px 0"><button class="btn blue sm" id="zq-all">⚡ Nâng cả khu (cấp thấp trước)</button></div><div class="bag">${rows}</div>`;
+      });
+      UI.cur.bind = p => {
+        p.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { UI.close(); UI.openBuilding(b.dataset.open); });
+        p.querySelectorAll('[data-zup]').forEach(b => b.onclick = () => { const r = G.upgrade(b.dataset.zup); if (!r.ok) UI.toast(r.msg, true); else snd('build'); UI.rerender(); });
+        p.querySelector('#zq-all').onclick = () => {
+          const ids = UI.zoneBuildings(zid).sort((a, b) => (G.s.b[a] || 0) - (G.s.b[b] || 0)), st = [];
+          for (const id of ids) { if (G.s.queue.length >= F.builders()) break; if (!G.upgradeInfo(id).reason) { G.upgrade(id); st.push(D.buildings[id].name); } }
+          if (st.length) { snd('build'); UI.toast(`⚡ ${z.name}: nâng ${st.join(', ')}`); } else UI.toast(G.s.queue.length >= F.builders() ? 'Thợ xây đang bận hết' : 'Không công trình nào trong khu đủ điều kiện', true);
+          UI.rerender();
+        };
+      };
+    },
+    // ---------- thanh thao tác nhanh (thành) ----------
+    renderQuickBar() {
+      let el = $('#quickbar'); const show = UI.mode === 'city' && G.s && G.s.quest >= 2;
+      if (!show) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement('div'); el.id = 'quickbar'; $('#ui').appendChild(el);
+        el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snd('click');
+          if (b.id === 'qk-harv') { const r = G.harvestAll(); if (!r.n) UI.toast(r.full ? '📦 Kho đã đầy!' : 'Chưa có gì để thu', true); }
+          if (b.id === 'qk-up') G.quickUpgrade();
+          if (b.id === 'qk-auto') { G.setAuto(!G.s.autoBuild); UI.toast(G.s.autoBuild ? '🤖 Tự động xây: BẬT — thợ rảnh sẽ tự nâng theo thứ tự ưu tiên, kể cả khi bạn rời game' : '🤖 Tự động xây: TẮT'); }
+          UI.refresh(); }); }
+      const pend = G.prodIds().reduce((a, id) => a + (G.pendingOf(id) >= 1 && !G.s.queue.find(q => q.id === id) ? 1 : 0), 0), free = F.builders() - G.s.queue.length;
+      const html = `<button id="qk-harv" class="${pend ? 'hot' : ''}"><span>🌾</span>Thu tất cả${pend ? `<i>${pend}</i>` : ''}</button>
+        <button id="qk-up" class="${free > 0 ? 'hot' : ''}"><span>⚡</span>Nâng cấp nhanh${free > 0 ? `<i>${free}</i>` : ''}</button>
+        <button id="qk-auto" class="${G.s.autoBuild ? 'on' : ''}"><span>🤖</span>Tự động ${G.s.autoBuild ? 'BẬT' : 'TẮT'}</button>`;
+      if (el._h !== html) { el._h = html; el.innerHTML = html; }
     },
     // ---------- sự kiện ngày / tuần ----------
     gotHtml(got) { const p = [resHtml(got)]; if (got.bag && got.bag.length) p.push(got.bag.map(b => D.consumables[b].name).join(', ')); if (got.item) p.push('🎁 ' + esc(got.item.name)); return p.filter(Boolean).join(' + '); },

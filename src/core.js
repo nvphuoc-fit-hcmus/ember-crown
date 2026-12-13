@@ -171,7 +171,7 @@
       const away = (Date.now() - s.t) / 1000;
       const snap = { b: Object.assign({}, s.b), pend: Object.assign({}, s.pending || {}), trained: Object.values(s.stats.trained).reduce((a, b) => a + b, 0),
                      reps: s.reports.length ? s.reports[0].id : null, research: Object.assign({}, s.research || {}), marches: s.marches.length };
-      this.tick(true);
+      this.offlineCatch();
       if (away > 60) {
         const built = Object.keys(s.b).filter(k => s.b[k] > (snap.b[k] || 0)).map(k => ({ id: k, to: s.b[k] }));
         const res = {}; for (const id in s.pending) { const e = D.buildings[id].effect; if (e.res) res[e.res] = (res[e.res] || 0) + Math.max(0, s.pending[id] - (snap.pend[id] || 0)); }
@@ -261,6 +261,7 @@
       if (!offline && !(typeof document !== 'undefined' && document.hidden)) this.raidTick(t);
       this.checkQuest();
       this.eventsTick(t);
+      if (!offline && s.autoBuild && (this._autoAt || 0) < t) { this._autoAt = t + 1500; this.autoStep(); }
       this.checkAch(offline);
       this.emit('tick', dt);
     },
@@ -328,6 +329,53 @@
       else if (this.s.queue.length >= F.builders()) info.reason = `Cả ${F.builders()} thợ xây đang bận`;
       else if (!this.canPay(info.cost)) info.reason = 'Không đủ tài nguyên';
       return info;
+    },
+    // ----- thao tác nhanh (v2.2) -----
+    harvestAll(silent) {
+      const got = {}; let n = 0, full = false;
+      for (const id of this.prodIds()) { if (!(this.pendingOf(id) >= 1) || this.s.queue.find(q => q.id === id)) continue; const r = this.harvest(id); if (!r) continue; if (r.got) { got[r.res] = (got[r.res] || 0) + r.got; n++; } if (r.full) full = true; }
+      if (!silent && n) this.emit('harvestAll', got, n);
+      return { got, n, full };
+    },
+    // thứ tự ưu tiên: Lâu Đài → (điều kiện của Lâu Đài) → Cổng Thành → Nhà Kho → Doanh Trại → còn lại theo cấp thấp trước
+    buildOrder() {
+      const s = this.s, head = ['castle'];
+      for (const r of F.castleReqs((s.b.castle || 1) + 1)) if ((s.b[r.id] || 0) < r.lv && !head.includes(r.id)) head.push(r.id);
+      for (const id of ['gate', 'warehouse', 'barracks']) if (!head.includes(id)) head.push(id);
+      const rest = Object.keys(D.buildings).filter(id => !head.includes(id)).sort((a, b) => (s.b[a] || 0) - (s.b[b] || 0) || (D.buildings[a].effect.type === 'prod' ? -1 : 1));
+      return head.concat(rest);
+    },
+    quickUpgrade(silent) {
+      const s = this.s, started = []; let harvested = false;
+      for (let guard = 0; guard < 8 && s.queue.length < F.builders(); guard++) {
+        let picked = null, poor = false;
+        for (const id of this.buildOrder()) {
+          if (s.queue.find(q => q.id === id)) continue;
+          const i = this.upgradeInfo(id);
+          if (!i.reason) { picked = id; break; }
+          if (i.reason === 'Không đủ tài nguyên') poor = true;
+        }
+        if (!picked && poor && !harvested) { harvested = true; this.harvestAll(true); continue; }
+        if (!picked) break;
+        const to = (s.b[picked] || 0) + 1; this.upgrade(picked); started.push({ id: picked, to });
+      }
+      if (!silent) this.emit('quickUp', started);
+      return started;
+    },
+    setAuto(on) { this.s.autoBuild = !!on; this.save(); if (on) this.quickUpgrade(true); this.emit('queue'); },
+    autoStep() { if (this.s.autoBuild && this.s.queue.length < F.builders()) this.quickUpgrade(true); },
+    // vắng mặt khi bật Tự động xây: tua từng mốc xây xong để xây nối tiếp
+    offlineCatch() {
+      const s = this.s, w0 = this.warp || 0, T = Date.now() + w0;
+      if (!s.autoBuild) { this.tick(true); return; }
+      let vt = s.t;
+      for (let k = 0; k < 600; k++) {
+        this.warp = w0 + (vt - T); this.tick(true); this.autoStep();
+        const nx = Math.min(...s.queue.map(q => q.end));
+        if (!isFinite(nx) || nx >= T) break;
+        vt = Math.max(nx + 1, vt + 1000);
+      }
+      this.warp = w0; this.tick(true); this.autoStep();
     },
     upgrade(bid) {
       const i = this.upgradeInfo(bid);
