@@ -2357,6 +2357,295 @@
    "color": "0x7ac0ff"
   }
  ],
+ "vip": {
+  "max": 30,
+  "freeMax": 8,
+  "pts": [
+   0,
+   100,
+   300,
+   600,
+   1000,
+   1600,
+   2400,
+   3500,
+   5000,
+   6600,
+   8700,
+   11500,
+   15200,
+   20100,
+   26500,
+   35000,
+   46200,
+   61000,
+   80500,
+   106300,
+   140300,
+   185200,
+   244500,
+   322700,
+   426000,
+   562300,
+   742200,
+   979700,
+   1293200,
+   1707000,
+   2253200
+  ],
+  "perLevel": {
+   "atk": 0.005,
+   "def": 0.005,
+   "hp": 0.004,
+   "build": 0.01,
+   "train": 0.01
+  },
+  "builderAt": [
+   6,
+   18
+  ],
+  "marchAt": [
+   10,
+   22
+  ],
+  "freeSpeedSecBase": 15,
+  "freeSpeedSecPer": 60,
+  "dailyGemsFrom": 5,
+  "dailyGemsPer": 4,
+  "free": {
+   "login": 40,
+   "streakPer": 5,
+   "streakMax": 30,
+   "activity100": 25,
+   "weekly": 30,
+   "side": 10
+  }
+ },
+ "gems": {
+  "start": 50,
+  "speedPerMin": 1,
+  "vipChest": 300
+ },
+ "topup": [
+  {
+   "id": "p1",
+   "gems": 60,
+   "vip": 60,
+   "price": "22.000₫",
+   "bonus": 0
+  },
+  {
+   "id": "p2",
+   "gems": 300,
+   "vip": 300,
+   "price": "109.000₫",
+   "bonus": 30
+  },
+  {
+   "id": "p3",
+   "gems": 980,
+   "vip": 980,
+   "price": "349.000₫",
+   "bonus": 120
+  },
+  {
+   "id": "p4",
+   "gems": 1980,
+   "vip": 1980,
+   "price": "699.000₫",
+   "bonus": 300
+  },
+  {
+   "id": "p5",
+   "gems": 3280,
+   "vip": 3280,
+   "price": "1.099.000₫",
+   "bonus": 600
+  },
+  {
+   "id": "p6",
+   "gems": 6480,
+   "vip": 6480,
+   "price": "2.199.000₫",
+   "bonus": 1600
+  }
+ ],
+ "gemShop": [
+  {
+   "id": "g_chest2",
+   "item": "chest2",
+   "gems": 300
+  },
+  {
+   "id": "g_sp60",
+   "item": "sp60",
+   "gems": 50
+  },
+  {
+   "id": "g_atk",
+   "item": "atk",
+   "gems": 40
+  },
+  {
+   "id": "g_def",
+   "item": "def",
+   "gems": 40
+  },
+  {
+   "id": "g_hp",
+   "item": "hp",
+   "gems": 40
+  },
+  {
+   "id": "g_speed",
+   "item": "speed",
+   "gems": 30
+  }
+ ],
+ "avatars": [
+  "h_aldric",
+  "h_sylra",
+  "h_morwen",
+  "h_maren",
+  "u_infantry4",
+  "u_archer4",
+  "u_cavalry4",
+  "u_mage4",
+  "u_infantry3",
+  "u_archer3",
+  "u_mage3",
+  "u_cavalry3",
+  "e_gorthak",
+  "e_dragon"
+ ],
+ "frames": [
+  {
+   "id": "wood",
+   "name": "Khung Gỗ",
+   "need": null,
+   "css": "linear-gradient(135deg,#8a6236,#4a321c)"
+  },
+  {
+   "id": "bronze",
+   "name": "Khung Đồng",
+   "need": {
+    "castle": 10
+   },
+   "css": "linear-gradient(135deg,#e0a060,#7a4a1a)"
+  },
+  {
+   "id": "silver",
+   "name": "Khung Bạc",
+   "need": {
+    "vip": 3
+   },
+   "css": "linear-gradient(135deg,#f4f8ff,#8a98b0,#e6ecf6)"
+  },
+  {
+   "id": "gold",
+   "name": "Khung Hoàng Kim",
+   "need": {
+    "vip": 8
+   },
+   "css": "linear-gradient(135deg,#fff2b0,#d4a020,#ffe48a,#a06a10)"
+  },
+  {
+   "id": "jade",
+   "name": "Khung Ngọc Bích",
+   "need": {
+    "gems": 500
+   },
+   "css": "linear-gradient(135deg,#b8ffe0,#1a9a6a,#8affc8)"
+  },
+  {
+   "id": "fire",
+   "name": "Khung Hỏa Long",
+   "need": {
+    "vip": 15
+   },
+   "css": "conic-gradient(#ff3a10,#ffd040,#ff6a10,#ffd040,#ff3a10)"
+  },
+  {
+   "id": "ember",
+   "name": "Khung Vương Miện Tro",
+   "need": {
+    "castle": 40
+   },
+   "css": "conic-gradient(#ffe08a,#ff6a10,#3a0a04,#ff6a10,#ffe08a)"
+  },
+  {
+   "id": "dragon",
+   "name": "Khung Thần Long",
+   "need": {
+    "vip": 25
+   },
+   "css": "conic-gradient(#8a2cff,#ff3ad0,#ffd040,#3ac8ff,#8a2cff)"
+  }
+ ],
+ "badges": [
+  {
+   "id": "newbie",
+   "name": "Tân Lãnh Chúa",
+   "icon": "🔰",
+   "need": null
+  },
+  {
+   "id": "hunter",
+   "name": "Thợ Săn",
+   "icon": "🏹",
+   "need": {
+    "campMax": 10
+   }
+  },
+  {
+   "id": "dragonslayer",
+   "name": "Kẻ Diệt Rồng",
+   "icon": "🐉",
+   "need": {
+    "won": 1
+   }
+  },
+  {
+   "id": "lord",
+   "name": "Lãnh Chúa",
+   "icon": "🏯",
+   "need": {
+    "castle": 20
+   }
+  },
+  {
+   "id": "conqueror",
+   "name": "Chinh Phạt Giả",
+   "icon": "💀",
+   "need": {
+    "campMax": 25
+   }
+  },
+  {
+   "id": "emperor",
+   "name": "Hoàng Đế Tro Tàn",
+   "icon": "👑",
+   "need": {
+    "castle": 40
+   }
+  },
+  {
+   "id": "patron",
+   "name": "Quý Tộc",
+   "icon": "💎",
+   "need": {
+    "vip": 10
+   }
+  },
+  {
+   "id": "legend",
+   "name": "Huyền Thoại",
+   "icon": "🌟",
+   "need": {
+    "vip": 20
+   }
+  }
+ ],
  "achievements": [
   {
    "id": "a_up5",

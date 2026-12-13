@@ -18,6 +18,31 @@
       t.style.backgroundImage = 'url(assets/img/bg_title.webp)';
       t.classList.remove('hidden');
       if (G.hasSave() && G.s.quest > 0) { $('#btn-new').classList.remove('hidden'); $('#btn-start').textContent = 'Tiếp tục'; }
+      // khung tài khoản
+      const acct = $('#acct'), st = { tab: 'login' };
+      const draw = () => {
+        const me = Acct.current();
+        if (me) {
+          acct.innerHTML = `<div class="me">👤 <span>Xin chào, <b>${Acct.display()}</b></span></div><div style="text-align:center"><button class="lnk" id="btn-logout">Đăng xuất</button></div>`;
+          $('#btn-logout').onclick = () => { Acct.logout(); location.reload(); };
+          $('#btn-start').classList.remove('hidden'); return;
+        }
+        acct.innerHTML = `<div class="tabs"><button class="tab ${st.tab === 'login' ? 'on' : ''}" data-at="login">Đăng nhập</button><button class="tab ${st.tab === 'reg' ? 'on' : ''}" data-at="reg">Đăng ký</button></div>
+          <input id="a-user" placeholder="Tên đăng nhập" autocomplete="username"><input id="a-pw" type="password" placeholder="Mật khẩu" autocomplete="${st.tab === 'reg' ? 'new-password' : 'current-password'}">
+          ${st.tab === 'reg' ? '<input id="a-pw2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password">' : ''}
+          <div class="err" id="a-err"></div><button class="btn" id="a-go" style="width:100%">${st.tab === 'reg' ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
+          <div style="text-align:center;font-size:11px;color:#9a8a70;margin-top:6px">Tài khoản lưu trên trình duyệt này.</div>`;
+        acct.querySelectorAll('[data-at]').forEach(b => b.onclick = () => { st.tab = b.dataset.at; draw(); });
+        const go = async () => {
+          const u = $('#a-user').value, p = $('#a-pw').value;
+          const err = st.tab === 'reg' ? await Acct.register(u, p, $('#a-pw2').value) : await Acct.login(u, p);
+          if (err) { $('#a-err').textContent = err; Snd.play('error'); return; }
+          location.reload();
+        };
+        $('#a-go').onclick = go; acct.querySelectorAll('input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+        $('#btn-start').textContent = G.hasSave() && G.s.quest > 0 ? 'Tiếp tục (khách)' : 'Chơi thử (khách)';
+      };
+      draw();
       try { Snd.game.sound.unlock(); } catch (e) { }
       Snd.music('music_title');
       $('#btn-start').onclick = () => {

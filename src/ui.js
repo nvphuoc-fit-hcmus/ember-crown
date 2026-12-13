@@ -29,6 +29,7 @@
       $('#btn-chores').onclick = () => { snd('click'); UI.openChores(); };
       $('#btn-bag').onclick = () => { snd('click'); UI.openBag(); };
       $('#btn-ev').onclick = () => { snd('click'); UI.openEvents(); };
+      G.on('vipUp', (a, b) => { snd('victory'); UI.toast(`👑 Lên <b>VIP ${b}</b>! Mở quà VIP trong hồ sơ.`); UI.refresh(); });
       G.on('harvestAll', (got, n) => { snd('coin'); UI.toast(`🌾 Thu ${n} công trình: ${resHtml(got)}`); for (const r in got) UI.bump(r, got[r]); UI.refresh(); if (Scenes.city) Scenes.city.updBubbles(); });
       G.on('quickUp', st => { if (!st.length) return UI.toast(G.s.queue.length >= F.builders() ? `Cả ${F.builders()} thợ xây đang bận` : 'Không có công trình nào đủ điều kiện/tài nguyên để nâng', true);
         snd('build'); UI.toast(`⚡ Bắt đầu nâng: ${st.map(x => `${D.buildings[x.id].name} → ${x.to}`).join(', ')}`); UI.refresh(); });
@@ -146,8 +147,8 @@
       if (!G.s) return;
       const s = G.s, cap = F.cap();
       if (!$('#btn-mute')) {
-        $('#hud').innerHTML = ['food', 'wood', 'gold'].map(r =>
-          `<div class="res" id="res-${r}"><span class="ic">${RI[r]}</span><b></b><small></small></div>`).join('') +
+        $('#hud').innerHTML = `<div id="me-chip"></div>` + ['food', 'wood', 'gold'].map(r =>
+          `<div class="res" id="res-${r}"><span class="ic">${RI[r]}</span><b></b><small></small></div>`).join('') + `<div class="res gem" id="res-gem" title="Kim cương"><span class="ic">💎</span><b></b></div>` +
           `<div id="power"></div><button class="icbtn" id="btn-mute" title="Âm thanh"></button><button class="icbtn" id="btn-menu" title="Tùy chọn">⚙️</button>`;
         $('#btn-mute').onclick = () => { G.s.muted = !G.s.muted; Snd.mute(G.s.muted); G.save(); UI.refresh(); };
         $('#btn-menu').onclick = () => { snd('click'); UI.openMenu(); };
@@ -159,6 +160,10 @@
         e.querySelector('small').textContent = '/' + fmt(cap);
       }
       $('#power').textContent = '⚔️ ' + fmt(F.power());
+      $('#res-gem b').textContent = fmt(s.gems || 0);
+      const mc = $('#me-chip'), mh = UI.avaHtml(36) + `<div class="nm"><b>${esc(UI.myName())}</b><small>${(D.badges.find(b => b.id === G.profile().badge) || {}).icon || ''} VIP ${F.vipLv()}</small></div>`;
+      if (mc._h !== mh) { mc._h = mh; mc.innerHTML = mh; mc.onclick = () => { snd('click'); UI.openProfile(); }; }
+      $('#res-gem').onclick = () => { snd('click'); UI.openProfile('topup'); };
       UI.renderBuffs(); UI.renderQuickBar();
       const evb = $('#btn-ev'); if (evb) { evb.classList.toggle('hidden', !(s.ev && s.ev.daily)); const n = G.eventsReady(), ed = $('#evdot'); ed.textContent = n; ed.classList.toggle('hidden', !n); }
       const bd = $('#bagdot'); if (bd) { const n = Object.values(s.bag || {}).reduce((a, b) => a + b, 0); bd.textContent = n; bd.classList.toggle('hidden', !UI._bagNew || !n); }
@@ -204,29 +209,31 @@
         const q = s.queue[i];
         if (q) {
           const rem = (q.end - t) / 1000, p = (t - q.start) / (q.end - q.start), free = F.speedCost(rem) === 0;
-          rows.push(`<div class="job ${free ? 'free' : ''}"><span class="ji">🔨</span><div class="jt"><div>${D.buildings[q.id].name} → cấp ${q.to} · ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
-            ${free ? `<button class="btn sm green" data-sb="${q.id}">Miễn phí</button>` : ''}</div>`);
-        } else rows.push(`<div class="job"><span class="ji">🔨</span><div class="jt"><div style="color:var(--mute)">Thợ xây ${i + 1} đang rảnh</div></div></div>`);
+          const bi = q.id === 'castle' ? F.look(q.to).img : D.buildings[q.id].img;
+          rows.push(`<div class="job ${free ? 'free' : ''}" title="${D.buildings[q.id].name} → cấp ${q.to}"><img class="jimg" src="${IMG(bi)}"><div class="jt"><div><b class="jlv">${q.to}</b> ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
+            ${free ? `<button class="btn sm green" data-sb="${q.id}">Miễn phí</button>` : `<button class="btn sm ghost gemb" data-gb="${q.id}" title="Xong ngay bằng kim cương">💎${F.gemCost(rem)}</button>`}</div>`);
+        } else rows.push(`<div class="job idle" title="Thợ xây ${i + 1} đang rảnh"><span class="ji">🔨</span><div class="jt"><div style="color:var(--mute)">💤</div></div></div>`);
       }
       if (s.train) {
         const q = s.train, rem = (q.end - t) / 1000, p = (t - q.start) / (q.end - q.start), free = F.speedCost(rem) === 0;
-        rows.push(`<div class="job ${free ? 'free' : ''}"><span class="ji">⚔️</span><div class="jt"><div>${q.n} ${D.troops[q.id].name} · ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
+        rows.push(`<div class="job ${free ? 'free' : ''}" title="${q.n} ${D.troops[q.id].name}"><img class="jimg" src="${IMG(D.troops[q.id].img)}"><div class="jt"><div><b class="jlv">×${fmt(q.n)}</b> ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
           ${free ? `<button class="btn sm green" data-st="1">Miễn phí</button>` : ''}</div>`);
       }
       if (s.rq) {
         const q = s.rq, rem = (q.end - t) / 1000, p = (t - q.start) / (q.end - q.start), free = F.speedCost(rem) === 0;
-        rows.push(`<div class="job ${free ? 'free' : ''}"><span class="ji">📜</span><div class="jt"><div>${D.research[q.id].name} · ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
+        rows.push(`<div class="job ${free ? 'free' : ''}" title="${D.research[q.id].name}"><span class="ji">${D.research[q.id].icon}</span><div class="jt"><div><b class="jlv">${q.to}</b> ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
           ${free ? `<button class="btn sm green" data-sr="1">Miễn phí</button>` : ''}</div>`);
       }
       for (const m of s.marches) {
-        const lbl = m.phase === 'go' ? `→ ${m.name} · ${fmtT((m.arrive - t) / 1000)}` : m.phase === 'gather' ? `⛏️ ${m.name} · ${fmtT((m.gatherEnd - t) / 1000)}` : `↩ Về thành · ${fmtT((m.home - t) / 1000)}`;
-        rows.push(`<div class="job"><span class="ji">🚩</span><div class="jt"><div>${lbl}</div></div></div>`);
+        const lbl = m.phase === 'go' ? `⚔ ${fmtT((m.arrive - t) / 1000)}` : m.phase === 'gather' ? `⛏️ ${fmtT((m.gatherEnd - t) / 1000)}` : `↩ ${fmtT((m.home - t) / 1000)}`;
+        rows.push(`<div class="job" title="${esc(m.name)}"><img class="jimg" src="${IMG(m.hero ? D.heroes[m.hero].img : 'u_cavalry')}"><div class="jt"><div>${lbl}</div></div></div>`);
       }
       const html = rows.join('');
       if (html !== UI._st) {
         UI._st = html; $('#status').innerHTML = html;
         $('#status').querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const r = G.speedBuild(b.dataset.sb); if (r.ok) snd('complete'); });
         $('#status').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { G.speedTrain(); });
+        $('#status').querySelectorAll('[data-gb]').forEach(b => b.onclick = () => { const r = G.gemSpeed('build', b.dataset.gb); if (r.ok) snd('complete'); else UI.toast(r.msg || 'Không thể', true); });
         $('#status').querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { G.speedResearch(); });
       }
     },
@@ -450,6 +457,70 @@
         };
       };
     },
+    // ---------- hồ sơ, VIP, nạp (v2.3) ----------
+    myName() { return (window.Acct && Acct.display()) || 'Lãnh chúa'; },
+    avaHtml(sz, p) {
+      p = p || G.profile(); const f = D.frames.find(x => x.id === p.frame) || D.frames[0];
+      return `<span class="ava" style="width:${sz}px;height:${sz}px;background:${f.css}"><img src="${IMG(p.avatar)}">${sz >= 36 ? `<span class="vipb">V${F.vipLv()}</span>` : ''}</span>`;
+    },
+    openProfile(tab) {
+      const st = { tab: tab || 'me' };
+      UI.open(() => {
+        const s = G.s, p = G.profile(), V = D.vip, L = F.vipLv(), vs = G.vipState();
+        const T = [['me', '👤 Hồ sơ'], ['power', '⚔️ Chiến lực'], ['vip', '👑 VIP'], ['topup', '💎 Nạp']];
+        const tabs = `<div class="tabs">${T.map(([k, n]) => `<button class="tab ${st.tab === k ? 'on' : ''}" data-pt="${k}">${n}</button>`).join('')}</div>`;
+        let body = '';
+        if (st.tab === 'me') {
+          const bd = D.badges.find(b => b.id === p.badge) || D.badges[0];
+          body = `<div style="display:flex;align-items:center;gap:14px;margin:6px 0 10px">${UI.avaHtml(92)}<div><div style="font-size:20px;font-weight:800;color:#ffe3a3">${esc(UI.myName())}</div>
+              <div>${bd.icon} ${bd.name}</div><div class="sub" style="margin:2px 0">⚔️ ${fmt(F.power())} · 🏯 Lâu Đài ${s.b.castle} · 👑 VIP ${L}</div>
+              ${window.Acct && Acct.current() ? '<button class="btn ghost sm" id="pf-logout">Đăng xuất</button>' : '<span class="tag">Đang chơi khách — đăng ký ở màn hình đầu để giữ tiến trình</span>'}</div></div>
+            <div class="r2-h">Ảnh đại diện</div><div class="grid-pick">${D.avatars.map(a => `<button class="${p.avatar === a ? 'on' : ''}" data-av="${a}"><img src="${IMG(a)}"></button>`).join('')}</div>
+            <div class="r2-h">Khung</div><div class="grid-pick">${D.frames.map(f => { const ok = G.unlocked('frame', f), buy = f.need && f.need.gems && !ok;
+              return `<button class="${p.frame === f.id ? 'on' : ''} ${ok ? '' : 'lk'}" data-fr="${f.id}" title="${f.name}"><div class="fr-sw" style="background:${f.css}"></div>${ok ? f.name.replace('Khung ', '') : buy ? '💎' + f.need.gems : f.need.vip ? 'VIP ' + f.need.vip : '🏯 ' + f.need.castle}</button>`; }).join('')}</div>
+            <div class="r2-h">Huy hiệu</div><div class="grid-pick">${D.badges.map(b => { const ok = G.unlocked('badge', b);
+              return `<button class="${p.badge === b.id ? 'on' : ''} ${ok ? '' : 'lk'}" data-bd="${b.id}" title="${b.name}"><span class="bd-ic">${b.icon}</span>${b.name}</button>`; }).join('')}</div>`;
+        } else if (st.tab === 'power') {
+          const hid = Object.keys(s.heroes).sort((a, b) => s.heroes[b].lv - s.heroes[a].lv)[0], tb = G.powerTable(hid), pc = v => v ? `<span class="up">+${Math.round(v * 100)}%</span>` : '—';
+          const icon = { infantry: 'u_infantry', archer: 'u_archer', cavalry: 'u_cavalry', mage: 'u_mage' };
+          body = `<div class="sub">Phần trăm cộng thêm cho từng binh chủng khi ra trận${hid ? ` (anh hùng ${D.heroes[hid].name})` : ''}: nghiên cứu, VIP, vật phẩm buff đang chạy, trang bị.</div>
+            <table class="ptab"><tr><th></th><th>⚔️ Công</th><th>🛡 Thủ</th><th>❤ Máu</th><th>Nguồn</th></tr>${Object.entries(tb).map(([c, v]) => `<tr><td><img src="${IMG(icon[c])}" style="width:30px;height:30px;object-fit:contain;vertical-align:middle"> ${D.troops[c].name}</td><td>${pc(v.atk)}</td><td>${pc(v.def)}</td><td>${pc(v.hp)}</td>
+              <td style="font-size:11px">${Object.entries(v.src).filter(([k, x]) => Math.abs(x) > 0.0005).map(([k, x]) => `${{ research: '📜', vip: '👑', item: '🎒', gear: '🛡' }[k] || k}${Math.round(x * 100)}%`).join(' ')}</td></tr>`).join('')}</table>
+            <div class="sub">Bậc quân còn cộng nội tại riêng (giáp, xuyên giáp, tuyệt kỹ T4).</div>`;
+        } else if (st.tab === 'vip') {
+          const nx = Math.min(V.max, L + 1), need = V.pts[nx] - vs.pts, freeLeft = G.vipFreeLeft();
+          const perks = l => [`⚔️+${(V.perLevel.atk * l * 100).toFixed(1)}% công`, `🛡+${(V.perLevel.def * l * 100).toFixed(1)}% thủ`, `🏗️−${Math.round(V.perLevel.build * l * 100)}% thời gian xây`, `⏱ miễn phí tăng tốc ${Math.round((V.freeSpeedSecBase + V.freeSpeedSecPer * l) / 60)}p`]
+            .concat(V.builderAt.filter(x => x <= l).length ? [`🔨 +${V.builderAt.filter(x => x <= l).length} thợ xây`] : []).concat(V.marchAt.filter(x => x <= l).length ? [`🚩 +${V.marchAt.filter(x => x <= l).length} đoàn quân`] : []);
+          const daily = G.vipDailyGems();
+          body = `<div class="vipcard"><div class="vipnum">VIP ${L}</div><div style="flex:1"><div class="jb" style="height:10px"><i style="width:${L >= V.max ? 100 : Math.min(100, (vs.pts - V.pts[L]) / (V.pts[nx] - V.pts[L]) * 100)}%"></i></div>
+              <small>${fmt(vs.pts)} điểm${L < V.max ? ` · còn ${fmt(need)} tới VIP ${nx}` : ' · tối đa'}</small><br><small>Điểm miễn phí (điểm danh, nhiệm vụ ngày, sự kiện tuần, phụ tuyến) chỉ tới VIP ${V.freeMax} · còn ${fmt(freeLeft)}. Từ VIP ${V.freeMax + 1}: cần điểm nạp.</small></div></div>
+            <div class="actions" style="margin:8px 0">${daily ? `<button class="btn sm ${vs.daily === G.dayKey() ? 'off' : 'green pulse'}" id="vip-daily">Nhận 💎${daily} hôm nay</button>` : `<span class="tag">VIP ${V.dailyGemsFrom}+ nhận kim cương mỗi ngày</span>`}</div>
+            <div class="r2-h">Đặc quyền hiện tại</div><div class="traits">${L ? perks(L).map(x => `<span class="trait">${x}</span>`).join('') : '<span class="trait mute">Chưa có — điểm danh mỗi ngày để tích điểm VIP</span>'}</div>
+            <div class="r2-h">Quà các cấp VIP</div><div class="vrow">${Array.from({ length: V.max }, (_, k) => k + 1).map(l => { const g = G.vipGift(l), got = vs.gift[l], ok = l <= L;
+              return `<div class="vlv ${l === L ? 'cur' : ''} ${ok ? '' : 'lk'}"><b>VIP ${l}</b>${fmt(V.pts[l])} điểm${l > V.freeMax ? ' · nạp' : ''}<div>💎${g.gems} ${g.bag.map(x => UI.itemImg(x, 20)).join('')}</div>${ok ? (got ? '<span class="tag">✓</span>' : `<button class="btn sm green" data-vg="${l}">Nhận</button>`) : ''}</div>`; }).join('')}</div>`;
+        } else {
+          body = `<div class="demo">⚠️ Chế độ mô phỏng: game chạy trên trang tĩnh, chưa nối cổng thanh toán — bấm gói là nhận ngay, <b>không trừ tiền thật</b>.</div>
+            <div class="packs">${D.topup.map(pk => { const first = !(s.paid || {})[pk.id];
+              return `<button class="pack" data-tp="${pk.id}">${first ? '<span class="x2">×2 lần đầu</span>' : ''}<span class="gm">💎</span><b>${fmt(pk.gems)}${pk.bonus ? ` +${fmt(pk.bonus)}` : ''}</b><small>+${fmt(pk.vip)} điểm VIP</small><span class="btn sm blue" style="margin-top:5px">${pk.price}</span></button>`; }).join('')}</div>
+            <div class="r2-h">Đổi kim cương</div><div class="bag">${D.gemShop.map(o => { const c = D.consumables[o.item];
+              return `<div class="bitem"><div class="bic">${UI.itemImg(o.item)}</div><div class="bt"><b>${c.name}</b><small>${c.desc}</small></div><button class="btn sm ${s.gems < o.gems ? 'off' : 'blue'}" data-gs="${o.id}">💎 ${o.gems}</button></div>`; }).join('')}</div>`;
+        }
+        return `<h3>${UI.avaHtml(30)} ${esc(UI.myName())} <span class="tag">💎 ${fmt(s.gems || 0)}</span></h3>${tabs}${body}`;
+      });
+      UI.cur.bind = p => {
+        p.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.pt; UI.rerender(); });
+        p.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { G.setProfile('avatar', b.dataset.av); snd('click'); UI.refresh(); UI.rerender(); });
+        p.querySelectorAll('[data-fr]').forEach(b => b.onclick = () => { const f = D.frames.find(x => x.id === b.dataset.fr);
+          if (G.unlocked('frame', f)) G.setProfile('frame', f.id); else if (f.need.gems) { const r = G.buyFrame(f.id); if (!r.ok) UI.toast(r.msg || 'Chưa mở', true); else snd('coin'); } else UI.toast(`🔒 ${f.name}: cần ${f.need.vip ? 'VIP ' + f.need.vip : 'Lâu Đài ' + f.need.castle}`, true);
+          UI.refresh(); UI.rerender(); });
+        p.querySelectorAll('[data-bd]').forEach(b => b.onclick = () => { if (!G.setProfile('badge', b.dataset.bd)) UI.toast('🔒 Chưa đạt huy hiệu này', true); UI.refresh(); UI.rerender(); });
+        p.querySelectorAll('[data-vg]').forEach(b => b.onclick = () => { const r = G.claimVipGift(+b.dataset.vg); if (r.ok) { snd('coin'); UI.toast(`👑 Quà VIP: 💎${r.got.gems} + ${UI.gotHtml(r.got)}`); } UI.refresh(); UI.rerender(); });
+        p.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { const r = G.topup(b.dataset.tp); if (r.ok) { snd('victory'); UI.toast(`💎 +${fmt(r.gems)} kim cương${r.first ? ' (×2 lần đầu)' : ''} · +${fmt(r.vip)} điểm VIP (mô phỏng)`); } UI.refresh(); UI.rerender(); });
+        p.querySelectorAll('[data-gs]').forEach(b => b.onclick = () => { const r = G.buyGem(b.dataset.gs); if (!r.ok) UI.toast(r.msg, true); else snd('coin'); UI.refresh(); UI.rerender(); });
+        const vd = p.querySelector('#vip-daily'); if (vd) vd.onclick = () => { const r = G.claimVipDaily(); if (r.ok) { snd('coin'); UI.toast(`💎 +${r.gems}`); } UI.refresh(); UI.rerender(); };
+        const lo = p.querySelector('#pf-logout'); if (lo) lo.onclick = () => { Acct.logout(); location.reload(); };
+      };
+    },
     // ---------- thanh thao tác nhanh (thành) ----------
     renderQuickBar() {
       let el = $('#quickbar'); const show = UI.mode === 'city' && G.s && G.s.quest >= 2;
@@ -467,7 +538,7 @@
       if (el._h !== html) { el._h = html; el.innerHTML = html; }
     },
     // ---------- sự kiện ngày / tuần ----------
-    gotHtml(got) { const p = [resHtml(got)]; if (got.bag && got.bag.length) p.push(got.bag.map(b => D.consumables[b].name).join(', ')); if (got.item) p.push('🎁 ' + esc(got.item.name)); return p.filter(Boolean).join(' + '); },
+    gotHtml(got) { const p = [resHtml(got)]; if (got.bag && got.bag.length) p.push(got.bag.map(b => D.consumables[b].name).join(', ')); if (got.item) p.push('🎁 ' + esc(got.item.name)); if (got.vip) p.push(`👑 +${got.vip} VIP`); if (got.gems) p.push(`💎 ${got.gems}`); return p.filter(Boolean).join(' + '); },
     rewardChips(spec, mult = 1) {
       const base = F.castleReward(G.s.b.castle || 1), r = {}; for (const k in base) r[k] = Math.round(base[k] * spec.res * mult / 10) * 10;
       return `<span class="cost" style="font-size:12px">${resHtml(r)}</span>${(spec.bag || []).map(b => UI.itemImg(b, 24)).join('')}${spec.gear ? ' 🎁' : ''}`;

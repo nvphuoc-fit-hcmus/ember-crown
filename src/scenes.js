@@ -264,7 +264,7 @@
       const maxT = L >= D.tiers[D.tiers.length - 1].min;
       s.lv.setText(L ? (maxT ? '♛ ' + L : String(L)) : '').setVisible(!!L);
       s.lv.setBackgroundColor(maxT ? '#ffd34a' : '#e3b04b');
-      s.lv.x = s.name.width / 2 + s.lv.width / 2 + 2;
+      s.name.setVisible(this.namesOn !== false); s.lv.x = this.namesOn === false ? 0 : s.name.width / 2 + s.lv.width / 2 + 2;
       // diện mạo theo bậc
       const tier = L ? D.tiers.findIndex(t => t === G.tier(L)) : 0;   // 0..3
       if (id === 'castle') {
@@ -383,6 +383,9 @@
       return { x: x - 90 * z, y, w: 180 * z, h: 170 * z };
     }
     update(t, dt) {
+      // ít chữ: nhìn xa chỉ hiện huy hiệu cấp, phóng gần mới hiện tên công trình
+      const on = this.cameras.main.zoom >= 0.72;
+      if (on !== this.namesOn) { this.namesOn = on; for (const id in this.slots) { const s = this.slots[id]; s.name.setVisible(on); s.lv.x = on ? s.name.width / 2 + s.lv.width / 2 + 2 : 0; } }
       for (const id in this.slots) { const im = this.slots[id].img; im.scaleY = im.scaleX * (1 + 0.006 * (1 + Math.sin(t / 900 + im.phase))); }
       for (const c of this.clouds) { c.x += c.speed * dt / 1000; if (c.x > this.W + 400) { c.x = -400; c.y = Math.random() * this.H; } }
       const now = G.now();
@@ -588,10 +591,12 @@
       const now = performance.now();
       if (this._slowUntil && now > this._slowUntil) { this._slowUntil = 0; this.time.timeScale = this.speed; this.tweens.timeScale = this.speed; this.cameras.main.zoomTo(1, 350); }
       if (this._endAt && now > this._endAt && !this.done) { this._endAt = 0; this.finish(false); }
+      if (!this.done && this._t0 && now - this._t0 > 45000) this.finish(true);
       if (this._resultAt && now > this._resultAt) { const f = this._resultAt; this._resultAt = 0; this.showResult(); }
     }
     init(data) {
-      this.rep = data.rep; this.back = data.back || 'City'; this._slowUntil = 0; this._endAt = 0; this._resultAt = 0;
+      this.rep = data.rep; this.back = data.back || 'City'; this._slowUntil = 0; this._endAt = 0; this._resultAt = 0; this._resShown = null; this._resT = null;
+      this._t0 = performance.now();
       // cảnh được Phaser dùng lại giữa các trận: trả mọi cờ về ban đầu
       this.done = false; this._final = false; this.speed = 1;
     }
@@ -649,7 +654,7 @@
       const bh = document.getElementById('bhud');
       bh.innerHTML = `<button class="btn ghost sm" id="b-speed">Tốc độ x1</button><button class="btn sm" id="b-skip">Bỏ qua ⏭</button>`;
       document.getElementById('b-speed').onclick = () => { this.speed = this.speed === 1 ? 2 : this.speed === 2 ? 4 : 1; this.applySpeed(); document.getElementById('b-speed').textContent = 'Tốc độ x' + this.speed; };
-      document.getElementById('b-skip').onclick = () => this.finish(true);
+      document.getElementById('b-skip').onclick = () => { if (this.done) { if (!UI.isOpen()) this.showResult(); } else this.finish(true); };
       this.time.delayedCall(200, () => this.intro());
       this.events.once('shutdown', () => { bh.innerHTML = ''; UI.vsClear(); });
     }
@@ -687,7 +692,7 @@
     updStack(s) {
       const v = s.view; if (!v) return;
       const tr = (D.troops[s.id] && v.side === 'A' && D.troops[s.id].tier) || 0;
-      v.lb.setText(this.crowd && v.side === 'A' ? `T${tr || 1} · ${fmt(Math.max(0, s.count))}` : `${tr > 1 ? 'T' + tr + ' ' : ''}${s.name} × ${fmt(Math.max(0, s.count))}`);
+      v.lb.setText(v.side === 'A' ? `${tr > 1 ? 'T' + tr + ' · ' : ''}${fmt(Math.max(0, s.count))}` : s.boss ? s.name : fmt(Math.max(0, s.count)));
       v.hp.width = v.hw * Math.max(0, s.pool / (s.start * s.hp));
       const want = s.count <= 0 ? 0 : Math.max(1, Math.ceil(v.sprites.length * s.count / s.start));
       while (v.alive > want) {
@@ -894,9 +899,10 @@
       this._resT = t; this._resultAt = performance.now() + (skip ? 700 : 1300);
     }
     showResult() {
-      if (this._resShown === this.rep) return; this._resShown = this.rep;
+      if (this._resShown === this.rep && UI.isOpen()) return; this._resShown = this.rep;
       if (this._resT) this.tweens.add({ targets: this._resT, alpha: 0, duration: 250 });
-      UI.battleResult(this.rep, () => Scenes.afterBattle(this.rep, this.back));
+      try { UI.battleResult(this.rep, () => Scenes.afterBattle(this.rep, this.back)); }
+      catch (e) { console.error('battleResult', e); Scenes.afterBattle(this.rep, this.back); }   // không bao giờ kẹt lại trong cảnh trận
     }
   }
 
