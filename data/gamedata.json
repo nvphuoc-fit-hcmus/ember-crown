@@ -50,6 +50,10 @@
    "plot": [
     0,
     0
+   ],
+   "pos": [
+    1700,
+    1010
    ]
   },
   "farm": {
@@ -70,6 +74,10 @@
    "plot": [
     -3,
     1
+   ],
+   "pos": [
+    560,
+    450
    ]
   },
   "sawmill": {
@@ -90,6 +98,10 @@
    "plot": [
     3,
     1
+   ],
+   "pos": [
+    2840,
+    450
    ]
   },
   "mine": {
@@ -110,6 +122,10 @@
    "plot": [
     3,
     -2
+   ],
+   "pos": [
+    2280,
+    1240
    ]
   },
   "barracks": {
@@ -132,6 +148,10 @@
    "plot": [
     -3,
     -2
+   ],
+   "pos": [
+    1120,
+    900
    ]
   },
   "tavern": {
@@ -152,6 +172,10 @@
    "plot": [
     0,
     3
+   ],
+   "pos": [
+    1700,
+    1440
    ]
   },
   "warehouse": {
@@ -172,6 +196,10 @@
    "plot": [
     0,
     -3.2
+   ],
+   "pos": [
+    2280,
+    900
    ]
   },
   "farm2": {
@@ -194,7 +222,11 @@
     0.2
    ],
    "type": "farm",
-   "unlock": 3
+   "unlock": 3,
+   "pos": [
+    890,
+    410
+   ]
   },
   "farm3": {
    "name": "Nông Trại III",
@@ -216,7 +248,11 @@
     2.8
    ],
    "type": "farm",
-   "unlock": 5
+   "unlock": 5,
+   "pos": [
+    1220,
+    450
+   ]
   },
   "farm4": {
    "name": "Nông Trại IV",
@@ -238,7 +274,11 @@
     5.3
    ],
    "type": "farm",
-   "unlock": 7
+   "unlock": 7,
+   "pos": [
+    430,
+    700
+   ]
   },
   "sawmill2": {
    "name": "Xưởng Gỗ II",
@@ -260,7 +300,11 @@
     0.2
    ],
    "type": "sawmill",
-   "unlock": 3
+   "unlock": 3,
+   "pos": [
+    2510,
+    410
+   ]
   },
   "sawmill3": {
    "name": "Xưởng Gỗ III",
@@ -282,7 +326,11 @@
     2.8
    ],
    "type": "sawmill",
-   "unlock": 5
+   "unlock": 5,
+   "pos": [
+    2180,
+    450
+   ]
   },
   "sawmill4": {
    "name": "Xưởng Gỗ IV",
@@ -304,7 +352,11 @@
     5.3
    ],
    "type": "sawmill",
-   "unlock": 7
+   "unlock": 7,
+   "pos": [
+    2970,
+    700
+   ]
   },
   "mine2": {
    "name": "Mỏ Vàng II",
@@ -326,7 +378,11 @@
     -2.7
    ],
    "type": "mine",
-   "unlock": 4
+   "unlock": 4,
+   "pos": [
+    2610,
+    1240
+   ]
   },
   "mine3": {
    "name": "Mỏ Vàng III",
@@ -348,7 +404,11 @@
     -2.7
    ],
    "type": "mine",
-   "unlock": 6
+   "unlock": 6,
+   "pos": [
+    2945,
+    1070
+   ]
   },
   "market": {
    "name": "Chợ",
@@ -369,6 +429,10 @@
    "plot": [
     -3.2,
     4.4
+   ],
+   "pos": [
+    2610,
+    900
    ]
   },
   "hospital": {
@@ -392,6 +456,10 @@
    "plot": [
     3.2,
     4.4
+   ],
+   "pos": [
+    790,
+    1240
    ]
   },
   "watch": {
@@ -414,6 +482,10 @@
    "plot": [
     3.3,
     -4.9
+   ],
+   "pos": [
+    790,
+    900
    ]
   },
   "forge": {
@@ -437,6 +509,10 @@
    "plot": [
     -3.3,
     -4.9
+   ],
+   "pos": [
+    1120,
+    1240
    ]
   },
   "gate": {
@@ -460,6 +536,10 @@
    "plot": [
     0,
     6.4
+   ],
+   "pos": [
+    1700,
+    1720
    ]
   }
  },
@@ -2145,6 +2225,66 @@
    }
   },
   {
+   "id": "s_hold1",
+   "cat": "exp",
+   "title": "Pháo Đài Hắc Hỏa",
+   "text": "Công phá Pháo Đài Hắc Hỏa ở vùng dung nham phía Đông.",
+   "goal": {
+    "type": "stronghold",
+    "id": "blackfort"
+   },
+   "castle": 12,
+   "reward": {
+    "food": 41520,
+    "wood": 41520,
+    "gold": 12460,
+    "bag": [
+     "chest2"
+    ]
+   }
+  },
+  {
+   "id": "s_hold2",
+   "cat": "exp",
+   "title": "Hẻm Xương Rồng",
+   "text": "Công phá Hẻm Xương Rồng ở phương Nam.",
+   "goal": {
+    "type": "stronghold",
+    "id": "bonegorge"
+   },
+   "castle": 18,
+   "reward": {
+    "food": 260540,
+    "wood": 260540,
+    "gold": 78160,
+    "bag": [
+     "chest2",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_hold3",
+   "cat": "exp",
+   "title": "Ngai Lửa Vĩnh Hằng",
+   "text": "Hạ Long mẫu và chiếm Ngai Lửa Vĩnh Hằng.",
+   "goal": {
+    "type": "stronghold",
+    "id": "eternal"
+   },
+   "castle": 28,
+   "reward": {
+    "food": 4489780,
+    "wood": 4489780,
+    "gold": 1346930,
+    "bag": [
+     "chest2",
+     "chest2",
+     "chest2"
+    ]
+   }
+  },
+  {
    "id": "s_use20",
    "cat": "exp",
    "title": "Nhà chiến lược",
@@ -2163,6 +2303,58 @@
      "sp60"
     ]
    }
+  }
+ ],
+ "cityZones": [
+  {
+   "id": "royal",
+   "name": "Hoàng Cung",
+   "icon": "👑",
+   "x": 1400,
+   "y": 620,
+   "w": 600,
+   "h": 1220,
+   "color": "0xffc24a"
+  },
+  {
+   "id": "military",
+   "name": "Khu Quân Sự",
+   "icon": "⚔️",
+   "x": 610,
+   "y": 700,
+   "w": 690,
+   "h": 700,
+   "color": "0xe0503a"
+  },
+  {
+   "id": "trade",
+   "name": "Thương Khố & Mỏ Vàng",
+   "icon": "💰",
+   "x": 2100,
+   "y": 700,
+   "w": 1030,
+   "h": 700,
+   "color": "0xffd34a"
+  },
+  {
+   "id": "farms",
+   "name": "Đồng Lúa",
+   "icon": "🌾",
+   "x": 260,
+   "y": 200,
+   "w": 1150,
+   "h": 640,
+   "color": "0x9be07a"
+  },
+  {
+   "id": "woods",
+   "name": "Rừng Gỗ",
+   "icon": "🪵",
+   "x": 1990,
+   "y": 200,
+   "w": 1150,
+   "h": 640,
+   "color": "0x7ac0ff"
   }
  ],
  "achievements": [
@@ -3237,6 +3429,87 @@
    "requires": "keep",
    "final": true,
    "story": "Hắc Long Vyrmax cuộn mình trên tàn tích Lửa Mẹ. Đây là trận chiến cuối cùng."
+  },
+  {
+   "id": "blackfort",
+   "name": "Pháo Đài Hắc Hỏa",
+   "level": 15,
+   "img": "m_stronghold",
+   "army": {
+    "orc": 1222,
+    "skeleton": 1046,
+    "wolf": 1222,
+    "shaman": 872,
+    "gorthak": 1
+   },
+   "statMult": 1.682,
+   "reward": {
+    "food": 95660,
+    "wood": 95660,
+    "gold": 30612,
+    "xp": 29060
+   },
+   "pos": [
+    5150,
+    1500
+   ],
+   "requires": "citadel",
+   "late": true,
+   "story": "Tàn quân Binh đoàn dựng pháo đài mới giữa vùng đất dung nham phía Đông."
+  },
+  {
+   "id": "bonegorge",
+   "name": "Hẻm Xương Rồng",
+   "level": 22,
+   "img": "m_stronghold",
+   "army": {
+    "orc": 3330,
+    "skeleton": 2856,
+    "wolf": 3330,
+    "shaman": 2379,
+    "gorthak": 1
+   },
+   "statMult": 1.932,
+   "reward": {
+    "food": 342764,
+    "wood": 342764,
+    "gold": 109684,
+    "xp": 391604
+   },
+   "pos": [
+    2650,
+    3450
+   ],
+   "requires": "blackfort",
+   "late": true,
+   "story": "Một lãnh chúa Gorthak khác trỗi dậy giữa hẻm núi đầy xương rồng cổ."
+  },
+  {
+   "id": "eternal",
+   "name": "Ngai Lửa Vĩnh Hằng",
+   "level": 30,
+   "img": "m_citadel",
+   "army": {
+    "orc": 5425,
+    "skeleton": 4650,
+    "wolf": 5425,
+    "shaman": 3875,
+    "dragon": 1
+   },
+   "statMult": 2.264,
+   "reward": {
+    "food": 1473828,
+    "wood": 1473828,
+    "gold": 471624,
+    "xp": 7652300
+   },
+   "pos": [
+    6100,
+    3300
+   ],
+   "requires": "bonegorge",
+   "late": true,
+   "story": "Long mẫu của Vyrmax canh giữ ngai lửa cuối cùng. Hạ nó để Emberhold trở thành đế chế vĩnh cửu."
   }
  ],
  "nodes": {
@@ -3305,6 +3578,26 @@
    "name": "Thảo Nguyên Gió",
    "x": 300,
    "y": 400
+  },
+  {
+   "name": "Hoang Mạc Hắc Hỏa",
+   "x": 5600,
+   "y": 500
+  },
+  {
+   "name": "Biển Dung Nham",
+   "x": 5800,
+   "y": 2900
+  },
+  {
+   "name": "Thảo Nguyên Xương",
+   "x": 1200,
+   "y": 3300
+  },
+  {
+   "name": "Hẻm Núi Đỏ",
+   "x": 3200,
+   "y": 3050
   }
  ],
  "fog": {
@@ -3367,24 +3660,54 @@
     600
    ],
    "level": 10
+  },
+  {
+   "id": "r7",
+   "name": "Nghĩa Địa Khổng Lồ",
+   "pos": [
+    3700,
+    3350
+   ],
+   "level": 15
+  },
+  {
+   "id": "r8",
+   "name": "Lò Luyện Hắc Thạch",
+   "pos": [
+    5650,
+    900
+   ],
+   "level": 20
+  },
+  {
+   "id": "r9",
+   "name": "Cổng Địa Ngục Cổ",
+   "pos": [
+    6150,
+    2450
+   ],
+   "level": 25
   }
  ],
  "world": {
-  "w": 4600,
-  "h": 2700,
+  "w": 6600,
+  "h": 3900,
   "home": [
    725,
    1325
   ],
-  "speed": 223,
+  "speed": 260,
   "minMarch": 4,
   "gatherSec": 12,
   "levelDist": 390,
-  "v": 2,
+  "v": 3,
   "campRespawnSec": 45,
-  "campCount": 24,
-  "nodeCount": 16,
-  "exploreSec": 8
+  "campCount": 42,
+  "nodeCount": 28,
+  "exploreSec": 8,
+  "outerFrom": 3600,
+  "outerPerLevel": 110,
+  "oldW": 4600
  },
  "quests": [
   {

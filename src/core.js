@@ -101,7 +101,7 @@
       const x = 200 + rnd() * (W.w - 400), y = 150 + rnd() * (W.h - 300);
       if (!ok(x, y, 170)) continue;
       const d = Math.hypot(x - W.home[0], y - W.home[1]);
-      const level = Math.max(1, Math.min(10, Math.round(1 + d / W.levelDist + (rnd() - 0.5) * 1.5)));
+      const level = d >= W.outerFrom ? Math.min(D.camps.length, 10 + Math.round((d - W.outerFrom) / W.outerPerLevel + (rnd() - 0.5) * 2)) : Math.max(1, Math.min(10, Math.round(1 + d / W.levelDist + (rnd() - 0.5) * 1.5)));
       camps.push({ id: 'c' + s.seq++, x, y, level });
     }
     guard = 0;
@@ -111,7 +111,7 @@
       const type = ['food', 'wood', 'gold'][nodes.length % 3];
       const d = Math.hypot(x - W.home[0], y - W.home[1]);
       const [a0, a1] = D.nodes[type].amount;
-      nodes.push({ id: 'n' + s.seq++, x, y, type, amount: Math.round((a0 + (a1 - a0) * Math.min(1, d / 3600)) / 50) * 50 });
+      nodes.push({ id: 'n' + s.seq++, x, y, type, amount: Math.round((a0 + (a1 - a0) * Math.min(1, d / 3600)) * (1 + Math.max(0, d - 3600) / 900) / 50) * 50 });
     }
     // 1 điểm tài nguyên gần nhà
     nodes[0].x = W.home[0] - 80; nodes[0].y = W.home[1] - 420;
@@ -121,7 +121,7 @@
   function respawnCamp(level) {
     const W = D.world, s = G.s;
     for (let k = 0; k < 400; k++) {
-      const ang = Math.random() * Math.PI * 2, d = Math.max(330, (Math.min(level, 10) - 1) * W.levelDist + (Math.random() - 0.5) * 280);
+      const ang = Math.random() * Math.PI * 2, d = level > 10 ? W.outerFrom + (level - 10) * W.outerPerLevel + (Math.random() - 0.5) * 200 : Math.max(330, (Math.min(level, 10) - 1) * W.levelDist + (Math.random() - 0.5) * 280);
       const x = W.home[0] + Math.cos(ang) * d, y = W.home[1] + Math.sin(ang) * d * 0.75;
       if (x < 150 || y < 120 || x > W.w - 150 || y > W.h - 120) continue;
       const all = s.world.camps.concat(s.world.nodes).map(c => [c.x, c.y]).concat(D.strongholds.map(x => x.pos)).concat(D.ruins.map(r => r.pos)).concat([W.home]);
@@ -158,7 +158,7 @@
       this.s = s;
       if (!s.world || s.worldV !== D.world.v) {
         // thế giới mở rộng: tạo lại bản đồ, đoàn quân đang đi được kéo theo tỉ lệ mới
-        const k = s.world ? D.world.w / 3300 : 1;
+        const k = s.world && (s.worldV || 1) < 2 ? D.world.oldW / 3300 : 1;   // v2→v3: toạ độ cũ giữ nguyên, chỉ thêm đất mới
         s.world = genWorld(s); s.worldV = D.world.v;
         for (const m of s.marches) m.pos = [m.pos[0] * k, m.pos[1] * k];
       }
@@ -171,7 +171,7 @@
       const away = (Date.now() - s.t) / 1000;
       const snap = { b: Object.assign({}, s.b), pend: Object.assign({}, s.pending || {}), trained: Object.values(s.stats.trained).reduce((a, b) => a + b, 0),
                      reps: s.reports.length ? s.reports[0].id : null, research: Object.assign({}, s.research || {}), marches: s.marches.length };
-      this.tick(true);
+      this.offlineCatch();
       if (away > 60) {
         const built = Object.keys(s.b).filter(k => s.b[k] > (snap.b[k] || 0)).map(k => ({ id: k, to: s.b[k] }));
         const res = {}; for (const id in s.pending) { const e = D.buildings[id].effect; if (e.res) res[e.res] = (res[e.res] || 0) + Math.max(0, s.pending[id] - (snap.pend[id] || 0)); }
@@ -261,6 +261,7 @@
       if (!offline && !(typeof document !== 'undefined' && document.hidden)) this.raidTick(t);
       this.checkQuest();
       this.eventsTick(t);
+      if (!offline && s.autoBuild && (this._autoAt || 0) < t) { this._autoAt = t + 1500; this.autoStep(); }
       this.checkAch(offline);
       this.emit('tick', dt);
     },
@@ -328,6 +329,53 @@
       else if (this.s.queue.length >= F.builders()) info.reason = `Cả ${F.builders()} thợ xây đang bận`;
       else if (!this.canPay(info.cost)) info.reason = 'Không đủ tài nguyên';
       return info;
+    },
+    // ----- thao tác nhanh (v2.2) -----
+    harvestAll(silent) {
+      const got = {}; let n = 0, full = false;
+      for (const id of this.prodIds()) { if (!(this.pendingOf(id) >= 1) || this.s.queue.find(q => q.id === id)) continue; const r = this.harvest(id); if (!r) continue; if (r.got) { got[r.res] = (got[r.res] || 0) + r.got; n++; } if (r.full) full = true; }
+      if (!silent && n) this.emit('harvestAll', got, n);
+      return { got, n, full };
+    },
+    // thứ tự ưu tiên: Lâu Đài → (điều kiện của Lâu Đài) → Cổng Thành → Nhà Kho → Doanh Trại → còn lại theo cấp thấp trước
+    buildOrder() {
+      const s = this.s, head = ['castle'];
+      for (const r of F.castleReqs((s.b.castle || 1) + 1)) if ((s.b[r.id] || 0) < r.lv && !head.includes(r.id)) head.push(r.id);
+      for (const id of ['gate', 'warehouse', 'barracks']) if (!head.includes(id)) head.push(id);
+      const rest = Object.keys(D.buildings).filter(id => !head.includes(id)).sort((a, b) => (s.b[a] || 0) - (s.b[b] || 0) || (D.buildings[a].effect.type === 'prod' ? -1 : 1));
+      return head.concat(rest);
+    },
+    quickUpgrade(silent) {
+      const s = this.s, started = []; let harvested = false;
+      for (let guard = 0; guard < 8 && s.queue.length < F.builders(); guard++) {
+        let picked = null, poor = false;
+        for (const id of this.buildOrder()) {
+          if (s.queue.find(q => q.id === id)) continue;
+          const i = this.upgradeInfo(id);
+          if (!i.reason) { picked = id; break; }
+          if (i.reason === 'Không đủ tài nguyên') poor = true;
+        }
+        if (!picked && poor && !harvested) { harvested = true; this.harvestAll(true); continue; }
+        if (!picked) break;
+        const to = (s.b[picked] || 0) + 1; this.upgrade(picked); started.push({ id: picked, to });
+      }
+      if (!silent) this.emit('quickUp', started);
+      return started;
+    },
+    setAuto(on) { this.s.autoBuild = !!on; this.save(); if (on) this.quickUpgrade(true); this.emit('queue'); },
+    autoStep() { if (this.s.autoBuild && this.s.queue.length < F.builders()) this.quickUpgrade(true); },
+    // vắng mặt khi bật Tự động xây: tua từng mốc xây xong để xây nối tiếp
+    offlineCatch() {
+      const s = this.s, w0 = this.warp || 0, T = Date.now() + w0;
+      if (!s.autoBuild) { this.tick(true); return; }
+      let vt = s.t;
+      for (let k = 0; k < 600; k++) {
+        this.warp = w0 + (vt - T); this.tick(true); this.autoStep();
+        const nx = Math.min(...s.queue.map(q => q.end));
+        if (!isFinite(nx) || nx >= T) break;
+        vt = Math.max(nx + 1, vt + 1000);
+      }
+      this.warp = w0; this.tick(true); this.autoStep();
     },
     upgrade(bid) {
       const i = this.upgradeInfo(bid);

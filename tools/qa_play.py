@@ -44,8 +44,9 @@ async def main():
         async def click_plot(bid):
             r = await ev(f"Scenes.city.screenRectOf('{bid}')")
             # căn camera về công trình trước
-            await ev(f"(()=>{{const s=Scenes.city, sl=s.slots['{bid}']; s.cameras.main.centerOn(sl.c.x, sl.c.y-40);}})()")
-            await page.wait_for_timeout(200)
+            for _ in range(2):   # tutorial có thể đang lia camera: căn lại 2 lần
+                await ev(f"(()=>{{const s=Scenes.city, sl=s.slots['{bid}'], c=s.cameras.main; c.panEffect && c.panEffect.reset && c.panEffect.reset(); c.centerOn(sl.c.x, sl.c.y-40);}})()")
+                await page.wait_for_timeout(450)
             r = await ev(f"Scenes.city.screenRectOf('{bid}')")
             await page.mouse.click(r['x'] + r['w'] / 2, r['y'] + r['h'] * 0.6); await page.wait_for_timeout(300)
         async def claim():
@@ -59,6 +60,8 @@ async def main():
         await page.wait_for_timeout(400); await shot('01_title')
         await click_sel('#btn-start'); await page.wait_for_timeout(1200)
         await shot('02_city')
+        page.on('console', lambda m: print('CONSOLE', m.text[:900].replace(chr(10),' | ')) if 'OPENTRACE' in m.text else None)
+        await ev("(()=>{const o=UI.openBuilding; UI.openBuilding=function(id,...a){ if(id==='farm4') console.log('OPENTRACE '+new Error().stack); return o.call(this,id,...a)}})()")
         check('Tutorial hiện ở bước đầu', await ev("!document.querySelector('#tut').classList.contains('hidden')"))
 
         # Q1 nâng Nông Trại
@@ -196,6 +199,42 @@ async def main():
         await ev("UI.close(); G.emit('built', {id:'barracks', to:21}, false)"); await page.wait_for_timeout(1300); await shot('17k_tierup')
         check('V2-10 màn mở khóa bậc T3 hiện khi Doanh Trại 21', 'MỞ KHÓA QUÂN BẬC T3' in (await ev("document.querySelector('#modal').innerText")), '')
         await ev("UI.close()")
+        # BUG-v22-01: bấm nút DOM nằm đè lên công trình không được mở nhầm công trình bên dưới
+        await ev("UI.close(); Scenes.go('City')"); await page.wait_for_timeout(900)
+        await ev("(()=>{const s=Scenes.city, sl=s.slots.farm4, c=s.cameras.main; const z=c.zoom; c.centerOn(sl.c.x + (640-75)/z, sl.c.y - 120 + (380-165)/z);})()"); await page.wait_for_timeout(400)
+        await page.click('#quest'); await page.wait_for_timeout(400)
+        check('BUG-v22-01 bấm thẻ nhiệm vụ không mở công trình bên dưới', await ev("!UI.isOpen() || !document.querySelector('#modal').innerText.includes('Nông Trại IV')"), '')
+        await ev("UI.close()")
+        # v2.2 S3: bản đồ mở rộng
+        r = await ev("[GAME_DATA.world.w, GAME_DATA.world.h, G.s.world.camps.filter(c=>c.level>10).length, G.s.world.camps.length, GAME_DATA.strongholds.filter(h=>h.late).length, GAME_DATA.ruins.length, G.s.worldV]")
+        check('S33-1 bản đồ 6600×3900: trại cấp cao ở vùng xa, 3 thành trì & 9 di tích', r[0] == 6600 and r[2] >= 5 and r[4] == 3 and r[5] == 9 and r[6] == 3, str(r))
+        await ev("UI.close(); Scenes.go('World')"); await page.wait_for_timeout(1200)
+        await ev("const c=Scenes.world.cameras.main; c.setZoom(Scenes.world._minZoom); c.centerOn(3300,1950)"); await page.wait_for_timeout(800); await shot('17w_world_full')
+        await ev("const c=Scenes.world.cameras.main; c.setZoom(0.55); c.centerOn(5300,1800)"); await page.wait_for_timeout(800); await shot('17x_world_east')
+        await ev("Scenes.go('City')"); await page.wait_for_timeout(900)
+        await ev("const c=Scenes.city.cameras.main; c.setZoom(Scenes.city._minZoom); c.centerOn(1700,1050)"); await page.wait_for_timeout(700); await shot('17y_city_zones')
+        await ev("UI.openZone('military')"); await page.wait_for_timeout(300); await shot('17z_zone_panel')
+        check('S32-1 bảng khu Quân Sự liệt kê 4 công trình', (await ev("UI.zoneBuildings('military').length")) == 4 and (await ev("document.querySelectorAll('#modal [data-open]').length")) == 4, '')
+        await ev("UI.close()")
+        # v2.2 S1: thao tác nhanh
+        await ev("UI.close(); Scenes.go('City')"); await page.wait_for_timeout(900)
+        await ev("for (const id of G.prodIds()) G.s.pending[id]=500; G.s.queue=[]; G.s.res.food=G.s.res.wood=Math.min(F.cap(),1e9); G.s.res.gold=Math.max(G.s.res.gold,1e7)"); await page.wait_for_timeout(600); await shot('17v_quickbar')
+        await ev("G.s.res.food=0; G.s.res.wood=0; G.s.res.gold=0; for (const id of G.prodIds()) G.s.pending[id]=500; UI.refresh()"); await page.wait_for_timeout(300)
+        await page.click('#qk-harv'); await page.wait_for_timeout(300)
+        r = await ev("[G.s.res.food, G.s.res.wood, G.prodIds().filter(id=>G.pendingOf(id)>=100 && !G.s.queue.find(q=>q.id===id)).map(id=>id+':'+G.pendingOf(id)+':'+G.s.b[id])]")
+        check('S31-1 Thu tất cả gom tài nguyên mọi công trình', r[0] > 0 and r[1] > 0 and len(r[2]) == 0, str(r))
+        snapB = await ev("JSON.stringify(G.s.b)"); snapS = await ev("JSON.stringify([G.s.stats.buildPts||0, G.s.stats.upgrades||0])")
+        await ev("G.s.res.food=G.s.res.wood=F.cap(); G.s.res.gold=1e8")
+        await click_sel('#qk-up'); await page.wait_for_timeout(300)
+        r = await ev("[G.s.queue.map(q=>q.id), F.builders(), G.buildOrder().slice(0,4), ['castle'].concat(F.castleReqs((G.s.b.castle||1)+1).map(x=>x.id))]")
+        check('S31-2 Nâng cấp nhanh lấp đầy thợ xây theo ưu tiên (Lâu Đài hoặc điều kiện của nó trước)', len(r[0]) == r[1] and r[0][0] in r[3], str(r))
+        await ev("G.s.queue=[]")
+        await click_sel('#qk-auto'); await page.wait_for_timeout(300)
+        r = await ev("(()=>{const u0=G.s.stats.upgrades||0; G.s.res.food=G.s.res.wood=F.cap(); G.s.res.gold=1e9; G.s.t=G.now()-3*3600e3; G.s.queue=[]; G.offlineCatch(); return [G.s.autoBuild, (G.s.stats.upgrades||0)-u0, G.s.queue.length]})()")
+        check('S31-3 Tự động xây: vắng 3 giờ vẫn xây nối tiếp nhiều lượt', r[0] and r[1] > 3, str(r))
+        await click_sel('#qk-auto'); await page.wait_for_timeout(200)
+        check('S31-4 tắt Tự động xây', await ev("!G.s.autoBuild"), '')
+        await ev(f"G.s.queue=[]; G.s.b=JSON.parse('{snapB}'); [G.s.stats.buildPts, G.s.stats.upgrades]=JSON.parse('{snapS}'); G.s.res.gold=1e6; Scenes.go('City')"); await page.wait_for_timeout(700)
         # v2.1 S1: vật phẩm buff
         await ev("UI.close(); G.s.bag={atk:2,sp60:1,chest:1}; G.s.buffs={}; G.s.res.gold=Math.max(G.s.res.gold,100000)")
         await ev("UI.openBag()"); await page.wait_for_timeout(300); await shot('17l_bag')
@@ -333,7 +372,11 @@ async def main():
         # Sprint 14: thế giới mở rộng + di tích
         await ev("UI.close(); Scenes.go('World')"); await page.wait_for_timeout(900)
         check('S14-1 thế giới mở rộng ≥ 20 trại, ≥ 14 mỏ', (await ev("G.s.world.camps.filter(c=>!c.bounty).length")) >= 20 and (await ev("G.s.world.nodes.length")) >= 14, await ev("G.s.world.camps.length + ' trại, ' + G.s.world.nodes.length + ' mỏ'"))
-        await ev("Scenes.world.cameras.main.setZoom(Scenes.world._minZoom); Scenes.world.cameras.main.centerOn(G.D.world.w/2, G.D.world.h/2)"); await page.wait_for_timeout(500); await shot('22a_world_overview')
+        print('STEP 375a', await ev("[Scenes.cur, !!Scenes.world, UI.isOpen(), G.s.marches.length]"), flush=True)
+        await ev("Scenes.world && (Scenes.world.cameras.main.setZoom(Math.max(Scenes.world._minZoom, 0.3)), Scenes.world.cameras.main.centerOn(G.D.world.w/2, G.D.world.h/2))"); await page.wait_for_timeout(500)
+        print('STEP 375b', await ev("new Promise(r=>{let n=0;const t0=performance.now();const f=()=>{n++; if(performance.now()-t0<2000) requestAnimationFrame(f); else r(n/2)}; requestAnimationFrame(f); setTimeout(()=>r('timeout '+n),8000)})"), flush=True)
+        try: await page.screenshot(path=os.path.join(SHOT, f'{pre}_22a_world_overview.png'), timeout=30000)
+        except Exception as e: print('SHOT TIMEOUT', e)
         for lv in [15, 30, 40]:
             await ev(f"G.s.b.castle={lv}; Scenes.go('World')"); await page.wait_for_timeout(900)
             await ev("Scenes.world.cameras.main.setZoom(0.9); Scenes.world.cameras.main.centerOn(G.D.world.home[0]+150, G.D.world.home[1]-40)"); await page.wait_for_timeout(500); await shot(f'22c_world_castle{lv}')
