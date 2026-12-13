@@ -513,11 +513,19 @@
         for (let i = 1; i < n; i++) g.fillCircle(x + (tx - x) * i / n, y + (ty - y) * i / n, 4);
         let tk = this.tokens[m.id];
         if (!tk) {
-          const img = m.hero ? D.heroes[m.hero].img : (m.army.cavalry ? 'u_cavalry' : m.army.archer ? 'u_archer' : 'u_infantry');
+          const ids = Object.keys(m.army).filter(k => m.army[k] > 0), topT = Math.max(1, ...ids.map(k => (D.troops[k] && D.troops[k].tier) || 1));
+          const lead = ids.sort((a, b) => ((D.troops[b] && D.troops[b].tier) || 1) - ((D.troops[a] && D.troops[a].tier) || 1) || m.army[b] - m.army[a])[0];
+          const img = m.hero ? D.heroes[m.hero].img : (lead && D.troops[lead] ? D.troops[lead].img : 'u_infantry');
+          const tc = [0, 0xb8a080, 0x9cc4ff, 0xffd34a, 0xff7a20][topT];
+          const glow = this.add.circle(0, 0, 50, tc, topT >= 3 ? 0.22 : 0).setBlendMode('ADD');
+          if (topT >= 3) this.tweens.add({ targets: glow, alpha: 0.06, yoyo: true, repeat: -1, duration: 700 });
           const ring = this.add.circle(0, 0, 40, 0x1b130b, 0.9).setStrokeStyle(4, col);
+          const ring2 = this.add.circle(0, 0, 45).setStrokeStyle(2, tc, 0.9);
           const sp = this.add.image(0, 4, img); sp.setScale(Math.min(66 / sp.height, 66 / sp.width));
+          const nTot = Object.values(m.army).reduce((a, b) => a + b, 0);
+          const flag = label(this, 0, -54, `${topT > 1 ? 'T' + topT + ' · ' : ''}⚔ ${fmt(nTot)}`, { size: 14, bg: topT >= 4 ? '#8a2a0ae6' : topT >= 3 ? '#7a5a0ae6' : topT >= 2 ? '#2a4a7ae6' : '#3a2a18e6', stroke: 2 });
           const t = label(this, 0, 52, '', { size: 16, bg: '#000000aa', stroke: 2 });
-          tk = this.tokens[m.id] = this.add.container(x, y, [ring, sp, t]).setDepth(9100);
+          tk = this.tokens[m.id] = this.add.container(x, y, [glow, ring2, ring, sp, flag, t]).setDepth(9100);
           tk.t = t; tk.ring = ring;
           this.tweens.add({ targets: sp, y: 0, yoyo: true, repeat: -1, duration: 260 });
         }
@@ -684,8 +692,14 @@
       const e0 = es[0], Wd = this.scale.width, Hd = this.scale.height, tSide = e0.side === 'A' ? 'B' : 'A';
       const isHero = e0.side === 'A', img = isHero ? D.heroes[e0.hero].img : D.enemies.dragon.img;
       // cut-in
-      const band = this.add.rectangle(Wd / 2, Hd * 0.3, Wd * 1.2, Math.min(170, Hd * 0.2), isHero ? 0x2a1a08 : 0x2a0806, 0.86).setDepth(9600).setScale(1, 0);
-      const edge = this.add.rectangle(Wd / 2, Hd * 0.3, Wd * 1.2, Math.min(170, Hd * 0.2) + 8, isHero ? 0xffc24a : 0xff4a2a, 0.9).setDepth(9599).setScale(1, 0);
+      const bh = Math.min(170, Hd * 0.2), c1 = isHero ? 0x3a2408 : 0x3a0a06, c2 = isHero ? 0x120a03 : 0x140302;
+      const band = this.add.graphics().setDepth(9600).setPosition(Wd / 2, Hd * 0.3).setScale(1, 0);
+      band.fillGradientStyle(c2, c1, c2, c1, 0.9, 0.97, 0.9, 0.97); band.fillRect(-Wd * 0.6, -bh / 2, Wd * 0.6, bh);
+      band.fillGradientStyle(c1, c2, c1, c2, 0.97, 0.9, 0.97, 0.9); band.fillRect(0, -bh / 2, Wd * 0.6, bh);
+      // vệt tốc độ chạy ngang trong dải
+      for (let k = 0; k < 9; k++) { const ln = this.add.rectangle(0, -bh / 2 + 8 + Math.random() * (bh - 16), 60 + Math.random() * 160, 2, 0xffffff, 0.18 + Math.random() * 0.2); band.scene.add.existing(ln); ln.setDepth(9600.5).setPosition(isHero ? -Wd * 0.3 : Wd * 1.3, Hd * 0.3 - bh / 2 + 8 + Math.random() * (bh - 16));
+        this.tweens.add({ targets: ln, x: isHero ? Wd * 1.3 : -Wd * 0.3, duration: 500 + Math.random() * 400, delay: Math.random() * 300, onComplete: () => ln.destroy() }); }
+      const edge = this.add.rectangle(Wd / 2, Hd * 0.3, Wd * 1.2, bh + 8, isHero ? 0xffc24a : 0xff4a2a, 0.9).setDepth(9599).setScale(1, 0);
       const por = this.add.image(isHero ? -200 : Wd + 200, Hd * 0.3, img).setDepth(9601);
       por.setScale(Math.min(240 / por.height, Hd * 0.3 / por.height)); if (!isHero) por.setFlipX(false);
       const nm = this.add.text(Wd / 2 + (isHero ? 60 : -60), Hd * 0.3, e0.name, { fontFamily: 'Cinzel, ' + FONT, fontSize: Math.min(44, Wd / 14) + 'px', fontStyle: 'bold', color: isHero ? '#ffe08a' : '#ffb09a', stroke: '#1a0802', strokeThickness: 8 })
@@ -771,6 +785,8 @@
       } else {
         // cận chiến: lao lên rồi lùi về
         const dir = e0.side === 'A' ? 1 : -1, dist = Math.max(30, Math.abs(tx - ax) - av.h * 0.9);
+        const dust = this.add.particles(av.c.x, av.c.y + 4, 'spark', { lifespan: 520, speedX: { min: -dir * 140, max: -dir * 40 }, speedY: { min: -60, max: -10 }, scale: { start: 1.1, end: 0 }, alpha: { start: 0.45, end: 0 }, tint: 0xb89a70, frequency: 30, quantity: 2 }).setDepth(av.c.depth - 1);
+        this.time.delayedCall(300, () => { dust.stop(); this.time.delayedCall(600, () => dust.destroy()); });
         this.tweens.add({ targets: av.c, x: av.hx + dir * dist, duration: 260, ease: 'Quad.in', yoyo: true, hold: 120, onYoyo: () => {
           Snd.play(atk.boss ? 'hit' : 'sword', 0.55);
           const sp = this.add.particles(tx - dir * tv.h * 0.3, ty, 'spark', { lifespan: 300, speed: { min: 100, max: 300 }, scale: { start: 0.8, end: 0 }, tint: 0xfff2c0, blendMode: 'ADD', emitting: false }).setDepth(8001);
@@ -791,8 +807,12 @@
       this.tweens.add({ targets: v.c, x: v.c.x + (v.side === 'A' ? -8 : 8), duration: 60, yoyo: true });
       if (killed > 0 || s.boss) {
         const txt = s.boss ? `−${fmt(e.dmg)}` : `−${fmt(killed)}`;
-        const t = this.add.text(v.c.x + (Math.random() - 0.5) * 50, v.c.y - v.h - 10, txt + (e.counter ? ' ✦' : ''), { fontFamily: FONT, fontSize: (e.counter ? 28 : 22) + 'px', fontStyle: 'bold', color: e.counter ? '#ffd24a' : '#ff6a4a', stroke: '#1a0505', strokeThickness: 5 }).setOrigin(0.5).setResolution(2).setDepth(9000);
-        this.tweens.add({ targets: t, y: t.y - 50, alpha: 0, duration: 1100, ease: 'Cubic.out', onComplete: () => t.destroy() });
+        const big = !s.boss && killed >= Math.max(8, s.start * 0.12);
+        const t = this.add.text(v.c.x + (Math.random() - 0.5) * 50, v.c.y - v.h - 10, txt, { fontFamily: FONT, fontSize: (e.counter ? 30 : big ? 28 : 22) + 'px', fontStyle: 'bold', color: e.counter ? '#ffd24a' : big ? '#ff9a3a' : '#ff6a4a', stroke: '#1a0505', strokeThickness: 6 }).setOrigin(0.5).setResolution(2).setDepth(9000).setScale(e.counter || big ? 1.6 : 1);
+        this.tweens.add({ targets: t, scale: 1, duration: 220, ease: 'Back.out' });
+        this.tweens.add({ targets: t, y: t.y - 56, alpha: 0, duration: 1150, delay: 200, ease: 'Cubic.out', onComplete: () => t.destroy() });
+        if (e.counter) { const tag = this.add.text(t.x, t.y + 24, 'KHẮC CHẾ!', { fontFamily: FONT, fontSize: '13px', fontStyle: 'bold', color: '#fff2c0', backgroundColor: '#8a5a10', padding: { x: 5, y: 1 } }).setOrigin(0.5).setResolution(2).setDepth(9001);
+          this.tweens.add({ targets: tag, y: tag.y - 40, alpha: 0, duration: 1000, delay: 250, onComplete: () => tag.destroy() }); }
       }
       if (Math.random() < 0.5) Snd.play('hit', 0.35);
       this.updStack(s); UI.vsUpdate(this.res);

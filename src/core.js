@@ -700,10 +700,56 @@
     },
     eventsReady() {
       const s = this.s; if (!s.ev || !s.ev.daily) return 0;
-      let n = this.dailyInfo().filter(d => d.ready).length + (this.loginReady() ? 1 : 0);
+      let n = this.dailyInfo().filter(d => d.ready).length + (this.loginReady() ? 1 : 0) + (this.spinFree() ? 1 : 0);
       n += D.events.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length;
       const wi = this.weekInfo(); if (wi) n += wi.goals.filter((g, k) => wi.pts >= g && !wi.claimed.includes(k)).length;
       return n;
+    },
+    // ----- nhiệm vụ phụ tuyến -----
+    sideList() {
+      const s = this.s, L = s.b.castle || 1; s.side = s.side || {};
+      return D.sidequests.filter(q => L >= q.castle && !s.side[q.id]).map(q => { const [a, b] = this.questProgress(q); return { q, a, b, ready: a >= b }; });
+    },
+    sideReady() { return this.sideList().filter(x => x.ready).length; },
+    claimSide(id) {
+      const s = this.s, it = this.sideList().find(x => x.q.id === id); if (!it || !it.ready) return { ok: false };
+      s.side[id] = 1; const rw = Object.assign({}, it.q.reward); delete rw.bag; const got = this.gain(rw, 'quest') || {};
+      if (it.q.reward.bag) { got.bag = it.q.reward.bag.slice(); it.q.reward.bag.forEach(b => this.addBag(b)); }
+      s.stats.sideDone = (s.stats.sideDone || 0) + 1; this.save(); return { ok: true, got };
+    },
+    // ----- vòng quay & thương nhân -----
+    spinFree() { const s = this.s; return !!(s.ev && s.ev.day && s.ev.spinDay !== s.ev.day); },
+    spinPrice() { const b = D.bag, L = this.s.b.castle || 1; return Math.round(D.events.wheel.price * Math.min(b.priceCap, b.priceGrowth ** (L - 1)) / 10) * 10; },
+    spin() {
+      const s = this.s, W = D.events.wheel; if (!s.ev || !s.ev.day) return { ok: false, msg: 'Chưa mở' };
+      const free = this.spinFree(), price = this.spinPrice();
+      if (!free && s.res.gold < price) return { ok: false, msg: 'Không đủ Vàng' };
+      if (free) s.ev.spinDay = s.ev.day; else s.res.gold -= price;
+      const tot = W.segments.reduce((a, x) => a + x.w, 0); let r = Math.random() * tot, idx = 0;
+      for (; idx < W.segments.length; idx++) { r -= W.segments[idx].w; if (r < 0) break; }
+      idx = Math.min(idx, W.segments.length - 1);
+      const seg = W.segments[idx], base = F.castleReward(s.b.castle || 1), got = {};
+      if (seg.res) { for (const k in base) got[k] = Math.round(base[k] * seg.res / 10) * 10; this.gain(got); }
+      if (seg.gold) { got.gold = Math.round(base.gold * seg.gold * 3 / 10) * 10; this.gain({ gold: got.gold }); }
+      if (seg.bag) { got.bag = [seg.bag]; this.addBag(seg.bag); }
+      s.stats.spins = (s.stats.spins || 0) + 1; this.save(); this.emit('res');
+      return { ok: true, idx, seg, got, free };
+    },
+    merchant() {
+      const s = this.s, M = D.events.merchant, key = Math.floor(now() / (M.hours * 3600e3));
+      if (!s.merch || s.merch.key !== key) {
+        const pool = M.pool.slice().sort(() => Math.random() - 0.5).slice(0, M.slots);
+        s.merch = { key, offers: pool.map(id => ({ id, off: M.discount[0] + Math.random() * (M.discount[1] - M.discount[0]), sold: false })) };
+      }
+      const left = ((key + 1) * M.hours * 3600e3 - now()) / 1000;
+      return { left, offers: s.merch.offers.map(o => { const full = o.id === 'chest2' ? Math.round(M.chest2Price * Math.min(D.bag.priceCap, D.bag.priceGrowth ** ((s.b.castle || 1) - 1)) / 10) * 10 : F.itemPrice(o.id);
+        return { ...o, full, price: Math.round(full * (1 - o.off) / 10) * 10 }; }) };
+    },
+    buyOffer(i) {
+      const m = this.merchant(), o = m.offers[i]; if (!o || o.sold) return { ok: false, msg: 'Đã bán' };
+      if (this.s.res.gold < o.price) return { ok: false, msg: 'Không đủ Vàng' };
+      this.s.res.gold -= o.price; this.s.merch.offers[i].sold = true; this.addBag(o.id); this.s.stats.bought = (this.s.stats.bought || 0) + 1;
+      this.emit('res'); this.save(); return { ok: true, id: o.id };
     },
     // ----- túi đồ -----
     addBag(id, n = 1) { const s = this.s; s.bag[id] = (s.bag[id] || 0) + n; this.emit('bag', id, n); },

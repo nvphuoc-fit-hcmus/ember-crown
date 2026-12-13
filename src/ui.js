@@ -21,7 +21,7 @@
     mode: 'city', cur: null, dragging: false, tutHidden: {},
 
     init() {
-      $('#nav').innerHTML = `<button class="icbtn" id="btn-chores" title="Việc vặt">📋<span class="dot hidden" id="chdot"></span></button><button class="icbtn" id="btn-ach" title="Thành tựu">🏆</button><button class="icbtn" id="btn-reports" title="Báo cáo">📜<span class="dot hidden" id="unread"></span></button><button class="icbtn hidden" id="btn-ev" title="Sự kiện (E)">📅<span class="dot hidden" id="evdot"></span></button><button class="icbtn" id="btn-bag" title="Túi đồ & Cửa hàng (B)">🎒<span class="dot hidden" id="bagdot"></span></button>
+      $('#nav').innerHTML = `<button class="icbtn" id="btn-chores" title="Nhiệm vụ phụ & Việc vặt (V)">📋<span class="dot hidden" id="chdot"></span></button><button class="icbtn" id="btn-ach" title="Thành tựu">🏆</button><button class="icbtn" id="btn-reports" title="Báo cáo">📜<span class="dot hidden" id="unread"></span></button><button class="icbtn hidden" id="btn-ev" title="Sự kiện (E)">📅<span class="dot hidden" id="evdot"></span></button><button class="icbtn" id="btn-bag" title="Túi đồ & Cửa hàng (B)">🎒<span class="dot hidden" id="bagdot"></span></button>
         <button class="navbtn" id="btn-world"><span>🗺️</span>Bản đồ</button>`;
       $('#btn-world').onclick = () => { snd('click'); if (UI.mode === 'city') Scenes.go('World'); else Scenes.go('City'); };
       $('#btn-reports').onclick = () => { snd('click'); UI.openReports(); };
@@ -160,8 +160,8 @@
       const evb = $('#btn-ev'); if (evb) { evb.classList.toggle('hidden', !(s.ev && s.ev.daily)); const n = G.eventsReady(), ed = $('#evdot'); ed.textContent = n; ed.classList.toggle('hidden', !n); }
       const bd = $('#bagdot'); if (bd) { const n = Object.values(s.bag || {}).reduce((a, b) => a + b, 0); bd.textContent = n; bd.classList.toggle('hidden', !UI._bagNew || !n); }
       $('#btn-mute').textContent = s.muted ? '🔇' : '🔊';
-      const chd = $('#chdot'), nr = G.choresReady(); if (chd) { chd.textContent = nr; chd.classList.toggle('hidden', !nr); }
-      const chb = $('#btn-chores'); if (chb) chb.classList.toggle('hidden', !(G.s.chores && G.s.chores.length));
+      const chd = $('#chdot'), nr = G.choresReady() + G.sideReady(); if (chd) { chd.textContent = nr; chd.classList.toggle('hidden', !nr); }
+      const chb = $('#btn-chores'); if (chb) chb.classList.toggle('hidden', !(G.s.chores && G.s.chores.length) && (G.s.b.castle || 1) < 2);
       const ur = $('#unread'); if (ur) { ur.textContent = s.unread; ur.classList.toggle('hidden', !s.unread); }
       UI.renderStatus();
       let rb = document.getElementById('raidbar');
@@ -421,7 +421,7 @@
       return `<div class="sub">Học Viện của Lâu Đài: mỗi lần chỉ nghiên cứu một hạng mục. Hiệu quả áp ngay cho mọi trận và sản lượng.</div>${job}<div class="list">${rows}</div>`;
     },
     // ---------- sự kiện ngày / tuần ----------
-    gotHtml(got) { return `${resHtml(got)}${got.bag && got.bag.length ? ' + ' + got.bag.map(b => D.consumables[b].name).join(', ') : ''}${got.item ? ' + 🎁 ' + esc(got.item.name) : ''}`; },
+    gotHtml(got) { const p = [resHtml(got)]; if (got.bag && got.bag.length) p.push(got.bag.map(b => D.consumables[b].name).join(', ')); if (got.item) p.push('🎁 ' + esc(got.item.name)); return p.filter(Boolean).join(' + '); },
     rewardChips(spec, mult = 1) {
       const base = F.castleReward(G.s.b.castle || 1), r = {}; for (const k in base) r[k] = Math.round(base[k] * spec.res * mult / 10) * 10;
       return `<span class="cost" style="font-size:12px">${resHtml(r)}</span>${(spec.bag || []).map(b => UI.itemImg(b, 24)).join('')}${spec.gear ? ' 🎁' : ''}`;
@@ -435,7 +435,8 @@
         const dot = n => n ? ` <span class="pill">${n}</span>` : '';
         const tabs = `<div class="tabs"><button class="tab ${st.tab === 'daily' ? 'on' : ''}" data-etab="daily">📋 Hằng ngày${dot(nd + E.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length)}</button>
           <button class="tab ${st.tab === 'login' ? 'on' : ''}" data-etab="login">🗓️ Điểm danh${dot(G.loginReady() ? 1 : 0)}</button>
-          <button class="tab ${st.tab === 'week' ? 'on' : ''}" data-etab="week">${wi ? wi.w.icon : '🏆'} Sự kiện tuần${dot(nw)}</button></div>`;
+          <button class="tab ${st.tab === 'week' ? 'on' : ''}" data-etab="week">${wi ? wi.w.icon : '🏆'} Sự kiện tuần${dot(nw)}</button>
+          <button class="tab ${st.tab === 'wheel' ? 'on' : ''}" data-etab="wheel">🎡 Vòng quay${dot(G.spinFree() ? 1 : 0)}</button></div>`;
         const now = new Date(G.now()), midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
         let body = '';
         if (st.tab === 'daily') {
@@ -452,6 +453,15 @@
             <div class="login">${E.login.map((l, k) => { const past = k < idx || (k === idx - 0 && false), today = k === idx && ready, got = k < idx;
               return `<div class="lday ${got ? 'got' : ''} ${today ? 'today' : ''} ${k === 6 ? 'big' : ''}"><b>Ngày ${k + 1}</b>${l.bag.map(b => UI.itemImg(b, k === 6 ? 54 : 36)).join('')}<small>${UI.rewardChips({ res: l.res })}</small>${got ? '<span class="ok">✓</span>' : ''}</div>`; }).join('')}</div>
             <div class="actions" style="justify-content:center">${ready ? `<button class="btn green pulse" id="btn-login">Điểm danh ngày ${idx + 1}</button>` : `<span class="tag">Hôm nay đã điểm danh · quay lại sau ${fmtT((midnight - now) / 1000)}</span>`}</div>`;
+        } else if (st.tab === 'wheel') {
+          const W = E.wheel, n = W.segments.length, step = 360 / n, free = G.spinFree();
+          const cols = ['#7a2a14', '#3a2a14', '#6a4a10', '#2a3a5a', '#7a2a14', '#3a2a14', '#6a4a10', '#4a1a6a'];
+          const grad = W.segments.map((x, k) => `${cols[k % cols.length]} ${k * step}deg ${(k + 1) * step}deg`).join(',');
+          const icons = W.segments.map((x, k) => { const a = (k + 0.5) * step;
+            return `<div class="wseg" style="transform:rotate(${a}deg) translateY(-104px) rotate(${-a}deg)">${x.icon === 'gold' ? '<span style="font-size:30px">🪙</span>' : `<img src="${IMG(x.icon)}">`}<small>${x.label}</small></div>`; }).join('');
+          body = `<div class="sub" style="text-align:center">Mỗi ngày quay miễn phí 1 lần. Lượt thêm: 🪙 ${fmt(G.spinPrice())}. Phần thưởng tăng theo cấp Lâu Đài.</div>
+            <div class="wheelwrap"><div class="wptr">▼</div><div class="wheel" id="wheel" style="background:conic-gradient(${grad});transform:rotate(${UI._wrot || 0}deg)">${icons}<div class="whub">🔥</div></div></div>
+            <div class="actions" style="justify-content:center"><button class="btn ${free ? 'green pulse' : 'blue'} big" id="btn-spin">${free ? 'Quay miễn phí' : `Quay · 🪙 ${fmt(G.spinPrice())}`}</button></div>`;
         } else if (wi) {
           const maxG = wi.goals[wi.goals.length - 1];
           body = `<div class="wkhead"><span class="wki">${wi.w.icon}</span><div><b>${wi.w.name}</b><div class="sub" style="margin:0">${wi.w.desc}</div><small>Kết thúc sau ${fmtT(wi.left)} · luân phiên: ${E.weekly.map(w => w.name).join(' → ')}</small></div></div>
@@ -469,6 +479,14 @@
         p.querySelectorAll('[data-ach]').forEach(b => b.onclick = () => after(G.claimActChest(+b.dataset.ach)));
         p.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => after(G.claimWeek(+b.dataset.wk)));
         const lg = p.querySelector('#btn-login'); if (lg) lg.onclick = () => after(G.claimLogin());
+        const sp = p.querySelector('#btn-spin'); if (sp) sp.onclick = () => {
+          if (UI._spinning) return; const r = G.spin(); if (!r.ok) return UI.toast(r.msg, true);
+          UI._spinning = true; snd('click'); UI.cur.live = false;
+          const n = D.events.wheel.segments.length, step = 360 / n, cur = UI._wrot || 0;
+          const target = cur - (cur % 360) + 360 * 5 + (360 - (r.idx + 0.5) * step) + (Math.random() - 0.5) * step * 0.6;
+          const wh = p.querySelector('#wheel'); wh.style.transition = 'transform 3.2s cubic-bezier(.12,.8,.2,1)'; wh.style.transform = `rotate(${target}deg)`; UI._wrot = target;
+          setTimeout(() => { UI._spinning = false; snd(r.seg.bag === 'chest2' ? 'victory' : 'coin'); UI.toast(`🎡 ${r.seg.label}: ${UI.gotHtml(r.got)}`); if (UI.cur) { UI.cur.live = true; wh.style.transition = ''; UI.refresh(); UI.rerender(); } }, 3300);
+        };
       };
     },
     // ---------- túi đồ & cửa hàng ----------
@@ -500,7 +518,10 @@
             return `<div class="bitem"><div class="bic">${UI.itemImg(id)}<span class="cnt">×${s.bag[id]}</span></div><div class="bt"><b>${c.name}</b><small>${c.desc}</small></div><button class="btn sm" data-use="${id}">Dùng</button></div>`; }).join('')}</div>`
             : '<div class="sub">Túi trống. Vật phẩm rơi từ trại quái, truy nã, đột kích, di tích, sự kiện — hoặc mua ở Cửa hàng.</div>';
         } else {
-          body = `<div class="sub">Giá tăng theo cấp Lâu Đài. Vàng hiện có: 🪙 ${fmt(s.res.gold)}</div><div class="bag">${Object.keys(D.consumables).filter(id => D.consumables[id].price).map(id => { const c = D.consumables[id], p = F.itemPrice(id);
+          const M = G.merchant();
+          const merch = `<div class="merch"><div class="mh"><span>🐫 Thương Nhân Lữ Hành</span><small>Hàng mới sau ${fmtT(M.left)}</small></div><div class="mo">${M.offers.map((o, i) => { const c = D.consumables[o.id];
+            return `<div class="moi ${o.sold ? 'sold' : ''}"><span class="off">−${Math.round(o.off * 100)}%</span>${UI.itemImg(o.id, 46)}<b>${c.name}</b><small><s>🪙 ${fmt(o.full)}</s></small>${o.sold ? '<span class="tag">Đã mua</span>' : `<button class="btn sm ${s.res.gold < o.price ? 'off' : 'green'}" data-offer="${i}">🪙 ${fmt(o.price)}</button>`}</div>`; }).join('')}</div></div>`;
+          body = `${merch}<div class="sub">Giá tăng theo cấp Lâu Đài. Vàng hiện có: 🪙 ${fmt(s.res.gold)}</div><div class="bag">${Object.keys(D.consumables).filter(id => D.consumables[id].price).map(id => { const c = D.consumables[id], p = F.itemPrice(id);
             return `<div class="bitem"><div class="bic">${UI.itemImg(id)}<span class="cnt">${s.bag[id] ? '×' + s.bag[id] : ''}</span></div><div class="bt"><b>${c.name}</b><small>${c.desc}</small></div><button class="btn sm ${s.res.gold < p ? 'off' : 'blue'}" data-buy="${id}">🪙 ${fmt(p)}</button></div>`; }).join('')}</div>`;
         }
         return `<h3>Túi đồ & Cửa hàng</h3>${tabs}${buffs}${body}`;
@@ -508,6 +529,7 @@
       UI.cur.bind = p => {
         p.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.btab; UI.rerender(); });
         p.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { const r = G.useItem(b.dataset.use); if (!r.ok) UI.toast(r.msg, true); UI.rerender(); });
+        p.querySelectorAll('[data-offer]').forEach(b => b.onclick = () => { const r = G.buyOffer(+b.dataset.offer); if (!r.ok) UI.toast(r.msg, true); else { snd('coin'); UI.toast(`🐫 Đã mua ${D.consumables[r.id].name} giá hời!`); } UI.rerender(); });
         p.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const r = G.buyItem(b.dataset.buy); if (!r.ok) UI.toast(r.msg, true); else { snd('coin'); UI.toast(`🛒 Đã mua ${D.consumables[b.dataset.buy].name}`); } UI.rerender(); });
       };
     },
@@ -830,16 +852,32 @@
       UI.rerender();
       if (Scenes.city) { const sl = Scenes.city.slots.castle; Scenes.city.cameras.main.flash(500, 255, 220, 150); Scenes.city.cameras.main.shake(300, 0.006); Scenes.city.celebrate('castle', c.newLook.name); }
     },
-    openChores() {
+    openChores(tab) {
+      const st = { tab: tab || (G.sideReady() ? 'side' : (G.s.chores && G.s.chores.length ? 'chores' : 'side')), cat: 'all' };
       UI.open(() => {
-        const cs = G.s.chores || [];
-        return `<h3>Việc Vặt</h3><div class="sub">Việc nhỏ quanh Emberhold. Xong việc nào nhận rương việc đó (30% có trang bị), việc mới sẽ thay vào ngay.</div>
-          <div class="list">${cs.map((c, i) => { const p = G.choreProg(c), ok = p >= c.need;
+        const cs = G.s.chores || [], nS = G.sideReady(), nC = G.choresReady();
+        const dot = n => n ? ` <span class="pill">${n}</span>` : '';
+        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'side' ? 'on' : ''}" data-qtab="side">🗺️ Phụ tuyến${dot(nS)}</button><button class="tab ${st.tab === 'chores' ? 'on' : ''}" data-qtab="chores">📋 Việc vặt${dot(nC)}</button></div>`;
+        if (st.tab === 'chores') return `<h3>Nhiệm vụ</h3>${tabs}<div class="sub">Việc nhỏ quanh Emberhold. Xong việc nào nhận rương việc đó (30% có trang bị), việc mới sẽ thay vào ngay.</div>
+          <div class="list">${cs.length ? cs.map((c, i) => { const p = G.choreProg(c), ok = p >= c.need;
             return `<div class="rs ${ok ? 'done' : ''}"><span class="ri">${ok ? '🎁' : '📋'}</span><div class="rt"><b>${esc(c.text)}</b>
               <div class="xp"><i style="width:${p / c.need * 100}%;background:linear-gradient(90deg,#f6a53a,#ffe08a)"></i></div><span class="sub">${fmt(p)} / ${fmt(c.need)} · ${resHtml(c.reward)}</span></div>
-              ${ok ? `<button class="btn sm green pulse" data-chore="${i}">Nhận</button>` : ''}</div>`; }).join('')}</div>`;
+              ${ok ? `<button class="btn sm green pulse" data-chore="${i}">Nhận</button>` : ''}</div>`; }).join('') : '<div class="sub">Việc vặt mở từ nhiệm vụ 3.</div>'}</div>`;
+        const CAT = { eco: ['💰', 'Kinh tế'], war: ['⚔️', 'Quân sự'], exp: ['🧭', 'Khám phá'] };
+        const all = G.sideList(), list = all.filter(x => st.cat === 'all' || x.q.cat === st.cat).sort((a, b) => (b.ready - a.ready) || (b.a / b.b - a.a / a.b));
+        const done = Object.keys(G.s.side || {}).length, locked = D.sidequests.filter(q => (G.s.b.castle || 1) < q.castle).length;
+        const cats = `<div class="cats">${[['all', '✦', 'Tất cả']].concat(Object.entries(CAT).map(([k, v]) => [k, v[0], v[1]])).map(([k, ic, nm]) => `<button class="cat ${st.cat === k ? 'on' : ''}" data-cat="${k}">${ic} ${nm}</button>`).join('')}</div>`;
+        return `<h3>Nhiệm vụ</h3>${tabs}<div class="sub">Nhiệm vụ phụ chạy song song với cốt truyện. Đã xong ${done}/${D.sidequests.length}${locked ? ` · ${locked} nhiệm vụ mở thêm khi Lâu Đài lên cấp` : ''}.</div>${cats}
+          <div class="list">${list.length ? list.map(({ q, a, b, ready }) => `<div class="dq"><span class="sqi">${CAT[q.cat][0]}</span><div class="dqt"><b>${esc(q.title)}</b><small style="color:var(--ink)">${esc(q.text)}</small>
+            <div class="jb"><i style="width:${Math.min(100, a / b * 100)}%"></i></div><small>${fmt(a)}/${fmt(b)} · ${resHtml(q.reward)}${(q.reward.bag || []).map(x => UI.itemImg(x, 20)).join('')}</small></div>
+            ${ready ? `<button class="btn sm green pulse" data-side="${q.id}">Nhận</button>` : ''}</div>`).join('') : '<div class="sub">Không còn nhiệm vụ nào ở mục này — nâng Lâu Đài để mở thêm.</div>'}</div>`;
       });
-      UI.cur.bind = p => p.querySelectorAll('[data-chore]').forEach(b => b.onclick = () => { G.claimChore(+b.dataset.chore); UI.rerender(); });
+      UI.cur.bind = p => {
+        p.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.qtab; UI.rerender(); });
+        p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { snd('click'); st.cat = b.dataset.cat; UI.rerender(); });
+        p.querySelectorAll('[data-chore]').forEach(b => b.onclick = () => { G.claimChore(+b.dataset.chore); UI.rerender(); });
+        p.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { const r = G.claimSide(b.dataset.side); if (r.ok) { snd('quest'); UI.toast(`🗺️ Hoàn thành nhiệm vụ phụ — ${UI.gotHtml(r.got)}`); UI.refresh(); } UI.rerender(); });
+      };
       UI.rerender();
     },
     openAch() {

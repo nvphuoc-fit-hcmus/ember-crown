@@ -767,7 +767,7 @@
    }
   },
   "archer3": {
-   "name": "Thần Tiễn Sương",
+   "name": "Thần Tiễn Hoàng Kim",
    "cls": "archer",
    "img": "u_archer3",
    "atk": 40.8,
@@ -878,7 +878,7 @@
    }
   },
   "mage2": {
-   "name": "Pháp Sư Lửa",
+   "name": "Pháp Sư Băng Thép",
    "cls": "mage",
    "img": "u_mage2",
    "atk": 34.1,
@@ -899,7 +899,7 @@
    }
   },
   "mage3": {
-   "name": "Đại Pháp Sư",
+   "name": "Đại Pháp Sư Thái Dương",
    "cls": "mage",
    "img": "u_mage3",
    "atk": 52.9,
@@ -1603,6 +1603,87 @@
     ]
    }
   ],
+  "wheel": {
+   "price": 300,
+   "segments": [
+    {
+     "id": "res1",
+     "label": "Tài nguyên",
+     "res": 0.6,
+     "w": 22,
+     "icon": "i_chest"
+    },
+    {
+     "id": "atk",
+     "label": "Lệnh Công Kích",
+     "bag": "atk",
+     "w": 14,
+     "icon": "i_atk"
+    },
+    {
+     "id": "gold",
+     "label": "Túi Vàng",
+     "gold": 1.2,
+     "w": 16,
+     "icon": "gold"
+    },
+    {
+     "id": "def",
+     "label": "Khiên Thép",
+     "bag": "def",
+     "w": 14,
+     "icon": "i_def"
+    },
+    {
+     "id": "res3",
+     "label": "Tài nguyên ×3",
+     "res": 1.8,
+     "w": 9,
+     "icon": "i_chest"
+    },
+    {
+     "id": "sp60",
+     "label": "Đồng Hồ 60p",
+     "bag": "sp60",
+     "w": 11,
+     "icon": "i_hourglass"
+    },
+    {
+     "id": "chest",
+     "label": "Rương Tài Nguyên",
+     "bag": "chest",
+     "w": 11,
+     "icon": "i_chest"
+    },
+    {
+     "id": "jack",
+     "label": "Rương Hoàng Gia",
+     "bag": "chest2",
+     "w": 3,
+     "icon": "i_chest2"
+    }
+   ]
+  },
+  "merchant": {
+   "hours": 4,
+   "slots": 3,
+   "discount": [
+    0.4,
+    0.6
+   ],
+   "pool": [
+    "atk",
+    "def",
+    "hp",
+    "speed",
+    "harvest",
+    "sp5",
+    "sp60",
+    "chest",
+    "chest2"
+   ],
+   "chest2Price": 1200
+  },
   "weeklyScale": 0.06,
   "weeklyReward": [
    {
@@ -1642,6 +1723,448 @@
    }
   ]
  },
+ "sidequests": [
+  {
+   "id": "s_farm5",
+   "cat": "eco",
+   "title": "Ruộng đồng trù phú",
+   "text": "Nâng Nông Trại lên cấp 5.",
+   "goal": {
+    "type": "building",
+    "id": "farm",
+    "level": 5
+   },
+   "castle": 2,
+   "reward": {
+    "food": 530,
+    "wood": 530,
+    "gold": 160,
+    "bag": [
+     "harvest"
+    ]
+   }
+  },
+  {
+   "id": "s_mine5",
+   "cat": "eco",
+   "title": "Mạch vàng sâu",
+   "text": "Nâng Mỏ Vàng lên cấp 5.",
+   "goal": {
+    "type": "building",
+    "id": "mine",
+    "level": 5
+   },
+   "castle": 3,
+   "reward": {
+    "food": 690,
+    "wood": 690,
+    "gold": 210,
+    "bag": [
+     "sp5"
+    ]
+   }
+  },
+  {
+   "id": "s_market5",
+   "cat": "eco",
+   "title": "Phiên chợ đông vui",
+   "text": "Nâng Chợ lên cấp 5.",
+   "goal": {
+    "type": "building",
+    "id": "market",
+    "level": 5
+   },
+   "castle": 5,
+   "reward": {
+    "food": 890,
+    "wood": 890,
+    "gold": 270
+   }
+  },
+  {
+   "id": "s_trade10",
+   "cat": "eco",
+   "title": "Thương lái lão luyện",
+   "text": "Giao thương ở Chợ 10 lần.",
+   "goal": {
+    "type": "stat",
+    "stat": "trades",
+    "count": 10
+   },
+   "castle": 3,
+   "reward": {
+    "food": 890,
+    "wood": 890,
+    "gold": 270,
+    "bag": [
+     "chest"
+    ]
+   }
+  },
+  {
+   "id": "s_harv50",
+   "cat": "eco",
+   "title": "Mùa gặt lớn",
+   "text": "Thu hoạch bằng tay 50 lần.",
+   "goal": {
+    "type": "stat",
+    "stat": "harvests",
+    "count": 50
+   },
+   "castle": 2,
+   "reward": {
+    "food": 1190,
+    "wood": 1190,
+    "gold": 360,
+    "bag": [
+     "harvest",
+     "harvest"
+    ]
+   }
+  },
+  {
+   "id": "s_farm4",
+   "cat": "eco",
+   "title": "Cánh đồng ngoại thành",
+   "text": "Nâng Nông Trại IV lên cấp 10.",
+   "goal": {
+    "type": "building",
+    "id": "farm4",
+    "level": 10
+   },
+   "castle": 7,
+   "reward": {
+    "food": 3390,
+    "wood": 3390,
+    "gold": 1020,
+    "bag": [
+     "chest"
+    ]
+   }
+  },
+  {
+   "id": "s_ware20",
+   "cat": "eco",
+   "title": "Kho tàng đế chế",
+   "text": "Nâng Nhà Kho lên cấp 20.",
+   "goal": {
+    "type": "building",
+    "id": "warehouse",
+    "level": 20
+   },
+   "castle": 18,
+   "reward": {
+    "food": 46780,
+    "wood": 46780,
+    "gold": 14030,
+    "bag": [
+     "chest2"
+    ]
+   }
+  },
+  {
+   "id": "s_gather20",
+   "cat": "eco",
+   "title": "Đoàn xe tiếp tế",
+   "text": "Thu thập tài nguyên trên bản đồ 20 lần.",
+   "goal": {
+    "type": "stat",
+    "stat": "gathers",
+    "count": 20
+   },
+   "castle": 4,
+   "reward": {
+    "food": 2610,
+    "wood": 2610,
+    "gold": 780,
+    "bag": [
+     "speed",
+     "speed"
+    ]
+   }
+  },
+  {
+   "id": "s_hosp10",
+   "cat": "war",
+   "title": "Y sĩ chiến trường",
+   "text": "Nâng Bệnh Viện lên cấp 10.",
+   "goal": {
+    "type": "building",
+    "id": "hospital",
+    "level": 10
+   },
+   "castle": 6,
+   "reward": {
+    "food": 2970,
+    "wood": 2970,
+    "gold": 890,
+    "bag": [
+     "hp"
+    ]
+   }
+  },
+  {
+   "id": "s_win50",
+   "cat": "war",
+   "title": "Trăm trận trăm thắng",
+   "text": "Thắng 50 trận.",
+   "goal": {
+    "type": "stat",
+    "stat": "wins",
+    "count": 50
+   },
+   "castle": 4,
+   "reward": {
+    "food": 2610,
+    "wood": 2610,
+    "gold": 780,
+    "bag": [
+     "atk",
+     "def"
+    ]
+   }
+  },
+  {
+   "id": "s_kill5k",
+   "cat": "war",
+   "title": "Đồ tể Binh đoàn",
+   "text": "Hạ 5.000 quân địch.",
+   "goal": {
+    "type": "stat",
+    "stat": "kills",
+    "count": 5000
+   },
+   "castle": 5,
+   "reward": {
+    "food": 3390,
+    "wood": 3390,
+    "gold": 1020,
+    "bag": [
+     "atk"
+    ]
+   }
+  },
+  {
+   "id": "s_raid5",
+   "cat": "war",
+   "title": "Tường thành bất khuất",
+   "text": "Đẩy lùi 5 đợt đột kích.",
+   "goal": {
+    "type": "stat",
+    "stat": "raidWins",
+    "count": 5
+   },
+   "castle": 5,
+   "reward": {
+    "food": 3390,
+    "wood": 3390,
+    "gold": 1020,
+    "bag": [
+     "def",
+     "def"
+    ]
+   }
+  },
+  {
+   "id": "s_bounty5",
+   "cat": "war",
+   "title": "Thợ săn tiền thưởng",
+   "text": "Hạ 5 thủ lĩnh truy nã.",
+   "goal": {
+    "type": "stat",
+    "stat": "bounties",
+    "count": 5
+   },
+   "castle": 5,
+   "reward": {
+    "food": 4410,
+    "wood": 4410,
+    "gold": 1320,
+    "bag": [
+     "chest2"
+    ]
+   }
+  },
+  {
+   "id": "s_mage2",
+   "cat": "war",
+   "title": "Pháp đoàn thép",
+   "text": "Luyện 300 Pháp Sư Băng Thép (T2).",
+   "goal": {
+    "type": "trainId",
+    "id": "mage2",
+    "count": 300
+   },
+   "castle": 12,
+   "reward": {
+    "food": 9690,
+    "wood": 9690,
+    "gold": 2910,
+    "bag": [
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_inf3",
+   "cat": "war",
+   "title": "Thánh Kiếm Hộ Vệ",
+   "text": "Luyện 400 Thánh Kiếm Hộ Vệ (T3).",
+   "goal": {
+    "type": "trainId",
+    "id": "infantry3",
+    "count": 400
+   },
+   "castle": 22,
+   "reward": {
+    "food": 133610,
+    "wood": 133610,
+    "gold": 40080,
+    "bag": [
+     "chest2"
+    ]
+   }
+  },
+  {
+   "id": "s_mage4",
+   "cat": "war",
+   "title": "Ngọn lửa thánh",
+   "text": "Luyện 300 Thánh Hỏa Tôn Giả (T4).",
+   "goal": {
+    "type": "trainId",
+    "id": "mage4",
+    "count": 300
+   },
+   "castle": 32,
+   "reward": {
+    "food": 1841960,
+    "wood": 1841960,
+    "gold": 552590,
+    "bag": [
+     "chest2",
+     "atk"
+    ]
+   }
+  },
+  {
+   "id": "s_ruin3",
+   "cat": "exp",
+   "title": "Kẻ lần theo dấu cổ",
+   "text": "Thám hiểm 3 Di Tích Cổ.",
+   "goal": {
+    "type": "stat",
+    "stat": "ruins",
+    "count": 3
+   },
+   "castle": 3,
+   "reward": {
+    "food": 1350,
+    "wood": 1350,
+    "gold": 410,
+    "bag": [
+     "speed"
+    ]
+   }
+  },
+  {
+   "id": "s_camp8",
+   "cat": "exp",
+   "title": "Dọn đường phía Đông",
+   "text": "Hạ một trại quái cấp 8.",
+   "goal": {
+    "type": "camp",
+    "level": 8
+   },
+   "castle": 6,
+   "reward": {
+    "food": 2280,
+    "wood": 2280,
+    "gold": 690,
+    "bag": [
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_camp15",
+   "cat": "exp",
+   "title": "Lửa thiêu Tro Thiêu",
+   "text": "Hạ một trại quái cấp 15.",
+   "goal": {
+    "type": "camp",
+    "level": 15
+   },
+   "castle": 14,
+   "reward": {
+    "food": 21290,
+    "wood": 21290,
+    "gold": 6390,
+    "bag": [
+     "chest2"
+    ]
+   }
+  },
+  {
+   "id": "s_wave10",
+   "cat": "exp",
+   "title": "Cổng tro câm lặng",
+   "text": "Vượt qua đợt 10 của Thử Thách Tro Tàn.",
+   "goal": {
+    "type": "stat",
+    "stat": "bestWave",
+    "count": 10
+   },
+   "castle": 10,
+   "reward": {
+    "food": 31140,
+    "wood": 31140,
+    "gold": 9340,
+    "bag": [
+     "chest2"
+    ]
+   }
+  },
+  {
+   "id": "s_spin10",
+   "cat": "exp",
+   "title": "Kẻ may mắn",
+   "text": "Quay Vòng Quay Tro Tàn 10 lần.",
+   "goal": {
+    "type": "stat",
+    "stat": "spins",
+    "count": 10
+   },
+   "castle": 3,
+   "reward": {
+    "food": 1510,
+    "wood": 1510,
+    "gold": 450,
+    "bag": [
+     "chest"
+    ]
+   }
+  },
+  {
+   "id": "s_use20",
+   "cat": "exp",
+   "title": "Nhà chiến lược",
+   "text": "Dùng 20 vật phẩm từ Túi đồ.",
+   "goal": {
+    "type": "stat",
+    "stat": "used",
+    "count": 20
+   },
+   "castle": 3,
+   "reward": {
+    "food": 1510,
+    "wood": 1510,
+    "gold": 450,
+    "bag": [
+     "sp60"
+    ]
+   }
+  }
+ ],
  "achievements": [
   {
    "id": "a_up5",
@@ -3393,7 +3916,7 @@
   {
    "id": "q31",
    "title": "Xạ Thủ Hoàng Kim",
-   "text": "Nâng Doanh Trại cấp 21 và luyện 300 Thần Tiễn Sương (T3).",
+   "text": "Nâng Doanh Trại cấp 21 và luyện 300 Thần Tiễn Hoàng Kim (T3).",
    "goal": {
     "type": "trainId",
     "id": "archer3",

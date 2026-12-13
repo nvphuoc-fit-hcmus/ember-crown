@@ -101,9 +101,9 @@ troops = {
 }
 # ----- v2: bậc quân T1–T4 -----
 tierNames = {"infantry": ["Kiếm Sĩ", "Vệ Binh Thép", "Thánh Kiếm Hộ Vệ", "Hỏa Long Vệ Binh"],
-             "archer": ["Cung Thủ", "Xạ Thủ Tinh Anh", "Thần Tiễn Sương", "Phượng Hoàng Tiễn Thủ"],
+             "archer": ["Cung Thủ", "Xạ Thủ Tinh Anh", "Thần Tiễn Hoàng Kim", "Phượng Hoàng Tiễn Thủ"],
              "cavalry": ["Kỵ Binh", "Thiết Kỵ", "Thánh Kỵ Sĩ", "Long Kỵ Sĩ"],
-             "mage": ["Pháp Sư", "Pháp Sư Lửa", "Đại Pháp Sư", "Thánh Hỏa Tôn Giả"]}
+             "mage": ["Pháp Sư", "Pháp Sư Băng Thép", "Đại Pháp Sư Thái Dương", "Thánh Hỏa Tôn Giả"]}
 troopTier = {"unlock": [1, 11, 21, 31], "stat": 1.55, "cost": 1.6, "time": 1.25, "load": 1.2,
              "tint": [None, "0xc9dcff", "0xffe08a", None], "css": ["", "grayscale(.55) brightness(1.18) hue-rotate(200deg) saturate(1.4)", "sepia(.55) saturate(2.2) brightness(1.12)", ""]}
 # Nội tại theo bậc: chất lượng chứ không chỉ chỉ số
@@ -302,6 +302,16 @@ events = {
          "desc": "Nâng cấp công trình — cấp càng cao càng nhiều điểm.", "goals": [20, 60, 140, 260, 420]},
         {"id": "w_train", "name": "Tuần Luyện Binh", "icon": "⚔️", "stat": "trainPts", "unit": "điểm (mỗi lính = bậc quân)",
          "desc": "Luyện quân — quân bậc cao cho nhiều điểm hơn.", "goals": [300, 900, 2000, 4000, 7000]}],
+    "wheel": {"price": 300, "segments": [
+        {"id": "res1", "label": "Tài nguyên", "res": 0.6, "w": 22, "icon": "i_chest"},
+        {"id": "atk", "label": "Lệnh Công Kích", "bag": "atk", "w": 14, "icon": "i_atk"},
+        {"id": "gold", "label": "Túi Vàng", "gold": 1.2, "w": 16, "icon": "gold"},
+        {"id": "def", "label": "Khiên Thép", "bag": "def", "w": 14, "icon": "i_def"},
+        {"id": "res3", "label": "Tài nguyên ×3", "res": 1.8, "w": 9, "icon": "i_chest"},
+        {"id": "sp60", "label": "Đồng Hồ 60p", "bag": "sp60", "w": 11, "icon": "i_hourglass"},
+        {"id": "chest", "label": "Rương Tài Nguyên", "bag": "chest", "w": 11, "icon": "i_chest"},
+        {"id": "jack", "label": "Rương Hoàng Gia", "bag": "chest2", "w": 3, "icon": "i_chest2"}]},
+    "merchant": {"hours": 4, "slots": 3, "discount": [0.4, 0.6], "pool": ["atk", "def", "hp", "speed", "harvest", "sp5", "sp60", "chest", "chest2"], "chest2Price": 1200},
     "weeklyScale": 0.06,
     "weeklyReward": [{"res": 1.0, "bag": ["sp5", "speed"]}, {"res": 1.5, "bag": ["atk", "def"]}, {"res": 2.0, "bag": ["chest", "sp60"]},
                      {"res": 3.0, "bag": ["chest2"]}, {"res": 5.0, "bag": ["chest2", "chest2"], "gear": True}],
@@ -447,7 +457,7 @@ ch2 = [
     ("Dấu chân người xưa", "Thám hiểm cả 6 Di Tích Cổ trên bản đồ.", {"type": "stat", "stat": "ruins", "count": 6, "go": "ruin"}, rw(15, 1.2, ["speed", "harvest"])),
     ("Giữ cửa tro", "Vượt qua đợt 5 của Thử Thách Tro Tàn.", {"type": "stat", "stat": "bestWave", "count": 5, "go": "trial"}, rw(16, 1.3, ["atk", "def"])),
     ("Lãnh Chúa Ngọc Bích", "Nâng Lâu Đài lên cấp 20 — Thành Sao Ngọc Bích.", {"type": "building", "id": "castle", "level": 20}, rw(20, 1.5, ["chest2"])),
-    ("Xạ Thủ Hoàng Kim", "Nâng Doanh Trại cấp 21 và luyện 300 Thần Tiễn Sương (T3).", {"type": "trainId", "id": "archer3", "count": 300}, rw(21, 1.3, ["atk", "sp60"])),
+    ("Xạ Thủ Hoàng Kim", "Nâng Doanh Trại cấp 21 và luyện 300 Thần Tiễn Hoàng Kim (T3).", {"type": "trainId", "id": "archer3", "count": 300}, rw(21, 1.3, ["atk", "sp60"])),
     ("Thành Lũy Hắc Hỏa", "Hạ một trại quái cấp 20.", {"type": "camp", "level": 20}, rw(22, 1.3, ["chest2"])),
     ("Bạch Ngọc Cung", "Nâng Lâu Đài lên cấp 25.", {"type": "building", "id": "castle", "level": 25}, rw(25, 1.5, ["chest2", "sp60"])),
     ("Săn quái huyền thoại", "Hạ một trại quái cấp 25.", {"type": "camp", "level": 25}, rw(27, 1.3, ["hp", "def", "atk"])),
@@ -461,9 +471,37 @@ for k, (t, txt, g, r) in enumerate(ch2):
     quests.append(q(f"q{21 + k}", t, txt, g, r))
 for qq in quests[CHAPTER2_FROM:]: qq["chapter"] = 2
 
+# ----- Nhiệm vụ phụ tuyến (v2.1): chạy song song, mở theo cấp Lâu Đài -----
+def sq(id, cat, title, text, goal, castle, L, m=0.6, bag=None):
+    return {"id": id, "cat": cat, "title": title, "text": text, "goal": goal, "castle": castle, "reward": rw(L, m, bag)}
+sidequests = [
+    sq("s_farm5", "eco", "Ruộng đồng trù phú", "Nâng Nông Trại lên cấp 5.", {"type": "building", "id": "farm", "level": 5}, 2, 4, 0.6, ["harvest"]),
+    sq("s_mine5", "eco", "Mạch vàng sâu", "Nâng Mỏ Vàng lên cấp 5.", {"type": "building", "id": "mine", "level": 5}, 3, 5, 0.6, ["sp5"]),
+    sq("s_market5", "eco", "Phiên chợ đông vui", "Nâng Chợ lên cấp 5.", {"type": "building", "id": "market", "level": 5}, 5, 6, 0.6),
+    sq("s_trade10", "eco", "Thương lái lão luyện", "Giao thương ở Chợ 10 lần.", {"type": "stat", "stat": "trades", "count": 10}, 3, 6, 0.6, ["chest"]),
+    sq("s_harv50", "eco", "Mùa gặt lớn", "Thu hoạch bằng tay 50 lần.", {"type": "stat", "stat": "harvests", "count": 50}, 2, 6, 0.8, ["harvest", "harvest"]),
+    sq("s_farm4", "eco", "Cánh đồng ngoại thành", "Nâng Nông Trại IV lên cấp 10.", {"type": "building", "id": "farm4", "level": 10}, 7, 10, 0.8, ["chest"]),
+    sq("s_ware20", "eco", "Kho tàng đế chế", "Nâng Nhà Kho lên cấp 20.", {"type": "building", "id": "warehouse", "level": 20}, 18, 20, 0.8, ["chest2"]),
+    sq("s_gather20", "eco", "Đoàn xe tiếp tế", "Thu thập tài nguyên trên bản đồ 20 lần.", {"type": "stat", "stat": "gathers", "count": 20}, 4, 9, 0.8, ["speed", "speed"]),
+    sq("s_hosp10", "war", "Y sĩ chiến trường", "Nâng Bệnh Viện lên cấp 10.", {"type": "building", "id": "hospital", "level": 10}, 6, 10, 0.7, ["hp"]),
+    sq("s_win50", "war", "Trăm trận trăm thắng", "Thắng 50 trận.", {"type": "stat", "stat": "wins", "count": 50}, 4, 9, 0.8, ["atk", "def"]),
+    sq("s_kill5k", "war", "Đồ tể Binh đoàn", "Hạ 5.000 quân địch.", {"type": "stat", "stat": "kills", "count": 5000}, 5, 10, 0.8, ["atk"]),
+    sq("s_raid5", "war", "Tường thành bất khuất", "Đẩy lùi 5 đợt đột kích.", {"type": "stat", "stat": "raidWins", "count": 5}, 5, 10, 0.8, ["def", "def"]),
+    sq("s_bounty5", "war", "Thợ săn tiền thưởng", "Hạ 5 thủ lĩnh truy nã.", {"type": "stat", "stat": "bounties", "count": 5}, 5, 11, 0.8, ["chest2"]),
+    sq("s_mage2", "war", "Pháp đoàn thép", "Luyện 300 Pháp Sư Băng Thép (T2).", {"type": "trainId", "id": "mage2", "count": 300}, 12, 14, 0.8, ["sp60"]),
+    sq("s_inf3", "war", "Thánh Kiếm Hộ Vệ", "Luyện 400 Thánh Kiếm Hộ Vệ (T3).", {"type": "trainId", "id": "infantry3", "count": 400}, 22, 24, 0.8, ["chest2"]),
+    sq("s_mage4", "war", "Ngọn lửa thánh", "Luyện 300 Thánh Hỏa Tôn Giả (T4).", {"type": "trainId", "id": "mage4", "count": 300}, 32, 34, 0.8, ["chest2", "atk"]),
+    sq("s_ruin3", "exp", "Kẻ lần theo dấu cổ", "Thám hiểm 3 Di Tích Cổ.", {"type": "stat", "stat": "ruins", "count": 3}, 3, 7, 0.7, ["speed"]),
+    sq("s_camp8", "exp", "Dọn đường phía Đông", "Hạ một trại quái cấp 8.", {"type": "camp", "level": 8}, 6, 9, 0.7, ["sp60"]),
+    sq("s_camp15", "exp", "Lửa thiêu Tro Thiêu", "Hạ một trại quái cấp 15.", {"type": "camp", "level": 15}, 14, 17, 0.8, ["chest2"]),
+    sq("s_wave10", "exp", "Cổng tro câm lặng", "Vượt qua đợt 10 của Thử Thách Tro Tàn.", {"type": "stat", "stat": "bestWave", "count": 10}, 10, 18, 0.9, ["chest2"]),
+    sq("s_spin10", "exp", "Kẻ may mắn", "Quay Vòng Quay Tro Tàn 10 lần.", {"type": "stat", "stat": "spins", "count": 10}, 3, 8, 0.6, ["chest"]),
+    sq("s_use20", "exp", "Nhà chiến lược", "Dùng 20 vật phẩm từ Túi đồ.", {"type": "stat", "stat": "used", "count": 20}, 3, 8, 0.6, ["sp60"]),
+]
+
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
-        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
+        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "sidequests": sidequests, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
         "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":
