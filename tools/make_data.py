@@ -1,0 +1,381 @@
+"""GD tool: sinh data/gamedata.json (nguồn sự thật duy nhất cho mọi con số)."""
+import json, math, sys, os
+
+OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'gamedata.json')
+
+resources = {
+    "food": {"name": "Lương thực", "icon": "🌾"},
+    "wood": {"name": "Gỗ", "icon": "🪵"},
+    "gold": {"name": "Vàng", "icon": "🪙"},
+}
+
+start = {"res": {"food": 800, "wood": 800, "gold": 300},
+         "buildings": {"castle": 2, "farm": 1, "sawmill": 1, "warehouse": 1},
+         "troops": {"infantry": 30}}
+
+# cost(L) = base * costGrowth^(L-1)  (giá để lên cấp L)
+# time(L) = baseTime * timeGrowth^(L-1) giây
+buildings = {
+    "castle":   {"name": "Lâu Đài", "desc": "Trái tim Emberhold. Cấp Lâu Đài giới hạn cấp mọi công trình khác và tăng sức chứa hành quân.",
+                 "img": "b_castle", "base": {"food": 300, "wood": 300, "gold": 80}, "baseTime": 12, "max": 40,
+                 "effect": {"type": "march", "base": 100, "per": 70}, "plot": [0, 0]},
+    "farm":     {"name": "Nông Trại", "desc": "Sản xuất Lương thực để luyện quân.", "img": "b_farm",
+                 "base": {"food": 60, "wood": 120}, "baseTime": 6, "max": 40,
+                 "effect": {"type": "prod", "res": "food", "base": 125}, "plot": [-3, 1]},
+    "sawmill":  {"name": "Xưởng Gỗ", "desc": "Đốn và xẻ gỗ cho công trình và cung tên.", "img": "b_sawmill",
+                 "base": {"food": 120, "wood": 60}, "baseTime": 6, "max": 40,
+                 "effect": {"type": "prod", "res": "wood", "base": 125}, "plot": [3, 1]},
+    "mine":     {"name": "Mỏ Vàng", "desc": "Khai thác Vàng để chiêu mộ anh hùng, luyện quân tinh nhuệ và tăng tốc.", "img": "b_mine",
+                 "base": {"food": 150, "wood": 200}, "baseTime": 8, "max": 40,
+                 "effect": {"type": "prod", "res": "gold", "base": 38}, "plot": [3, -2]},
+    "barracks": {"name": "Doanh Trại", "desc": "Luyện quân. Cấp cao hơn mở khóa binh chủng mới, luyện nhanh hơn và nhiều hơn mỗi lượt.", "img": "b_barracks",
+                 "base": {"food": 150, "wood": 180, "gold": 20}, "baseTime": 8, "max": 40,
+                 "effect": {"type": "train", "batchBase": 20, "batchPer": 15, "speedPer": 0.06}, "plot": [-3, -2]},
+    "tavern":   {"name": "Sảnh Anh Hùng", "desc": "Chiêu mộ anh hùng. Cấp Sảnh là giới hạn cấp anh hùng.", "img": "b_tavern",
+                 "base": {"food": 200, "wood": 200, "gold": 60}, "baseTime": 10, "max": 40,
+                 "effect": {"type": "heroCap", "per": 1}, "plot": [0, 3]},
+    "warehouse":{"name": "Nhà Kho", "desc": "Tăng sức chứa tài nguyên tối đa.", "img": "b_warehouse",
+                 "base": {"food": 100, "wood": 150}, "baseTime": 6, "max": 40,
+                 "effect": {"type": "storage", "base": 4000, "growth": 1.6}, "plot": [0, -3.2]},
+}
+# ----- Sprint 13: mở rộng thành -----
+for bid, unlock, plot in [("farm2", 3, [-6.2, 0.2]), ("farm3", 5, [-6.0, 2.8]), ("farm4", 7, [-5.6, 5.3]),
+                          ("sawmill2", 3, [6.2, 0.2]), ("sawmill3", 5, [6.0, 2.8]), ("sawmill4", 7, [5.6, 5.3]),
+                          ("mine2", 4, [6.0, -2.7]), ("mine3", 6, [-6.0, -2.7])]:
+    src = buildings[bid.rstrip("0123456789")]
+    n = int(bid[-1])
+    b = json.loads(json.dumps(src))
+    b["name"] = src["name"] + " " + ["", "I", "II", "III", "IV"][n]
+    b["type"] = bid.rstrip("0123456789"); b["unlock"] = unlock; b["plot"] = plot
+    b["base"] = {k: round(v * 1.4) for k, v in src["base"].items()}
+    buildings[bid] = b
+buildings.update({
+    "market":   {"name": "Chợ", "desc": "Đổi tài nguyên dư lấy tài nguyên thiếu. Cấp càng cao tỉ giá càng tốt.", "img": "b_market",
+                 "base": {"food": 300, "wood": 300}, "baseTime": 10, "max": 40, "unlock": 3,
+                 "effect": {"type": "trade", "base": 0.5, "per": 0.05}, "plot": [-3.2, 4.4]},
+    "hospital": {"name": "Bệnh Viện", "desc": "Cứu chữa thương binh: tăng tỉ lệ quân tử trận được cứu về sau mỗi trận.", "img": "b_hospital",
+                 "base": {"food": 400, "wood": 250, "gold": 50}, "baseTime": 10, "max": 40, "unlock": 3,
+                 "effect": {"type": "heal", "per": 0.03, "per2": 0.006, "cap": 0.45}, "plot": [3.2, 4.4]},
+    "watch":    {"name": "Tháp Canh", "desc": "Phát hiện đột kích sớm hơn và trinh sát quân số địch.", "img": "b_watch",
+                 "base": {"food": 200, "wood": 400}, "baseTime": 10, "max": 40, "unlock": 4,
+                 "effect": {"type": "watch", "per": 4, "per2": 2, "cap": 110}, "plot": [3.3, -4.9]},
+    "forge":    {"name": "Lò Rèn", "desc": "Ghép 3 trang bị cùng độ hiếm thành 1 trang bị độ hiếm cao hơn. Cấp cao giảm phí rèn.", "img": "b_forge",
+                 "base": {"food": 300, "wood": 500, "gold": 150}, "baseTime": 12, "max": 40, "unlock": 5,
+                 "effect": {"type": "forge", "per": 0.05, "per2": 0.012, "cap": 0.75}, "plot": [-3.3, -4.9]},
+    "gate":     {"name": "Cổng Thành", "desc": "Tường và cổng thành: quân phòng thủ mạnh hơn khi Binh đoàn Tro đột kích.", "img": "b_gate",
+                 "base": {"food": 250, "wood": 450, "gold": 40}, "baseTime": 10, "max": 40, "unlock": 2,
+                 "effect": {"type": "wall", "per": 0.04, "per2": 0.02, "cap": 1.0}, "plot": [0, 6.4]},
+})
+forgeCost = {"common": 300, "rare": 900, "epic": 2500}
+growth = {"cost": 1.5, "time": 1.38, "prodLevelBonus": 0.15, "knee": 10, "cost2": 1.21, "vaultPer": 0.025, "vaultCap": 0.6, "time2": 1.07, "prodBonus2": 0.06, "storage2": 1.22}
+builders = 2
+builderUnlocks = [15, 30]
+castleLooks = [
+    {"min": 1, "img": "b_castle1", "name": "Đồn Gỗ Biên Cương"}, {"min": 5, "img": "b_castle2", "name": "Pháo Đài Đá"},
+    {"min": 10, "img": "b_castle3", "name": "Thành Mái Đỏ"}, {"min": 15, "img": "b_castle4", "name": "Hoàng Thành Hào Nước"},
+    {"min": 20, "img": "b_castle5", "name": "Thành Sao Ngọc Bích"}, {"min": 25, "img": "b_castle6", "name": "Bạch Ngọc Cung"},
+    {"min": 30, "img": "b_castle7", "name": "Xích Long Điện"}, {"min": 35, "img": "b_castle8", "name": "Phượng Hoàng Kim Thành"},
+    {"min": 40, "img": "b_castle9", "name": "Vương Miện Tro Tàn"}]
+# điều kiện nâng Lâu Đài (kiểu War and Order): từ cấp 11
+castleReq = [{"from": 11, "need": {"barracks": -1, "warehouse": -1, "gate": -2}},
+             {"from": 21, "need": {"hospital": -2, "tavern": -3}},
+             {"from": 31, "need": {"watch": -4, "forge": -4}}]
+castleReward = {"base": {"food": 400, "wood": 400, "gold": 120}, "growth": 1.3, "itemEvery": 5}
+harvest = {"capMinutes": 30, "showAt": 0.05}
+tiers = [{"min": 1, "name": "I"}, {"min": 4, "name": "II"}, {"min": 7, "name": "III"}, {"min": 10, "name": "IV"}, {"min": 20, "name": "V"}, {"min": 30, "name": "VI"}, {"min": 40, "name": "VII"}]
+speedup = {"freeUnderSec": 15, "goldPerSec": 0.5}
+
+troops = {
+    "infantry": {"name": "Kiếm Sĩ", "cls": "infantry", "img": "u_infantry", "atk": 10, "def": 12, "hp": 60, "load": 6,
+                  "cost": {"food": 30, "wood": 20}, "time": 0.7, "unlock": 1,
+                  "desc": "Tuyến đầu vững chắc. Khắc chế Kỵ Binh."},
+    "archer":   {"name": "Cung Thủ", "cls": "archer", "img": "u_archer", "atk": 17, "def": 6, "hp": 46, "load": 4,
+                  "cost": {"food": 25, "wood": 40}, "time": 0.85, "unlock": 2,
+                  "desc": "Bắn tầm xa. Khắc chế Kiếm Sĩ."},
+    "cavalry":  {"name": "Kỵ Binh", "cls": "cavalry", "img": "u_cavalry", "atk": 19, "def": 9, "hp": 80, "load": 10,
+                  "cost": {"food": 55, "wood": 25, "gold": 8}, "time": 1.1, "unlock": 4,
+                  "desc": "Đột kích nhanh. Khắc chế Cung Thủ."},
+    "mage":     {"name": "Pháp Sư", "cls": "mage", "img": "u_mage", "atk": 22, "def": 4, "hp": 38, "load": 3,
+                  "cost": {"food": 40, "wood": 15, "gold": 25}, "time": 1.4, "unlock": 6,
+                  "desc": "Cầu lửa lan ra mọi đội hình địch, xuyên 50% phòng thủ. Rất mỏng manh."},
+}
+# ----- v2: bậc quân T1–T4 -----
+tierNames = {"infantry": ["Kiếm Sĩ", "Vệ Binh Thép", "Thánh Kiếm Hộ Vệ", "Hỏa Long Vệ Binh"],
+             "archer": ["Cung Thủ", "Xạ Thủ Tinh Anh", "Thần Tiễn Sương", "Phượng Hoàng Tiễn Thủ"],
+             "cavalry": ["Kỵ Binh", "Thiết Kỵ", "Thánh Kỵ Sĩ", "Long Kỵ Sĩ"],
+             "mage": ["Pháp Sư", "Pháp Sư Lửa", "Đại Pháp Sư", "Thánh Hỏa Tôn Giả"]}
+troopTier = {"unlock": [1, 11, 21, 31], "stat": 1.55, "cost": 1.6, "time": 1.25, "load": 1.2,
+             "tint": [None, "0xc9dcff", "0xffe08a", None], "css": ["", "grayscale(.55) brightness(1.18) hue-rotate(200deg) saturate(1.4)", "sepia(.55) saturate(2.2) brightness(1.12)", ""]}
+# Nội tại theo bậc: chất lượng chứ không chỉ chỉ số
+#  guard: giảm sát thương nhận · pierce: xuyên giáp thêm · charge: đánh ngay hiệp mở màn · volley: hệ số loạt tên mở màn
+tierTraits = {1: {}, 2: {"guard": 0.08}, 3: {"guard": 0.12, "pierce": 0.2}, 4: {"guard": 0.15, "pierce": 0.25}}
+sig4 = {"infantry": {"guard": 0.3, "sig": "Tường Lửa: giảm 30% sát thương nhận, đỡ đòn cho cả đội"},
+        "archer": {"volley": 1.8, "sig": "Mưa Tên Phượng Hoàng: loạt tên mở màn mạnh gấp 1,8 lần"},
+        "cavalry": {"charge": True, "sig": "Long Xung: lao vào đánh ngay hiệp mở màn"},
+        "mage": {"pierce": 0.5, "sig": "Thánh Hỏa: bỏ qua 50% giáp đối phương"}}
+traitNames = {"guard": "Giáp", "pierce": "Xuyên giáp", "charge": "Xung phong", "volley": "Loạt tên"}
+for cls in ["infantry", "archer", "cavalry", "mage"]:
+    t1 = troops[cls]; t1["tier"] = 1
+    for t in (2, 3, 4):
+        k = troopTier
+        u = json.loads(json.dumps(t1))
+        u["name"] = tierNames[cls][t - 1]; u["tier"] = t; u["unlock"] = max(t1["unlock"], k["unlock"][t - 1])
+        for st in ("atk", "def", "hp"): u[st] = round(t1[st] * k["stat"] ** (t - 1), 1)
+        u["cost"] = {r: round(v * k["cost"] ** (t - 1)) for r, v in t1["cost"].items()}
+        u["time"] = round(t1["time"] * k["time"] ** (t - 1), 2)
+        u["load"] = round(t1["load"] * k["load"] ** (t - 1), 1)
+        u["img"] = t1["img"] + str(t)          # mỗi bậc có art riêng
+        tr = dict(tierTraits[t]); tr.update(sig4[cls] if t == 4 else {})
+        u["traits"] = tr
+        u["desc"] = t1["desc"] + f" Bậc T{t}."
+        troops[cls + str(t)] = u
+counter = {"infantry": "cavalry", "cavalry": "archer", "archer": "infantry"}
+combat = {"counterMult": 1.6, "defK": 40, "rounds": 10, "ranged": ["archer", "mage"], "volleyMult": 0.6, "mageDefPierce": 0.5, "woundedReturn": 0.45,
+          "frontBias": {"infantry": 1.6, "cavalry": 1.2, "archer": 0.7, "mage": 0.6, "boss": 1.0}}
+
+enemies = {
+    "orc":      {"name": "Orc Rìu Chiến", "cls": "infantry", "img": "e_orc", "atk": 11, "def": 12, "hp": 64},
+    "skeleton": {"name": "Cung Xương", "cls": "archer", "img": "e_skeleton", "atk": 14, "def": 5, "hp": 40},
+    "wolf":     {"name": "Kỵ Sĩ Sói", "cls": "cavalry", "img": "e_wolf", "atk": 17, "def": 8, "hp": 72},
+    "shaman":   {"name": "Pháp Sư Tro", "cls": "mage", "img": "e_shaman", "atk": 21, "def": 4, "hp": 36},
+    "gorthak":  {"name": "Lãnh Chúa Gorthak", "cls": "boss", "img": "e_gorthak", "atk": 900, "def": 30, "hp": 16000, "aoe": False},
+    "dragon":   {"name": "Hắc Long Vyrmax", "cls": "boss", "img": "e_dragon", "atk": 1000, "def": 40, "hp": 9000, "aoe": True,
+                 "active": {"name": "Hơi Thở Hỏa Ngục", "type": "breath", "round": 3, "base": 2200, "desc": "Hiệp 4: phun lửa lên toàn bộ quân địch."}},
+}
+
+heroes = {
+    "aldric": {"name": "Hiệp Sĩ Aldric", "title": "Khiên của Bình Minh", "img": "h_aldric", "unlock": 1,
+               "cost": {"gold": 100},
+               "skill": {"name": "Khiên Bình Minh", "desc": "Kiếm Sĩ +{a}% phòng thủ & máu. Toàn quân +{b}% tấn công.",
+                         "buffs": [{"cls": "infantry", "stat": "def", "base": 0.20, "per": 0.04},
+                                   {"cls": "infantry", "stat": "hp", "base": 0.20, "per": 0.04},
+                                   {"cls": "all", "stat": "atk", "base": 0.05, "per": 0.01}]},
+               "active": {"name": "Tường Khiên", "type": "shield", "round": 2, "base": 0.30, "per": 0.02, "dur": 2,
+                          "desc": "Hiệp 3: toàn quân giảm {v}% sát thương nhận vào trong 2 hiệp."},
+               "lore": "Đội trưởng cận vệ cuối cùng của Valeria, sống sót khi Lửa Mẹ tắt."},
+    "sylra":  {"name": "Sylra Lá Bạc", "title": "Mũi Tên Rừng Sương", "img": "h_sylra", "unlock": 3,
+               "cost": {"gold": 600},
+               "skill": {"name": "Mưa Tên Sương", "desc": "Cung Thủ +{a}% tấn công. Kỵ Binh +{b}% tấn công.",
+                         "buffs": [{"cls": "archer", "stat": "atk", "base": 0.25, "per": 0.05},
+                                   {"cls": "cavalry", "stat": "atk", "base": 0.10, "per": 0.02}]},
+               "active": {"name": "Bão Tên Sương", "type": "volley", "round": 2, "base": 200, "per": 120, "archerMult": 0.8,
+                          "desc": "Hiệp 3: trút mưa tên lên mọi đội hình địch, gây {v} + 80% sức công của Cung Thủ."},
+               "lore": "Tiễn thủ tộc Elf, truy đuổi đám Cung Xương đã đốt rừng quê nàng."},
+    "morwen": {"name": "Morwen Hỏa Thuật", "title": "Người Giữ Lửa Mẹ", "img": "h_morwen", "unlock": 5,
+               "cost": {"gold": 2000},
+               "skill": {"name": "Hỏa Ấn", "desc": "Pháp Sư +{a}% tấn công. Kẻ địch -{b}% phòng thủ.",
+                         "buffs": [{"cls": "mage", "stat": "atk", "base": 0.30, "per": 0.06},
+                                   {"cls": "enemy", "stat": "def", "base": -0.10, "per": -0.02}]},
+               "active": {"name": "Mưa Thiên Thạch", "type": "meteor", "round": 2, "base": 600, "per": 260, "pierce": 0.6,
+                          "desc": "Hiệp 3: gọi thiên thạch gây {v} sát thương lan, xuyên 60% phòng thủ."},
+               "lore": "Pháp sư cuối cùng còn giữ được tàn lửa của Lửa Mẹ trong lòng bàn tay."},
+}
+research = {
+    "blade":   {"name": "Rèn Kiếm Thép Lửa", "icon": "⚔️", "max": 15, "castle": 3, "buffs": [{"cls": "infantry", "stat": "atk", "per": 0.06}, {"cls": "infantry", "stat": "def", "per": 0.06}], "desc": "Kiếm Sĩ +6% công & thủ mỗi cấp"},
+    "yew":     {"name": "Cung Thủy Tùng", "icon": "🏹", "max": 15, "castle": 3, "buffs": [{"cls": "archer", "stat": "atk", "per": 0.07}], "desc": "Cung Thủ +7% công mỗi cấp"},
+    "saddle":  {"name": "Yên Cương Chiến Mã", "icon": "🐎", "max": 15, "castle": 5, "buffs": [{"cls": "cavalry", "stat": "atk", "per": 0.05}, {"cls": "cavalry", "stat": "hp", "per": 0.05}], "desc": "Kỵ Binh +5% công & máu mỗi cấp"},
+    "arcana":  {"name": "Bí Thuật Hỏa Ấn", "icon": "🔥", "max": 15, "castle": 7, "buffs": [{"cls": "mage", "stat": "atk", "per": 0.07}], "desc": "Pháp Sư +7% công mỗi cấp"},
+    "agri":    {"name": "Nông Học", "icon": "🌾", "max": 15, "castle": 2, "eco": {"prod": 0.08}, "desc": "Toàn bộ sản lượng +8% mỗi cấp"},
+    "build":   {"name": "Kiến Trúc Đế Chế", "icon": "🏗️", "max": 15, "castle": 12, "eco": {"build": 0.03}, "desc": "Thời gian xây dựng −3% mỗi cấp"},
+    "guard":   {"name": "Thủ Thành Bất Khuất", "icon": "🏰", "max": 15, "castle": 15, "buffs": [{"cls": "all", "stat": "def", "per": 0.03}, {"cls": "all", "stat": "hp", "per": 0.03}], "desc": "Toàn quân +3% thủ & máu mỗi cấp"},
+    "march":   {"name": "Hành Quân Thần Tốc", "icon": "🚩", "max": 15, "castle": 4, "eco": {"speed": 0.10, "cap": 0.05}, "desc": "Tốc độ hành quân +10%, sức chứa +5% mỗi cấp"},
+}
+achievements = [
+    {"id": "a_up5", "name": "Viên Gạch Đầu Tiên", "icon": "🧱", "desc": "Hoàn thành 3 lần xây/nâng cấp", "stat": "upgrades", "need": 3, "gold": 100},
+    {"id": "a_win1", "name": "Trận Đầu Tiên", "icon": "🔥", "desc": "Thắng trận đầu tiên", "stat": "wins", "need": 1, "gold": 150},
+    {"id": "a_lv40", "name": "Kiến Trúc Sư", "icon": "📐", "desc": "Tổng cấp công trình đạt 40", "stat": "blevels", "need": 40, "gold": 600},
+    {"id": "a_castle10", "name": "Vương Thành", "icon": "🏰", "desc": "Lâu Đài đạt cấp 10", "stat": "castle", "need": 10, "gold": 2000},
+    {"id": "a_tr200", "name": "Tân Binh", "icon": "🛡️", "desc": "Luyện tổng cộng 200 quân", "stat": "trainedAll", "need": 200, "gold": 200},
+    {"id": "a_tr2000", "name": "Đại Quân Valeria", "icon": "⚔️", "desc": "Luyện tổng cộng 2.000 quân", "stat": "trainedAll", "need": 2000, "gold": 1500},
+    {"id": "a_win10", "name": "Chiến Binh", "icon": "🗡️", "desc": "Thắng 10 trận", "stat": "wins", "need": 10, "gold": 400},
+    {"id": "a_win50", "name": "Bách Chiến Bách Thắng", "icon": "🏆", "desc": "Thắng 50 trận", "stat": "wins", "need": 50, "gold": 2500},
+    {"id": "a_camp5", "name": "Thợ Săn", "icon": "🎯", "desc": "Hạ trại quái cấp 5", "stat": "campMax", "need": 5, "gold": 500},
+    {"id": "a_camp10", "name": "Kẻ Hủy Diệt Trại", "icon": "💀", "desc": "Hạ trại quái cấp 10", "stat": "campMax", "need": 10, "gold": 2000},
+    {"id": "a_harvest", "name": "Mùa Bội Thu", "icon": "🌾", "desc": "Thu hoạch tay 50.000 tài nguyên", "stat": "harvested", "need": 50000, "gold": 800},
+    {"id": "a_camp20", "name": "Diệt Hỏa Thiêu", "icon": "🔥", "desc": "Hạ trại quái cấp 20", "stat": "campMax", "need": 20, "gold": 8000},
+    {"id": "a_camp30", "name": "Đồ Long Bá Chủ", "icon": "🐉", "desc": "Hạ trại quái cấp 30", "stat": "campMax", "need": 30, "gold": 30000},
+    {"id": "a_castle20", "name": "Lãnh Chúa", "icon": "🏯", "desc": "Lâu Đài đạt cấp 20", "stat": "castle", "need": 20, "gold": 5000},
+    {"id": "a_castle40", "name": "Hoàng Đế Tro Tàn", "icon": "👑", "desc": "Lâu Đài đạt cấp 40", "stat": "castle", "need": 40, "gold": 50000},
+    {"id": "a_research", "name": "Học Giả", "icon": "📜", "desc": "Đạt tổng 10 cấp nghiên cứu", "stat": "rlevels", "need": 10, "gold": 1200},
+    {"id": "a_heroes", "name": "Hội Tụ Anh Hùng", "icon": "✨", "desc": "Chiêu mộ đủ 3 anh hùng", "stat": "heroes", "need": 3, "gold": 1000},
+    {"id": "a_hero10", "name": "Huyền Thoại Sống", "icon": "⭐", "desc": "Một anh hùng đạt cấp 10", "stat": "heroMax", "need": 10, "gold": 2000},
+    {"id": "a_raid3", "name": "Tường Thành Bất Khuất", "icon": "🏯", "desc": "Đẩy lùi 3 cuộc đột kích", "stat": "raidWins", "need": 3, "gold": 1500},
+    {"id": "a_bounty3", "name": "Thợ Săn Tiền Thưởng", "icon": "☠️", "desc": "Hạ 3 mục tiêu Truy nã", "stat": "bounties", "need": 3, "gold": 1500},
+    {"id": "a_trial10", "name": "Bất Diệt", "icon": "🔥", "desc": "Vượt đợt 10 Thử Thách Tro Tàn", "stat": "bestWave", "need": 10, "gold": 10000},
+    {"id": "a_dragon", "name": "Kẻ Diệt Rồng", "icon": "🐉", "desc": "Đánh bại Hắc Long Vyrmax", "stat": "won", "need": 1, "gold": 5000},
+]
+bounty = {"fromQuest": 5, "lifeSec": 300, "cooldownSec": 60, "armyMult": 1.15, "rewardMult": 3, "xpMult": 2,
+          "names": ["Grask Răng Sắt", "Mụ Phù Thủy Tro", "Thủ Lĩnh Sói Đen", "Xương Trắng Vorn", "Đồ Tể Kragg", "Tiễn Ma Ashra"]}
+gear = {
+    "rarities": [
+        {"id": "common", "name": "Thường", "color": "#9fd88a", "mult": 1.0},
+        {"id": "rare", "name": "Hiếm", "color": "#6fb4ff", "mult": 1.8},
+        {"id": "epic", "name": "Sử thi", "color": "#c78bff", "mult": 3.0},
+        {"id": "legend", "name": "Huyền thoại", "color": "#ffa63a", "mult": 4.6},
+    ],
+    "slots": {
+        "weapon": {"name": "Vũ khí", "icon": "🗡️", "bases": [
+            {"name": "Kiếm", "stat": "atk", "cls": "all", "v": 0.03}, {"name": "Rìu Chiến", "stat": "atk", "cls": "infantry", "v": 0.06},
+            {"name": "Trường Cung", "stat": "atk", "cls": "archer", "v": 0.06}, {"name": "Thương Kỵ", "stat": "atk", "cls": "cavalry", "v": 0.06},
+            {"name": "Quyền Trượng", "stat": "atk", "cls": "mage", "v": 0.06}]},
+        "armor": {"name": "Giáp", "icon": "🛡️", "bases": [
+            {"name": "Giáp Lưới", "stat": "def", "cls": "all", "v": 0.03}, {"name": "Áo Choàng", "stat": "hp", "cls": "all", "v": 0.03},
+            {"name": "Khiên Tháp", "stat": "def", "cls": "infantry", "v": 0.07}, {"name": "Giáp Ngựa", "stat": "hp", "cls": "cavalry", "v": 0.07}]},
+        "relic": {"name": "Bảo vật", "icon": "💎", "bases": [
+            {"name": "Ấn Lửa", "stat": "atk", "cls": "all", "v": 0.025}, {"name": "Bùa Hộ Mệnh", "stat": "hp", "cls": "all", "v": 0.025},
+            {"name": "Ngọc Sương", "stat": "atk", "cls": "archer", "v": 0.05}, {"name": "Tro Tàn Rồng", "stat": "atk", "cls": "mage", "v": 0.05}]},
+    },
+    "prefix": {"common": "", "rare": "Thép Bạc", "epic": "Hỏa Ngục", "legend": "Vương Miện"},
+    "drop": {"bounty": 1.0, "hold": 1.0, "raid": 0.35, "campMinLevel": 5, "camp": 0.2},
+    "invMax": 24,
+}
+trial = {"name": "Cổng Tro Vô Tận", "grow": 0.10, "multBase": 1.45, "multPer": 0.035, "bossEvery": 5,
+         "bosses": ["gorthak", "dragon"], "reward": {"food": 15000, "wood": 15000, "gold": 6000, "xp": 1500}, "rewardPer": 0.12,
+         "story": "Từ tàn tích Thành Tro, một cánh cổng tro vẫn phun ra tàn quân của Binh đoàn. Giữ nó im lặng càng lâu càng tốt."}
+chores = {"slots": 3, "itemChance": 0.3, "pool": [
+    {"id": "harvest", "text": "Thu hoạch {n} lần", "stat": "harvests", "base": 4, "per": 1},
+    {"id": "train", "text": "Luyện {n} binh sĩ", "stat": "trainedAll", "base": 60, "per": 40},
+    {"id": "win", "text": "Thắng {n} trận", "stat": "wins", "base": 2, "per": 0.5},
+    {"id": "upgrade", "text": "Hoàn thành {n} lần xây/nâng cấp", "stat": "upgrades", "base": 2, "per": 0.4},
+    {"id": "gather", "text": "Thu thập tài nguyên {n} lần trên bản đồ", "stat": "gathers", "base": 1, "per": 0.3},
+    {"id": "kill", "text": "Hạ {n} quân địch", "stat": "kills", "base": 60, "per": 60},
+    {"id": "trade", "text": "Giao thương {n} lần ở Chợ", "stat": "trades", "base": 1, "per": 0.2, "needs": "market"}],
+  "reward": {"food": 400, "wood": 400, "gold": 120}, "rewardPer": 0.45}
+raid = {"after": "thorn", "intervalSec": 300, "firstSec": 90, "warnSec": 25, "armyScale": 0.8, "lootPct": 0.12, "castleDefPer": 0.03,
+        "names": ["Toán Cướp Rìu Đen", "Bầy Sói Đói", "Đoàn Quân Tro Tàn", "Đội Đột Kích Xương Trắng"]}
+researchCost = {"base": {"food": 500, "wood": 500, "gold": 150}, "growth": 1.9, "time": 20, "timeGrowth": 1.55, "knee": 5, "growth2": 1.32, "timeGrowth2": 1.16}
+heroXp = {"base": 60, "growth": 1.5, "growth2": 1.17, "max": 40, "marchPerLevel": 25}
+
+# ----- Kẻ địch trên bản đồ -----
+def camp_army(L):
+    n = round(55 * 1.29 ** (min(L, 10) - 1) * 1.18 ** max(0, L - 10))
+    if L <= 2:   mix = {"orc": 0.7, "skeleton": 0.3}
+    elif L <= 4: mix = {"orc": 0.45, "skeleton": 0.35, "wolf": 0.2}
+    elif L <= 6: mix = {"orc": 0.35, "skeleton": 0.3, "wolf": 0.25, "shaman": 0.1}
+    elif L <= 10: mix = {"orc": 0.3, "skeleton": 0.25, "wolf": 0.3, "shaman": 0.15}
+    else:        mix = {"orc": 0.28, "skeleton": 0.24, "wolf": 0.28, "shaman": 0.2}
+    army = {k: max(1, round(n * v)) for k, v in mix.items()}
+    return army
+
+def camp_reward(L):
+    m = 1.5 ** (min(L, 10) - 1) * 1.2 ** max(0, L - 10)
+    return {"food": round(250 * m), "wood": round(250 * m), "gold": round(80 * m), "xp": round(40 * 1.45 ** (L - 1))}
+
+camps = []
+CAMP_MAX = 30
+for L in range(1, CAMP_MAX + 1):
+    nm = "Trại Binh Đoàn Tro" if L <= 10 else "Doanh Trại Tro Thiêu" if L <= 20 else "Thành Lũy Hắc Hỏa"
+    camps.append({"level": L, "name": f"{nm} cấp {L}", "army": camp_army(L),
+                  "statMult": round((1 + 0.04 * (min(L, 10) - 1)) * 1.02 ** max(0, L - 10), 3), "reward": camp_reward(L)})
+
+strongholds = [
+    {"id": "thorn", "name": "Đồn Gai Đen", "level": 4, "img": "m_stronghold",
+     "army": {"orc": 120, "skeleton": 80, "wolf": 40}, "statMult": 1.2,
+     "reward": {"food": 3000, "wood": 3000, "gold": 1200, "xp": 400}, "pos": [1880, 530],
+     "story": "Đồn Gai chặn con đường phía Bắc. Phá nó để mở lối tới vùng đất sâu hơn."},
+    {"id": "ashfort", "name": "Pháo Đài Tro", "level": 7, "img": "m_stronghold",
+     "army": {"orc": 200, "skeleton": 150, "wolf": 130, "shaman": 60}, "statMult": 1.3,
+     "reward": {"food": 12000, "wood": 12000, "gold": 5000, "xp": 1500}, "pos": [2650, 1600], "requires": "thorn",
+     "story": "Nơi Binh đoàn Tro rèn vũ khí bằng lửa đánh cắp."},
+    {"id": "keep", "name": "Thành Lũy Gorthak", "level": 9, "img": "m_stronghold",
+     "army": {"gorthak": 1, "orc": 230, "skeleton": 170, "wolf": 150, "shaman": 80}, "statMult": 1.35,
+     "reward": {"food": 30000, "wood": 30000, "gold": 12000, "xp": 4000}, "pos": [3550, 725], "requires": "ashfort",
+     "story": "Lãnh chúa Gorthak tự mình trấn giữ. Hạ hắn, Hắc Long sẽ lộ diện."},
+    {"id": "citadel", "name": "Thành Tro — Hang Hắc Long", "level": 10, "img": "m_citadel",
+     "army": {"dragon": 1, "shaman": 80, "wolf": 150, "orc": 220, "skeleton": 160}, "statMult": 1.4,
+     "reward": {"food": 0, "wood": 0, "gold": 0, "xp": 0}, "pos": [4110, 2020], "requires": "keep", "final": True,
+     "story": "Hắc Long Vyrmax cuộn mình trên tàn tích Lửa Mẹ. Đây là trận chiến cuối cùng."},
+]
+
+regions = [
+    {"name": "Thung Lũng Emberhold", "x": 725, "y": 1880},
+    {"name": "Rừng Sương", "x": 1250, "y": 420},
+    {"name": "Cao Nguyên Gai", "x": 2090, "y": 975},
+    {"name": "Đồng Bằng Tro", "x": 2720, "y": 2090},
+    {"name": "Vực Gorthak", "x": 3550, "y": 350},
+    {"name": "Núi Lửa Vyrmax", "x": 4180, "y": 1600},
+    {"name": "Đầm Lầy Hắc Ám", "x": 1600, "y": 2450},
+    {"name": "Thảo Nguyên Gió", "x": 300, "y": 400},
+]
+fog = {"base": 2370, "thorn": 3200, "ashfort": 3970, "keep": 4800}
+ruins = [
+    {"id": "r1", "name": "Đền Thờ Lửa Cũ", "pos": [400, 650], "level": 2},
+    {"id": "r2", "name": "Tháp Pháp Sư Đổ Nát", "pos": [1500, 2350], "level": 3},
+    {"id": "r3", "name": "Mộ Vua Valeria", "pos": [2300, 300], "level": 5},
+    {"id": "r4", "name": "Thư Viện Chìm", "pos": [2100, 2550], "level": 6},
+    {"id": "r5", "name": "Đài Thiên Văn Cổ", "pos": [3200, 1250], "level": 8},
+    {"id": "r6", "name": "Ngai Vàng Tro Tàn", "pos": [4350, 600], "level": 10},
+]
+nodes = {"food": {"name": "Cánh Đồng Hoang", "img": "m_node_food", "amount": [1500, 9000]},
+         "wood": {"name": "Rừng Cổ Thụ", "img": "m_node_wood", "amount": [1500, 9000]},
+         "gold": {"name": "Mạch Vàng", "img": "m_node_gold", "amount": [500, 3000]}}
+world = {"w": 4600, "h": 2700, "home": [725, 1325], "speed": 223, "minMarch": 4, "gatherSec": 12, "levelDist": 390, "v": 2,
+         "campRespawnSec": 45, "campCount": 24, "nodeCount": 16, "exploreSec": 8}
+
+def q(id, title, text, goal, reward, tut=None):
+    d = {"id": id, "title": title, "text": text, "goal": goal, "reward": reward}
+    if tut: d["tutorial"] = tut
+    return d
+
+quests = [
+    q("q1", "Thắp lại ngọn lửa", "Dân Emberhold đang đói. Hãy nâng cấp Nông Trại lên cấp 2.",
+      {"type": "building", "id": "farm", "level": 2}, {"food": 300, "wood": 300},
+      [{"target": "plot:farm", "say": "Thưa Điện hạ, chạm vào Nông Trại để mở bảng công trình."},
+       {"target": "btn:upgrade", "say": "Nhấn Nâng cấp. Khi đồng hồ dưới 15 giây, Điện hạ được tăng tốc miễn phí."}]),
+    q("q2", "Gươm cho Emberhold", "Xây Doanh Trại ở ô đất trống phía Tây Bắc.",
+      {"type": "building", "id": "barracks", "level": 1}, {"food": 400, "wood": 300},
+      [{"target": "plot:barracks", "say": "Ô đất trống kia có thể dựng Doanh Trại. Chạm vào để xây."},
+       {"target": "btn:upgrade", "say": "Nhấn Xây dựng."}]),
+    q("q3", "Lời thề của binh sĩ", "Luyện 40 Kiếm Sĩ tại Doanh Trại.",
+      {"type": "train", "id": "infantry", "count": 40}, {"food": 500, "wood": 400, "gold": 100},
+      [{"target": "plot:barracks", "say": "Mở Doanh Trại để luyện quân."},
+       {"target": "btn:train", "say": "Chọn số lượng rồi nhấn Luyện quân."}]),
+    q("q4", "Anh hùng trở về", "Xây Sảnh Anh Hùng và chiêu mộ Hiệp Sĩ Aldric.",
+      {"type": "hero", "id": "aldric"}, {"food": 600, "wood": 600, "gold": 200},
+      [{"target": "plot:tavern", "say": "Hiệp Sĩ Aldric đang chờ ở ngoài thành. Dựng Sảnh Anh Hùng để đón ông ấy."}]),
+    q("q5", "Đốm lửa đầu tiên", "Ra Bản đồ thế giới và đánh bại một Trại Binh Đoàn Tro cấp 1.",
+      {"type": "camp", "level": 1}, {"food": 800, "wood": 800, "gold": 300},
+      [{"target": "btn:world", "say": "Đến lúc phản công. Mở Bản đồ thế giới."},
+       {"target": "map:camp1", "say": "Chạm vào Trại cấp 1 gần thành, rồi chọn Tấn công."}]),
+    q("q6", "Kho lương vững vàng", "Nâng Lâu Đài lên cấp 3.", {"type": "building", "id": "castle", "level": 3},
+      {"food": 1000, "wood": 1000, "gold": 300}),
+    q("q7", "Bàn tay khai hoang", "Thu thập tài nguyên tại một điểm trên bản đồ.", {"type": "gather", "count": 1},
+      {"food": 600, "wood": 600, "gold": 200}),
+    q("q8", "Mạch vàng Valeria", "Xây Mỏ Vàng.", {"type": "building", "id": "mine", "level": 1},
+      {"food": 800, "wood": 800}),
+    q("q9", "Tầm bắn xa", "Nâng Doanh Trại cấp 2 và luyện 50 Cung Thủ.", {"type": "train", "id": "archer", "count": 50},
+      {"food": 1200, "wood": 1200, "gold": 300}),
+    q("q10", "Mũi tên Rừng Sương", "Nâng Sảnh Anh Hùng cấp 3 và chiêu mộ Sylra Lá Bạc.", {"type": "hero", "id": "sylra"},
+      {"food": 1500, "wood": 1500, "gold": 500}),
+    q("q11", "Quét sạch tiền đồn", "Đánh bại Trại cấp 3.", {"type": "camp", "level": 3},
+      {"food": 2000, "wood": 2000, "gold": 600}),
+    q("q12", "Vó ngựa Valeria", "Nâng Doanh Trại cấp 4 và luyện 60 Kỵ Binh.", {"type": "train", "id": "cavalry", "count": 60},
+      {"food": 2500, "wood": 2500, "gold": 800}),
+    q("q13", "Phá Đồn Gai", "Công phá Đồn Gai Đen.", {"type": "stronghold", "id": "thorn"},
+      {"food": 4000, "wood": 4000, "gold": 1500}),
+    q("q14", "Lâu đài vươn cao", "Nâng Lâu Đài lên cấp 6.", {"type": "building", "id": "castle", "level": 6},
+      {"food": 6000, "wood": 6000, "gold": 2000}),
+    q("q15", "Tàn lửa trong tay", "Nâng Sảnh Anh Hùng cấp 5 và chiêu mộ Morwen.", {"type": "hero", "id": "morwen"},
+      {"food": 6000, "wood": 6000, "gold": 2500}),
+    q("q16", "Lửa đáp lửa", "Nâng Doanh Trại cấp 6 và luyện 80 Pháp Sư.", {"type": "train", "id": "mage", "count": 80},
+      {"food": 8000, "wood": 8000, "gold": 3000}),
+    q("q17", "Đập tan lò rèn", "Công phá Pháo Đài Tro.", {"type": "stronghold", "id": "ashfort"},
+      {"food": 12000, "wood": 12000, "gold": 4000}),
+    q("q18", "Vương quyền phục hồi", "Nâng Lâu Đài lên cấp 9.", {"type": "building", "id": "castle", "level": 9},
+      {"food": 15000, "wood": 15000, "gold": 6000}),
+    q("q19", "Đầu của Gorthak", "Công phá Thành Lũy Gorthak.", {"type": "stronghold", "id": "keep"},
+      {"food": 25000, "wood": 25000, "gold": 10000}),
+    q("q20", "Vương Miện Tro Tàn", "Tiêu diệt Hắc Long Vyrmax và thắp lại Lửa Mẹ.", {"type": "stronghold", "id": "citadel"},
+      {"gold": 0}),
+]
+
+data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
+        "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
+        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
+        "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
+
+if __name__ == "__main__":
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    print("wrote", OUT, os.path.getsize(OUT), "bytes")
