@@ -529,6 +529,24 @@
     }
   }
 
+  // đoàn quân tới nơi: camera lia tới, hai bên va chạm, băng rôn "GIAO CHIẾN!"
+  World.prototype.clashFx = function (rep, done) {
+    const m = G.s.marches.find(x => x.report === rep.id), pos = m ? m.pos : D.world.home;
+    const [x, y] = pos, cam = this.cameras.main;
+    cam.pan(x, y, 380, 'Sine.easeInOut');
+    UI.clashBanner(rep);
+    const ring = this.add.circle(x, y - 10, 30, 0xffd06a, 0.0).setStrokeStyle(6, 0xffe08a, 1).setDepth(9500).setBlendMode('ADD');
+    this.time.delayedCall(380, () => {
+      Snd.play('sword', 0.9); this.time.delayedCall(140, () => Snd.play('hit', 0.8));
+      cam.shake(260, 0.008); cam.flash(140, 255, 220, 170);
+      this.tweens.add({ targets: ring, radius: 170, alpha: 0, duration: 650, ease: 'Cubic.out', onComplete: () => ring.destroy() });
+      const ex = this.add.particles(x, y - 20, 'spark', { lifespan: 700, speed: { min: 120, max: 380 }, scale: { start: 1.6, end: 0 }, tint: [0xffe08a, 0xff8a20, 0xffffff], blendMode: 'ADD', emitting: false }).setDepth(9501);
+      ex.explode(46); this.time.delayedCall(800, () => ex.destroy());
+      const sw = this.add.text(x, y - 70, '⚔️', { fontSize: '64px' }).setOrigin(0.5).setDepth(9502).setScale(0.2);
+      this.tweens.add({ targets: sw, scale: 1.2, duration: 260, ease: 'Back.out', yoyo: true, hold: 420, onComplete: () => sw.destroy() });
+    });
+    setTimeout(done, 1450);   // setTimeout: vẫn chạy nếu cảnh bị tắt giữa chừng
+  };
   World.prototype.focusCamp1 = function () { if (this._best) this.cameras.main.pan(this._best.x, this._best.y, 600, 'Sine.easeInOut'); };
   // ======================= BATTLE =======================
   class Battle extends Phaser.Scene {
@@ -573,25 +591,16 @@
         }));
       };
       layout(r.A, 'A'); layout(r.B, 'B');
-      // hero & tên địch
-      if (rep.hero) {
-        const h = D.heroes[rep.hero];
-        const c = this.add.container(portrait ? Wd / 2 - 125 : 16, portrait ? 96 : 16).setDepth(9000);
-        const box = this.add.rectangle(0, 0, 250, 74, 0x1b130b, 0.85).setOrigin(0).setStrokeStyle(2, 0xe3b04b);
-        const im = this.add.image(38, 37, h.img); im.setScale(64 / im.height);
-        const t1 = this.add.text(76, 12, `${h.name} · Cấp ${rep.heroLv}`, { fontFamily: FONT, fontSize: '15px', fontStyle: 'bold', color: '#ffe0a0' }).setResolution(2);
-        const t2 = this.add.text(76, 36, `✦ ${h.skill.name}`, { fontFamily: FONT, fontSize: '13px', color: '#cfe8ff' }).setResolution(2);
-        c.add([box, im, t1, t2]);
-      }
-      this.add.text(Wd / 2, portrait ? 52 : 22, rep.kind === 'raid' ? '🏯 Phòng thủ Emberhold · ' + rep.name.replace('Đột kích: ', '') : rep.name, { fontFamily: FONT, fontSize: Math.min(28, Wd / 22) + 'px', fontStyle: 'bold', color: '#ffd7c8', stroke: '#2a0a04', strokeThickness: 6 }).setOrigin(0.5, 0).setResolution(2).setDepth(9000);
-      this.roundT = this.add.text(Wd / 2, portrait ? 176 : 62, '', { fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffe08a', stroke: '#000', strokeThickness: 5 }).setOrigin(0.5, 0).setResolution(2).setDepth(9000);
+      // thanh đối đầu (DOM) thay cho khung anh hùng + tiêu đề cũ
+      this.roundT = { setText: () => { } };
+      UI.vsBar(rep, r);
       // nút điều khiển
       const bh = document.getElementById('bhud');
       bh.innerHTML = `<button class="btn ghost sm" id="b-speed">Tốc độ x1</button><button class="btn sm" id="b-skip">Bỏ qua ⏭</button>`;
       document.getElementById('b-speed').onclick = () => { this.speed = this.speed === 1 ? 2 : this.speed === 2 ? 4 : 1; this.applySpeed(); document.getElementById('b-speed').textContent = 'Tốc độ x' + this.speed; };
       document.getElementById('b-skip').onclick = () => this.finish(true);
       this.time.delayedCall(200, () => this.intro());
-      this.events.once('shutdown', () => { bh.innerHTML = ''; });
+      this.events.once('shutdown', () => { bh.innerHTML = ''; UI.vsClear(); });
     }
     applySpeed() { this.time.timeScale = this.speed; this.tweens.timeScale = this.speed; }
     makeStack(s, side, x, y) {
@@ -626,7 +635,7 @@
     updStack(s) {
       const v = s.view; if (!v) return;
       const tr = (D.troops[s.id] && v.side === 'A' && D.troops[s.id].tier) || 0;
-      v.lb.setText(`${tr ? 'T' + tr + ' ' : ''}${s.name} × ${fmt(Math.max(0, s.count))}`);
+      v.lb.setText(`${tr > 1 ? 'T' + tr + ' ' : ''}${s.name} × ${fmt(Math.max(0, s.count))}`);
       v.hp.width = v.hw * Math.max(0, s.pool / (s.start * s.hp));
       const want = s.count <= 0 ? 0 : Math.max(1, Math.ceil(v.sprites.length * s.count / s.start));
       while (v.alive > want) {
@@ -640,13 +649,21 @@
       Snd.play('march', 0.7);
       if (all.some(s => s.id === 'dragon')) this.time.delayedCall(600, () => Snd.play('roar', 0.9));
       all.forEach((s, i) => this.tweens.add({ targets: s.view.c, x: s.view.hx, duration: 1100, delay: i * 60, ease: 'Cubic.out' }));
-      this.time.delayedCall(1500, () => this.playRound(0));
+      // màn "VS": hai dải băng lao vào giữa, chớp sáng khi va chạm
+      const Wd = this.scale.width, Hd = this.scale.height, y = Hd * 0.3;
+      const bl = this.add.rectangle(-Wd / 2, y, Wd, 86, 0x1d3a66, 0.88).setDepth(9500), br = this.add.rectangle(Wd * 1.5, y, Wd, 86, 0x6a1a10, 0.88).setDepth(9500);
+      const vs = this.add.text(Wd / 2, y, 'VS', { fontFamily: 'Cinzel, serif', fontSize: '78px', fontStyle: 'bold', color: '#ffe08a', stroke: '#2a0a04', strokeThickness: 10 }).setOrigin(0.5).setDepth(9502).setScale(3).setAlpha(0).setResolution(2);
+      this.tweens.add({ targets: bl, x: Wd * 0.25 - 4, duration: 380, ease: 'Cubic.out' });
+      this.tweens.add({ targets: br, x: Wd * 0.75 + 4, duration: 380, ease: 'Cubic.out' });
+      this.tweens.add({ targets: vs, scale: 1, alpha: 1, duration: 320, delay: 300, ease: 'Back.out', onStart: () => { this.cameras.main.flash(160, 255, 230, 180); this.cameras.main.shake(180, 0.006); Snd.play('sword', 0.8); } });
+      this.time.delayedCall(1250, () => this.tweens.add({ targets: [bl, br, vs], alpha: 0, duration: 260, onComplete: () => [bl, br, vs].forEach(o => o.destroy()) }));
+      this.time.delayedCall(1650, () => this.playRound(0));
     }
     playRound(i) {
       if (this.done) return;
       const rounds = this.res.rounds;
       if (i >= rounds.length) return this.finish(false);
-      this.roundT.setText(i === 0 ? 'Hiệp 1 · Loạt bắn mở màn' : `Hiệp ${i + 1}`);
+      UI.vsRound(i, rounds.length);
       const ev = rounds[i];
       // kỹ năng chủ động diễn trước
       const skills = new Map();
@@ -778,7 +795,7 @@
         this.tweens.add({ targets: t, y: t.y - 50, alpha: 0, duration: 1100, ease: 'Cubic.out', onComplete: () => t.destroy() });
       }
       if (Math.random() < 0.5) Snd.play('hit', 0.35);
-      this.updStack(s);
+      this.updStack(s); UI.vsUpdate(this.res);
       if (!this._final && (this.res.A.every(x => x.count <= 0) || this.res.B.every(x => x.count <= 0))) {
         this._final = true;
         const cam = this.cameras.main, sp = this.speed;
@@ -799,6 +816,7 @@
         r.A.forEach((s, i) => { s.count = fin.A[i].count; s.pool = fin.A[i].pool; this.updStack(s); });
         r.B.forEach((s, i) => { s.count = fin.B[i].count; s.pool = fin.B[i].pool; this.updStack(s); });
       }
+      UI.vsUpdate(r);
       const win = this.rep.win, Wd = this.scale.width, Hd = this.scale.height;
       const t = this.add.text(Wd / 2, Hd * 0.36, win ? 'CHIẾN THẮNG' : 'THẤT BẠI', { fontFamily: 'Cinzel, serif', fontSize: Math.min(76, Wd / 9) + 'px', fontStyle: 'bold', color: win ? '#ffd98a' : '#ff8b72', stroke: '#2a0a04', strokeThickness: 10 })
         .setOrigin(0.5).setResolution(2).setDepth(9500).setScale(0.3).setAlpha(0);
@@ -808,7 +826,7 @@
         this.time.delayedCall(1300, () => rain.stop());
       }
       if (win) { const e = this.add.particles(Wd / 2, Hd * 0.36, 'spark', { lifespan: 1600, speed: { min: 150, max: 420 }, scale: { start: 1.3, end: 0 }, tint: [0xffe08a, 0xffa030, 0xffffff], blendMode: 'ADD', emitting: false }).setDepth(9400); e.explode(90); }
-      this.time.delayedCall(1300, () => UI.battleResult(this.rep, () => Scenes.afterBattle(this.rep, this.back)));
+      this.time.delayedCall(1300, () => { this.tweens.add({ targets: t, alpha: 0, duration: 250 }); UI.battleResult(this.rep, () => Scenes.afterBattle(this.rep, this.back)); });
     }
   }
 
@@ -843,8 +861,12 @@
     },
     onBattleEvent(rep, offline) {
       if (offline) return;
-      if (this.cur === 'Battle') { this.pending.push(rep); return; }
-      this.playBattle(rep, this.cur || 'City');
+      if (this.cur === 'Battle' || this._clash) { this.pending.push(rep); return; }
+      const back = this.cur || 'City';
+      this._clash = true;
+      const go = () => { this._clash = false; if (this.cur === 'Battle') { this.pending.push(rep); return; } this.playBattle(rep, back); };
+      if (this.cur === 'World' && this.world && rep.kind !== 'raid') this.world.clashFx(rep, go);
+      else { UI.clashBanner(rep); setTimeout(go, 1300); }
     },
     onPanelClose() { },
   };

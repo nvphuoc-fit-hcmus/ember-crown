@@ -847,18 +847,73 @@
           <div class="list">${rows}</div>`;
       });
     },
+    // ---------- giao chiến ----------
+    clashBanner(rep) {
+      const el = document.createElement('div'); el.className = 'clash ' + (rep.kind === 'raid' ? 'raid' : '');
+      el.innerHTML = `<div class="cl-in"><span class="cl-sw">⚔️</span><div><b>${rep.kind === 'raid' ? 'THÀNH BỊ TẤN CÔNG!' : 'GIAO CHIẾN!'}</b><small>${esc(rep.name)}</small></div><span class="cl-sw r">⚔️</span></div>`;
+      $('#ui').appendChild(el); setTimeout(() => el.classList.add('out'), 1100); setTimeout(() => el.remove(), 1600);
+    },
+    sideInfo(rep, side) {
+      if (side === 'A') {
+        const h = rep.hero && D.heroes[rep.hero];
+        return { name: rep.kind === 'raid' ? 'Quân thủ Emberhold' : 'Quân Emberhold', sub: h ? `${h.name} · Cấp ${rep.heroLv}` : 'Không anh hùng', img: h ? h.img : D.troops[Object.keys(rep.army)[0]]?.img };
+      }
+      const ids = Object.keys(rep.enemy), boss = ids.find(k => D.enemies[k].cls === 'boss'), top = boss || ids.sort((a, b) => rep.enemy[b] - rep.enemy[a])[0];
+      return { name: rep.name.replace('Đột kích: ', ''), sub: rep.level ? `Cấp ${rep.level}` : (boss ? D.enemies[boss].name : ''), img: D.enemies[top].img };
+    },
+    vsBar(rep, res) {
+      UI._vs = { rep, res }; let el = $('#vsbar'); if (!el) { el = document.createElement('div'); el.id = 'vsbar'; $('#ui').appendChild(el); }
+      const A = UI.sideInfo(rep, 'A'), B = UI.sideInfo(rep, 'B');
+      const buffs = (rep.extra || []).filter(b => b.src === 'item').map(b => `<img src="${IMG({ atk: 'i_atk', def: 'i_def', hp: 'i_hp' }[b.stat])}" title="+${Math.round(b.v * 100)}% ${b.stat}">`).join('');
+      const gear = (rep.extra || []).filter(b => !b.src && rep.kind !== 'raid').length;
+      el.innerHTML = `<div class="vs-side a"><img class="vs-por" src="${IMG(A.img)}"><div class="vs-txt"><b>${esc(A.name)}</b><small>${esc(A.sub)}</small><div class="vs-bar"><i id="vs-a"></i></div><span class="vs-n" id="vs-na"></span>
+          <div class="vs-buffs">${buffs}${gear ? `<span title="Trang bị anh hùng">🛡×${gear}</span>` : ''}</div></div></div>
+        <div class="vs-mid"><div class="vs-logo">VS</div><div class="vs-dots" id="vs-dots">${Array.from({ length: D.combat.rounds }, () => '<i></i>').join('')}</div><small id="vs-round">Chuẩn bị</small></div>
+        <div class="vs-side b"><div class="vs-txt"><b>${esc(B.name)}</b><small>${esc(B.sub)}</small><div class="vs-bar"><i id="vs-b"></i></div><span class="vs-n" id="vs-nb"></span></div><img class="vs-por" src="${IMG(B.img)}"></div>`;
+      UI.vsUpdate(res);
+    },
+    vsUpdate(res) {
+      const f = side => { const st = res[side]; let c = 0, s0 = 0, p = 0, p0 = 0; st.forEach(x => { c += Math.max(0, x.count); s0 += x.start; p += x.pool; p0 += x.start * x.hp; }); return { c, s0, r: p0 ? p / p0 : 0 }; };
+      const a = f('A'), b = f('B'), ea = $('#vs-a'), eb = $('#vs-b'); if (!ea) return;
+      ea.style.width = a.r * 100 + '%'; eb.style.width = b.r * 100 + '%';
+      $('#vs-na').textContent = `${fmt(a.c)} / ${fmt(a.s0)} quân`; $('#vs-nb').textContent = `${fmt(b.c)} / ${fmt(b.s0)} quân`;
+    },
+    vsRound(i, n) {
+      const d = $('#vs-dots'); if (!d) return;
+      [...d.children].forEach((x, k) => { x.className = k < i ? 'done' : k === i ? 'on' : ''; if (k >= n && k > i) x.className = 'skip'; });
+      $('#vs-round').textContent = i === 0 ? 'Hiệp 1 · Loạt bắn mở màn' : `Hiệp ${i + 1}`;
+    },
+    vsClear() { const el = $('#vsbar'); if (el) el.remove(); },
+    battleStats(rep) {
+      const res = UI._vs && UI._vs.rep === rep ? UI._vs.res : null, by = {};
+      if (res) for (const ev of res.rounds) for (const e of ev) if (e.side === 'A' && !e.skill) { const id = res.A[e.from].id; by[id] = by[id] || { dmg: 0, kill: 0 }; by[id].dmg += e.dmg; by[id].kill += e.killed || 0; }
+      const mvp = Object.keys(by).sort((a, b) => by[b].dmg - by[a].dmg)[0];
+      return { by, mvp };
+    },
     battleResult(rep, onClose) {
       snd(rep.win ? 'victory' : 'defeat');
-      const lost = Object.values(rep.losses).reduce((a, b) => a + b, 0);
-      const rows = Object.keys(rep.army).map(k => `<tr><td>${TI(k)}${tierTag(k)} ${D.troops[k].name}</td><td>${fmt(rep.army[k])}</td><td style="color:#ff9a7a">−${fmt(rep.losses[k] || 0)}</td><td>${fmt(rep.survivors[k] || 0)}</td></tr>`).join('');
-      UI.open(() => `<div class="result ${rep.win ? 'win' : 'lose'}"><h3>${rep.win ? 'CHIẾN THẮNG' : 'THẤT BẠI'}</h3>
-        <div class="sub" style="text-align:center">${rep.name} · ${rep.rounds} hiệp</div>
-        <table class="tbl"><tr><th>Binh chủng</th><th>Xuất chinh</th><th>Tử trận</th><th>Còn lại</th></tr>${rows}</table>
-        <div class="sub">${Math.round(G.wounded() * 100)}% thương binh đã được cứu về. Tổng tổn thất: ${fmt(lost)}.</div>
-        ${rep.item ? `<div class="gitem" style="border-color:${UI.rarColor(rep.item.rar)};margin:8px 0"><span class="gi">${D.gear.slots[rep.item.slot].icon}</span><b style="color:${UI.rarColor(rep.item.rar)}">🎁 ${esc(rep.item.name)}</b><span class="sub" style="margin:0">${UI.itemLine(rep.item)} — vào Sảnh Anh Hùng để trang bị</span></div>` : ''}
-        ${rep.kind === 'raid' && !rep.win && rep.loot ? `<div class="warn">Binh đoàn Tro đã cướp ${resHtml(rep.loot)}. Luyện thêm quân và nâng Lâu Đài (+3% phòng thủ mỗi cấp) để giữ thành.</div>` : ''}
-        ${rep.win && rep.reward ? `<div class="kv"><span>Chiến lợi phẩm</span><span class="cost">${resHtml(rep.reward)}</span>${rep.hero ? `<span>Kinh nghiệm</span><span>⭐ ${rep.xp} cho ${D.heroes[rep.hero].name}</span>` : ''}</div><div class="sub">${rep.kind === 'raid' ? 'Emberhold đứng vững! Chiến lợi phẩm đã vào kho.' : 'Chiến lợi phẩm sẽ về kho khi quân trở về thành.'}</div>` : rep.kind === 'raid' ? '' :
-          `<div class="warn">Gợi ý: luyện binh chủng khắc chế quân địch, đem theo anh hùng và nâng Lâu Đài để có thêm sức chứa.</div>`}
+      const sent = Object.values(rep.army).reduce((a, b) => a + b, 0), lost = Object.values(rep.losses).reduce((a, b) => a + b, 0);
+      const ratio = sent ? lost / sent : 1, stars = !rep.win ? 0 : ratio < 0.1 ? 3 : ratio < 0.3 ? 2 : 1;
+      const kills = Object.keys(rep.enemy).reduce((a, k) => a + rep.enemy[k], 0);
+      const { by, mvp } = UI.battleStats(rep);
+      const cards = Object.keys(rep.army).map(k => { const u = D.troops[k], l = rep.losses[k] || 0, sv = rep.survivors[k] || 0;
+        return `<div class="rc ${k === mvp && rep.win ? 'mvp' : ''}">${k === mvp && rep.win ? '<span class="mvp-t">MVP</span>' : ''}${TI(k)}<b>${tierTag(k)} ${u.name}</b>
+          <div class="rc-bar"><i style="width:${(sv / rep.army[k]) * 100}%"></i></div><small>${fmt(sv)}/${fmt(rep.army[k])} · <span style="color:#ff9a7a">−${fmt(l)}</span></small>${by[k] ? `<small class="dm">⚔ ${fmt(Math.round(by[k].dmg))} sát thương</small>` : ''}</div>`; }).join('');
+      const rewards = [];
+      if (rep.win && rep.reward) for (const r of ['food', 'wood', 'gold']) if (rep.reward[r]) rewards.push(`<div class="rw"><span class="rwi">${RI[r]}</span><b>${fmt(rep.reward[r])}</b><small>${D.resources[r].name}</small></div>`);
+      if (rep.win && rep.hero && rep.xp) rewards.push(`<div class="rw"><span class="rwi">⭐</span><b>${fmt(rep.xp)}</b><small>XP ${D.heroes[rep.hero].name}</small></div>`);
+      if (rep.item) rewards.push(`<div class="rw gear" style="border-color:${UI.rarColor(rep.item.rar)}"><span class="rwi">${D.gear.slots[rep.item.slot].icon}</span><b style="color:${UI.rarColor(rep.item.rar)}">${esc(rep.item.name)}</b><small>${UI.itemLine(rep.item)}</small></div>`);
+      if (rep.bag) rewards.push(`<div class="rw bagi">${UI.itemImg(rep.bag, 40)}<b>${D.consumables[rep.bag].name}</b><small>vào Túi đồ</small></div>`);
+      const A = UI.sideInfo(rep, 'A'), B = UI.sideInfo(rep, 'B');
+      UI.open(() => `<div class="result2 ${rep.win ? 'win' : 'lose'}">
+        <div class="r2-ribbon"><span>${rep.win ? 'CHIẾN THẮNG' : 'THẤT BẠI'}</span></div>
+        <div class="r2-stars">${[1, 2, 3].map(k => `<i class="${k <= stars ? 'on' : ''}">★</i>`).join('')}</div>
+        <div class="r2-vs"><div><img src="${IMG(A.img)}"><b>${esc(A.name)}</b><small>${esc(A.sub)}</small></div><span>VS</span><div><img src="${IMG(B.img)}"><b>${esc(B.name)}</b><small>${esc(B.sub)}</small></div></div>
+        <div class="r2-sum"><span>⏱ ${rep.rounds} hiệp</span><span>⚔ Hạ ${fmt(rep.win ? kills : Object.values(rep.enemy).reduce((a, b) => a + b, 0) - 0)} địch</span><span>💀 Tổn thất ${Math.round(ratio * 100)}%</span><span>⛑ Cứu ${Math.round(G.wounded() * 100)}% thương binh</span></div>
+        <div class="r2-h">Quân ta</div><div class="r2-cards">${cards}</div>
+        ${rewards.length ? `<div class="r2-h">Phần thưởng</div><div class="r2-rw">${rewards.join('')}</div><div class="sub" style="text-align:center">${rep.kind === 'raid' ? 'Emberhold đứng vững! Chiến lợi phẩm đã vào kho.' : 'Tài nguyên về kho khi quân trở về thành.'}</div>` : ''}
+        ${rep.kind === 'raid' && !rep.win && rep.loot ? `<div class="warn">Binh đoàn Tro đã cướp ${resHtml(rep.loot)}. Nâng Nhà Kho (Kho Ngầm) và Cổng Thành để giữ của.</div>` : ''}
+        ${!rep.win && rep.kind !== 'raid' ? `<div class="warn">Gợi ý: dùng ⚡ Đề xuất đội hình, buff 🎒 Lệnh Công Kích/Khiên Thép trước trận, nâng bậc quân ở Doanh Trại.</div>` : ''}
         <div class="actions" style="justify-content:center"><button class="btn big" id="btn-ok">Tiếp tục</button></div></div>`, { live: false });
       UI.cur.bind = p => p.querySelector('#btn-ok').onclick = () => { snd('click'); UI.close(); onClose && onClose(); };
       UI.rerender();

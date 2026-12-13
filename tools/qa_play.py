@@ -91,11 +91,11 @@ async def main():
         await page.mouse.click(r['x'] + r['w'] / 2, r['y'] + r['h'] * 0.6); await page.wait_for_timeout(400); await shot('09_camp_panel')
         await click_sel('#btn-act'); await page.wait_for_timeout(300); await shot('10_march_panel')
         await click_sel('#btn-go'); await page.wait_for_timeout(600); await shot('11_marching')
-        await warp(30); await page.wait_for_timeout(2600)
+        await warp(30); await page.wait_for_timeout(700); await shot('11b_clash'); await page.wait_for_timeout(2200)
         check('Trận đánh tự mở khi quân tới', await ev("Scenes.cur") == 'Battle')
         await shot('12_battle_start'); await page.wait_for_timeout(2500); await shot('13_battle_mid')
         await page.wait_for_timeout(6000); await shot('14_battle_late')
-        await page.wait_for_selector('.result', timeout=30000); await shot('15_battle_result')
+        await page.wait_for_selector('.result2', timeout=30000); await shot('15_battle_result')
         await click_sel('#btn-ok'); await page.wait_for_timeout(800)
         await warp(40); await page.wait_for_timeout(500)
         check('Q5 thắng trại cấp 1', await ev('G.s.stats.campMax') >= 1)
@@ -165,8 +165,8 @@ async def main():
         check('S7-1 cảnh báo đột kích hiện', await ev("!!document.getElementById('raidbar')"))
         await warp(30); await page.wait_for_timeout(2500)
         check('S7-2 trận phòng thủ tự mở', await ev("Scenes.cur") == 'Battle')
-        await shot('17b_raid_battle'); await page.click('#b-skip'); await page.wait_for_selector('.result', timeout=15000); await shot('17c_raid_result')
-        check('S7-2 phòng thủ thắng với quân đầy', 'CHIẾN THẮNG' in await ev("document.querySelector('.result h3').textContent"))
+        await shot('17b_raid_battle'); await page.click('#b-skip'); await page.wait_for_selector('.result2', timeout=15000); await shot('17c_raid_result')
+        check('S7-2 phòng thủ thắng với quân đầy', 'CHIẾN THẮNG' in await ev("document.querySelector('.result2 .r2-ribbon').textContent"))
         await click_sel('#btn-ok'); await page.wait_for_timeout(1000)
         await ev("G.s.cleared={thorn:1,ashfort:1,keep:1}; G.s.raid={next:G.now()+9e9,at:null}; Scenes.go('City')"); await page.wait_for_timeout(800)
         check('S1-2 bậc công trình hiển thị', await ev("Scenes.city.slots.mine.halo.emitting && Scenes.city.slots.farm.front.visible && Scenes.city.slots.farm.tierKey==='tx_front_farm_1'"))
@@ -298,7 +298,7 @@ async def main():
         try:
             if await ev("!!document.querySelector('#b-skip') && document.querySelector('#modal').classList.contains('hidden')"): await page.click('#b-skip', timeout=3000)
         except Exception: pass   # trận vừa kết thúc, bảng kết quả đã lên
-        await page.wait_for_selector('.result', timeout=15000); await shot('22_dragon_result')
+        await page.wait_for_selector('.result2', timeout=15000); await shot('22_dragon_result')
         await click_sel('#btn-ok'); await page.wait_for_timeout(1200); await shot('23_ending')
         check('Kết thúc game hiện khi hạ Hắc Long', await ev("!!document.querySelector('.result h3') && document.querySelector('.result h3').textContent.includes('VALERIA')") or not await ev('G.s.won'), f"won={await ev('G.s.won')}")
         # Sprint 14: thế giới mở rộng + di tích
@@ -317,7 +317,7 @@ async def main():
         check('S12-1 Cổng Tro Vô Tận mở sau khi hạ rồng', await ev("!!G.target('trial','trial')") and 'Đợt' in await ev("document.querySelector('#quest').textContent"))
         await click_sel('#btn-qgo'); await page.wait_for_timeout(1500); await shot('23a_trial_panel')
         await click_sel('#btn-act'); await click_sel('#btn-suggest'); await click_sel('#btn-go'); await warp(40); await page.wait_for_timeout(2500)
-        await page.click('#b-skip'); await page.wait_for_selector('.result', timeout=15000); await shot('23b_trial_result')
+        await page.click('#b-skip'); await page.wait_for_selector('.result2', timeout=15000); await shot('23b_trial_result')
         check('S12-2 thắng đợt 1 ghi kỷ lục', (await ev('G.s.stats.bestWave||0')) >= 1, str(await ev('G.s.stats.bestWave')))
         await click_sel('#btn-ok'); await page.wait_for_timeout(800)
         # Sprint 3: âm thanh
