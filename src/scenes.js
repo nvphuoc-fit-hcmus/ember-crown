@@ -54,9 +54,9 @@
   };
 
   // ---------- điều khiển camera: kéo, cuộn, pinch ----------
-  function camControls(scene, W, H, minZoomCover = true) {
+  function camControls(scene, W, H, minZoomCover = true, padTop = 0) {
     const cam = scene.cameras.main;
-    cam.setBounds(0, 0, W, H);
+    cam.setBounds(0, -padTop, W, H + padTop);
     const fitZoom = () => Math.max(scene.scale.width / W, scene.scale.height / H);
     scene._minZoom = fitZoom();
     scene._dragged = false;
@@ -146,7 +146,9 @@
       const bg = this.add.image(0, 0, 'bg_city').setOrigin(0);
       const W = 3400, k = W / bg.width, H = Math.round(bg.height * k);
       bg.setScale(k); this.W = W; this.H = H;
-      camControls(this, W, H);
+      // dải đất phản chiếu phía trên để camera kéo được Đồng Lúa/Rừng Gỗ xuống dưới thẻ nhiệm vụ (màn dọc)
+      this.add.image(0, 1, 'bg_city').setOrigin(0, 1).setScale(k).setFlipY(true).setTint(0xfff4e2);
+      camControls(this, W, H, true, 420);
       const cam = this.cameras.main;
       cam.setZoom(Math.max(this._minZoom, Math.min(0.9, this.scale.width / 1500)));
       cam.centerOn(this.pos ? 1700 * W / 3400 : W / 2, 980 * H / 2271);
