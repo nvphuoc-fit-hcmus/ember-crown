@@ -372,7 +372,11 @@ async def main():
         # Sprint 14: thế giới mở rộng + di tích
         await ev("UI.close(); Scenes.go('World')"); await page.wait_for_timeout(900)
         check('S14-1 thế giới mở rộng ≥ 20 trại, ≥ 14 mỏ', (await ev("G.s.world.camps.filter(c=>!c.bounty).length")) >= 20 and (await ev("G.s.world.nodes.length")) >= 14, await ev("G.s.world.camps.length + ' trại, ' + G.s.world.nodes.length + ' mỏ'"))
-        await ev("Scenes.world.cameras.main.setZoom(Scenes.world._minZoom); Scenes.world.cameras.main.centerOn(G.D.world.w/2, G.D.world.h/2)"); await page.wait_for_timeout(500); await shot('22a_world_overview')
+        print('STEP 375a', await ev("[Scenes.cur, !!Scenes.world, UI.isOpen(), G.s.marches.length]"), flush=True)
+        await ev("Scenes.world && (Scenes.world.cameras.main.setZoom(Math.max(Scenes.world._minZoom, 0.3)), Scenes.world.cameras.main.centerOn(G.D.world.w/2, G.D.world.h/2))"); await page.wait_for_timeout(500)
+        print('STEP 375b', await ev("new Promise(r=>{let n=0;const t0=performance.now();const f=()=>{n++; if(performance.now()-t0<2000) requestAnimationFrame(f); else r(n/2)}; requestAnimationFrame(f); setTimeout(()=>r('timeout '+n),8000)})"), flush=True)
+        try: await page.screenshot(path=os.path.join(SHOT, f'{pre}_22a_world_overview.png'), timeout=30000)
+        except Exception as e: print('SHOT TIMEOUT', e)
         for lv in [15, 30, 40]:
             await ev(f"G.s.b.castle={lv}; Scenes.go('World')"); await page.wait_for_timeout(900)
             await ev("Scenes.world.cameras.main.setZoom(0.9); Scenes.world.cameras.main.centerOn(G.D.world.home[0]+150, G.D.world.home[1]-40)"); await page.wait_for_timeout(500); await shot(f'22c_world_castle{lv}')
