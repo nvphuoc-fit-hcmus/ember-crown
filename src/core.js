@@ -1,7 +1,9 @@
 // Ember Crown — lõi hệ thống: state, kinh tế, hàng đợi, hành quân, nhiệm vụ, lưu game.
 (function () {
   const D = window.GAME_DATA;
-  const SAVE_KEY = 'ember-crown-save-v1';
+  const SAVE_BASE = 'ember-crown-save-v1';
+  let SAVE_KEY = SAVE_BASE;
+  try { const u = localStorage.getItem('ember-session'); if (u) SAVE_KEY = SAVE_BASE + ':' + u; } catch (e) { }
   const now = () => Date.now() + (G.warp || 0);
   const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : String(n);
 
@@ -28,7 +30,7 @@
       for (const r in b.base) o[r] = Math.round(b.base[r] * m / 5) * 5;
       return o;
     },
-    time(bid, L) { const g = D.growth; return D.buildings[bid].baseTime * g.time ** (Math.min(L, g.knee) - 1) * g.time2 ** Math.max(0, L - g.knee) * Math.max(0.5, 1 - (G.s ? F.eco('build') : 0)); },
+    time(bid, L) { const g = D.growth; return D.buildings[bid].baseTime * g.time ** (Math.min(L, g.knee) - 1) * g.time2 ** Math.max(0, L - g.knee) * Math.max(0.5, 1 - (G.s ? F.eco('build') + F.vipVal('build') : 0)); },
     // hiệu ứng công trình: tuyến tính tới cấp 10, sau đó chậm lại và có trần
     eff(bid, L) { const e = D.buildings[bid].effect; if (L === undefined) L = (G.s && G.s.b[bid]) || 0; const v = e.per * Math.min(L, 10) + (e.per2 || e.per) * Math.max(0, L - 10); return e.cap != null ? Math.min(e.cap, v) : v; },
     vault() { return F.vaultAt((G.s && G.s.b.warehouse) || 0); },
@@ -51,16 +53,21 @@
       if (heroId && G.s.heroes[heroId]) c += D.heroXp.marchPerLevel * G.s.heroes[heroId].lv;
       return Math.round(c * (1 + F.eco('cap')));
     },
-    maxMarches() { const L = G.s.b.castle || 1; return Math.min(3, 1 + Math.floor(L / 4)) + (L >= 20 ? 1 : 0) + (L >= 30 ? 1 : 0); },
+    maxMarches() { const L = G.s.b.castle || 1; return Math.min(3, 1 + Math.floor(L / 4)) + (L >= 20 ? 1 : 0) + (L >= 30 ? 1 : 0) + D.vip.marchAt.filter(x => F.vipLv() >= x).length; },
     batch() { const e = D.buildings.barracks.effect, L = G.s.b.barracks || 0; return L ? e.batchBase + e.batchPer * L : 0; },
-    trainTime(tid, n) { const e = D.buildings.barracks.effect, L = G.s.b.barracks || 1; return D.troops[tid].time * n * (1 - e.speedPer * (L - 1)); },
+    trainTime(tid, n) { const e = D.buildings.barracks.effect, L = G.s.b.barracks || 1; return D.troops[tid].time * n * (1 - e.speedPer * (L - 1)) * (1 - F.vipVal('train')); },
     heroCap() { return G.s.b.tavern || 0; },
     xpNeed(lv) { const h = D.heroXp; return Math.round(h.base * h.growth ** (Math.min(lv, 10) - 1) * h.growth2 ** Math.max(0, lv - 10)); },
-    builders() { return D.builders + D.builderUnlocks.filter(x => (G.s.b.castle || 1) >= x).length; },
+    builders() { return D.builders + D.builderUnlocks.filter(x => (G.s.b.castle || 1) >= x).length + D.vip.builderAt.filter(x => F.vipLv() >= x).length; },
+    // ----- VIP (v2.3) -----
+    vipLv(pts) { const P = D.vip.pts, v = pts != null ? pts : ((G.s && G.s.vip && G.s.vip.pts) || 0); let L = 0; while (L < D.vip.max && v >= P[L + 1]) L++; return L; },
+    vipVal(k) { return G.s ? D.vip.perLevel[k] * F.vipLv() : 0; },
+    freeSec() { return D.vip.freeSpeedSecBase + D.vip.freeSpeedSecPer * (G.s ? F.vipLv() : 0); },
     look(L) { let t = D.castleLooks[0]; for (const x of D.castleLooks) if (L >= x.min) t = x; return t; },
     castleReqs(to) { const out = []; for (const r of D.castleReq) if (to >= r.from) for (const b in r.need) out.push({ id: b, lv: Math.max(1, to + r.need[b]) }); return out; },
     castleReward(L) { const c = D.castleReward, o = {}; for (const r in c.base) o[r] = Math.round(c.base[r] * c.growth ** (L - 1) / 10) * 10; return o; },
-    speedCost(rem) { return rem <= D.speedup.freeUnderSec ? 0 : Math.ceil(rem * D.speedup.goldPerSec); },
+    speedCost(rem) { return rem <= F.freeSec() ? 0 : Math.ceil(rem * D.speedup.goldPerSec); },
+    gemCost(rem) { return rem <= F.freeSec() ? 0 : Math.max(1, Math.ceil((rem - F.freeSec()) / 60 * D.gems.speedPerMin)); },
     power() {
       let p = Combat.power(D, G.s.troops);
       for (const id in G.s.b) p += (G.s.b[id] || 0) * 40;
@@ -81,7 +88,7 @@
       v: 1, t: Date.now(), res: Object.assign({}, D.start.res), b: {}, queue: [], train: null,
       troops: Object.assign({ infantry: 0, archer: 0, cavalry: 0, mage: 0 }, D.start.troops),
       heroes: {}, marches: [], reports: [], unread: 0, quest: 0, questClaim: false,
-      stats: { trained: {}, campMax: 0, gathers: 0, wins: 0, kills: 0 }, bag: Object.assign({}, D.bag.start), buffs: {},
+      stats: { trained: {}, campMax: 0, gathers: 0, wins: 0, kills: 0 }, bag: Object.assign({}, D.bag.start), buffs: {}, gems: D.gems.start,
       world: null, cleared: {}, pending: {}, research: {}, rq: null, items: [], muted: false, won: false, seq: 1, started: Date.now(),
     };
     for (const id in D.buildings) s.b[id] = D.start.buildings[id] || 0;
@@ -163,7 +170,7 @@
         for (const m of s.marches) m.pos = [m.pos[0] * k, m.pos[1] * k];
       }
       // điền mặc định cho các trường thêm ở v1.1 (bản lưu cũ không có)
-      s.ruins = s.ruins || {}; s.items = s.items || []; s.bag = s.bag || Object.assign({}, D.bag.start); s.buffs = s.buffs || {}; s.research = s.research || {}; s.pending = s.pending || {};
+      s.ruins = s.ruins || {}; s.gems = s.gems != null ? s.gems : D.gems.start; s.items = s.items || []; s.bag = s.bag || Object.assign({}, D.bag.start); s.buffs = s.buffs || {}; s.research = s.research || {}; s.pending = s.pending || {};
       s.ach = s.ach || {}; s.chores = s.chores || []; s.cleared = s.cleared || {}; s.reports = s.reports || [];
       for (const h in s.heroes) s.heroes[h].eq = s.heroes[h].eq || {};
       for (const id in D.buildings) if (s.b[id] == null) s.b[id] = 0;
@@ -189,6 +196,7 @@
       return null;
     },
     hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } },
+    saveKey() { return SAVE_KEY; },
     save() { try { this.s.t = now(); localStorage.setItem(SAVE_KEY, JSON.stringify(this.s)); } catch (e) { /* bộ nhớ không khả dụng */ } },
     reset() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } this.s = freshState(); this.s.world = genWorld(this.s); this.warp = 0; this.save(); },
 
@@ -685,6 +693,7 @@
     battleBuffs(hid, at) {
       const out = this.gearBuffs(hid);
       for (const st of ['atk', 'def', 'hp']) { const v = F.buff(st, at); if (v) out.push({ cls: 'all', stat: st, v, src: 'item' }); }
+      for (const st of ['atk', 'def', 'hp']) { const v = F.vipVal(st); if (v) out.push({ cls: 'all', stat: st, v, src: 'vip' }); }
       return out;
     },
     // ----- sự kiện ngày / tuần -----
@@ -727,13 +736,13 @@
     },
     claimActChest(k) {
       const s = this.s, A = D.events.activity[k]; if (!s.ev || s.ev.act < A.pts || s.ev.chest.includes(k)) return { ok: false };
-      s.ev.chest.push(k); const got = this.evReward(A.reward); this.save(); this.emit('evClaim'); return { ok: true, got };
+      s.ev.chest.push(k); const got = this.evReward(A.reward); if (A.pts >= 100) got.vip = this.addVip(D.vip.free.activity100, true); this.save(); this.emit('evClaim'); return { ok: true, got };
     },
     loginReady() { const s = this.s; return !!(s.ev && s.ev.day && s.ev.login.last !== s.ev.day); },
     claimLogin() {
       const s = this.s; if (!this.loginReady()) return { ok: false };
       const k = s.ev.login.idx % 7, got = this.evReward(D.events.login[k]);
-      s.ev.login.idx++; s.ev.login.last = s.ev.day; this.save(); this.emit('evClaim'); return { ok: true, got, day: k + 1 };
+      s.ev.login.idx++; s.ev.login.last = s.ev.day; const V = D.vip.free; got.vip = this.addVip(V.login + Math.min(V.streakMax, V.streakPer * (s.ev.login.idx - 1)), true); this.save(); this.emit('evClaim'); return { ok: true, got, day: k + 1 };
     },
     weekInfo() {
       const s = this.s; if (!s.ev || !s.ev.wk) return null;
@@ -744,7 +753,7 @@
     },
     claimWeek(k) {
       const s = this.s, wi = this.weekInfo(); if (!wi || wi.pts < wi.goals[k] || wi.claimed.includes(k)) return { ok: false };
-      s.ev.wk.claimed.push(k); const got = this.evReward(D.events.weeklyReward[k], 1 + k * 0.2); this.save(); this.emit('evClaim'); return { ok: true, got };
+      s.ev.wk.claimed.push(k); const got = this.evReward(D.events.weeklyReward[k], 1 + k * 0.2); got.vip = this.addVip(D.vip.free.weekly, true); this.save(); this.emit('evClaim'); return { ok: true, got };
     },
     eventsReady() {
       const s = this.s; if (!s.ev || !s.ev.daily) return 0;
@@ -752,6 +761,66 @@
       n += D.events.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length;
       const wi = this.weekInfo(); if (wi) n += wi.goals.filter((g, k) => wi.pts >= g && !wi.claimed.includes(k)).length;
       return n;
+    },
+    // ----- VIP, kim cương, hồ sơ -----
+    vipState() { const s = this.s; s.vip = s.vip || { pts: 0, free: 0, paid: 0, gift: {}, daily: null }; return s.vip; },
+    addVip(n, free) {
+      const v = this.vipState(), before = F.vipLv();
+      if (free) { n = Math.max(0, Math.min(n, D.vip.pts[D.vip.freeMax] - v.free)); v.free += n; } else v.paid += n;
+      v.pts += n; const after = F.vipLv();
+      if (after > before) this.emit('vipUp', before, after);
+      return n;
+    },
+    vipFreeLeft() { const v = this.vipState(); return Math.max(0, D.vip.pts[D.vip.freeMax] - v.free); },
+    vipGift(L) { return { gems: 20 * L, bag: L % 5 === 0 ? ['chest2', 'chest2'] : L % 2 ? ['sp60', 'atk'] : ['chest', 'def'], res: 0.5 + L * 0.3 }; },
+    claimVipGift(L) {
+      const v = this.vipState(); if (L < 1 || L > F.vipLv() || v.gift[L]) return { ok: false };
+      v.gift[L] = 1; const g = this.vipGift(L), got = this.evReward({ res: g.res, bag: g.bag }); this.s.gems += g.gems; got.gems = g.gems;
+      this.save(); this.emit('res'); return { ok: true, got };
+    },
+    vipDailyGems() { const L = F.vipLv(); return L >= D.vip.dailyGemsFrom ? (L - D.vip.dailyGemsFrom + 1) * D.vip.dailyGemsPer : 0; },
+    claimVipDaily() {
+      const v = this.vipState(), day = this.dayKey(), n = this.vipDailyGems(); if (!n || v.daily === day) return { ok: false };
+      v.daily = day; this.s.gems += n; this.save(); this.emit('res'); return { ok: true, gems: n };
+    },
+    // nạp mô phỏng: không thu tiền thật
+    topup(id) {
+      const p = D.topup.find(x => x.id === id); if (!p) return { ok: false };
+      const s = this.s; s.paid = s.paid || {}; const first = !s.paid[id];
+      const gems = p.gems + p.bonus + (first ? p.gems : 0);
+      s.gems += gems; s.paid[id] = (s.paid[id] || 0) + 1; s.stats.topups = (s.stats.topups || 0) + 1;
+      const vip = this.addVip(p.vip, false); this.save(); this.emit('res'); return { ok: true, gems, vip, first };
+    },
+    buyGem(id) {
+      const o = D.gemShop.find(x => x.id === id); if (!o) return { ok: false };
+      if (this.s.gems < o.gems) return { ok: false, msg: 'Không đủ 💎' };
+      this.s.gems -= o.gems; this.addBag(o.item); this.save(); this.emit('res'); return { ok: true };
+    },
+    gemSpeed(kind, id) {
+      const s = this.s, q = kind === 'build' ? s.queue.find(x => x.id === id) : kind === 'train' ? s.train : s.rq; if (!q) return { ok: false };
+      const c = F.gemCost((q.end - now()) / 1000); if (s.gems < c) return { ok: false, msg: 'Không đủ 💎' };
+      s.gems -= c; q.end = now(); this.tick(); this.save(); return { ok: true, cost: c };
+    },
+    profile() { const s = this.s; s.profile = s.profile || { avatar: 'h_aldric', frame: 'wood', badge: 'newbie', owned: {} }; return s.profile; },
+    unlocked(kind, it) {
+      const n = it.need; if (!n) return true; const s = this.s;
+      if (n.castle) return (s.b.castle || 1) >= n.castle;
+      if (n.vip) return F.vipLv() >= n.vip;
+      if (n.gems) return !!this.profile().owned[it.id];
+      if (n.campMax) return (s.stats.campMax || 0) >= n.campMax;
+      if (n.won) return !!s.won;
+      return false;
+    },
+    buyFrame(id) { const f = D.frames.find(x => x.id === id), p = this.profile(); if (!f || !f.need || !f.need.gems || p.owned[id]) return { ok: false }; if (this.s.gems < f.need.gems) return { ok: false, msg: 'Không đủ 💎' }; this.s.gems -= f.need.gems; p.owned[id] = 1; p.frame = id; this.save(); return { ok: true }; },
+    setProfile(k, v) { const p = this.profile(); const list = k === 'frame' ? D.frames : k === 'badge' ? D.badges : null; if (list && !this.unlocked(k, list.find(x => x.id === v))) return false; p[k] = v; this.save(); this.emit('profile'); return true; },
+    // bảng % chiến lực theo binh chủng (nghiên cứu + VIP + vật phẩm + trang bị anh hùng mạnh nhất)
+    powerTable(hid) {
+      const out = {}, R = this.s.research || {};
+      for (const cls of ['infantry', 'archer', 'cavalry', 'mage']) out[cls] = { atk: 0, def: 0, hp: 0, src: {} };
+      const add = (cls, st, v, src) => { for (const c of cls === 'all' ? Object.keys(out) : [cls]) { if (!out[c]) continue; out[c][st] += v; out[c].src[src] = (out[c].src[src] || 0) + v; } };
+      for (const id in D.research) for (const b of D.research[id].buffs || []) add(b.cls, b.stat, b.per * (R[id] || 0), 'research');
+      for (const b of this.battleBuffs(hid)) add(b.cls, b.stat, b.v, b.src || 'gear');
+      return out;
     },
     // ----- nhiệm vụ phụ tuyến -----
     sideList() {
@@ -763,7 +832,7 @@
       const s = this.s, it = this.sideList().find(x => x.q.id === id); if (!it || !it.ready) return { ok: false };
       s.side[id] = 1; const rw = Object.assign({}, it.q.reward); delete rw.bag; const got = this.gain(rw, 'quest') || {};
       if (it.q.reward.bag) { got.bag = it.q.reward.bag.slice(); it.q.reward.bag.forEach(b => this.addBag(b)); }
-      s.stats.sideDone = (s.stats.sideDone || 0) + 1; this.save(); return { ok: true, got };
+      s.stats.sideDone = (s.stats.sideDone || 0) + 1; got.vip = this.addVip(D.vip.free.side, true); this.save(); return { ok: true, got };
     },
     // ----- vòng quay & thương nhân -----
     spinFree() { const s = this.s; return !!(s.ev && s.ev.day && s.ev.spinDay !== s.ev.day); },
