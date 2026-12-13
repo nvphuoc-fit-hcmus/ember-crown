@@ -28,3 +28,11 @@ _Tiếp theo `09_v22_changelog.md`._
 | Ít chữ | DEV | Thanh trạng thái dạng ảnh + đồng hồ; ẩn mô tả nhiệm vụ; trận chỉ hiện bậc + số lượng; thành nhìn xa chỉ hiện huy hiệu cấp |
 
 **Kiểm tra:** desktop 98/98 PASS (gồm tài khoản S42, VIP S41); mobile — xem báo cáo QA.
+
+## Đợt đêm (00:00–01:30)
+| Hạng mục | Khâu | Nội dung |
+|---|---|---|
+| BUG-v23-01 | Major · DEV | Điện thoại: Đồng Lúa nằm dưới thẻ nhiệm vụ, tutorial chỉ vào chỗ bị che → nới biên camera + dải đất phản chiếu phía trên |
+| BUG-v23-02 | Major · DEV | Điện thoại: thanh thao tác nhanh đè lên nút trong bảng (Chiêu mộ) → ẩn khi có bảng |
+| Art | ART | Bản đồ thế giới + nền thành trộn lớp nét cọ lên bản Real-ESRGAN; 3 mỏ tài nguyên làm nét |
+| QA | QA | desktop 98/98, mobile 98/98 (ảnh chụp toàn bản đồ trên GPU phần mềm chậm → bọc timeout, không ảnh hưởng game) |
