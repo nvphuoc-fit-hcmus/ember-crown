@@ -16,17 +16,19 @@
   const tierOf = id => (D.troops[id] && D.troops[id].tier) || 1;
   const tierTag = id => tierOf(id) > 1 ? `<span class="ttag t${tierOf(id)}">T${tierOf(id)}</span>` : '';
 
+  const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : String(n);
   const UI = window.UI = {
     mode: 'city', cur: null, dragging: false, tutHidden: {},
 
     init() {
-      $('#nav').innerHTML = `<button class="icbtn" id="btn-chores" title="Việc vặt">📋<span class="dot hidden" id="chdot"></span></button><button class="icbtn" id="btn-ach" title="Thành tựu">🏆</button><button class="icbtn" id="btn-reports" title="Báo cáo">📜<span class="dot hidden" id="unread"></span></button><button class="icbtn" id="btn-bag" title="Túi đồ & Cửa hàng (B)">🎒<span class="dot hidden" id="bagdot"></span></button>
+      $('#nav').innerHTML = `<button class="icbtn" id="btn-chores" title="Việc vặt">📋<span class="dot hidden" id="chdot"></span></button><button class="icbtn" id="btn-ach" title="Thành tựu">🏆</button><button class="icbtn" id="btn-reports" title="Báo cáo">📜<span class="dot hidden" id="unread"></span></button><button class="icbtn hidden" id="btn-ev" title="Sự kiện (E)">📅<span class="dot hidden" id="evdot"></span></button><button class="icbtn" id="btn-bag" title="Túi đồ & Cửa hàng (B)">🎒<span class="dot hidden" id="bagdot"></span></button>
         <button class="navbtn" id="btn-world"><span>🗺️</span>Bản đồ</button>`;
       $('#btn-world').onclick = () => { snd('click'); if (UI.mode === 'city') Scenes.go('World'); else Scenes.go('City'); };
       $('#btn-reports').onclick = () => { snd('click'); UI.openReports(); };
       $('#btn-ach').onclick = () => { snd('click'); UI.openAch(); };
       $('#btn-chores').onclick = () => { snd('click'); UI.openChores(); };
       $('#btn-bag').onclick = () => { snd('click'); UI.openBag(); };
+      $('#btn-ev').onclick = () => { snd('click'); UI.openEvents(); };
       G.on('bag', (id, n) => { UI._bagNew = true; });
       G.on('used', (id, got) => { const c = D.consumables[id]; snd(c.kind === 'chest' ? 'coin' : 'levelup');
         UI.toast(c.kind === 'chest' ? `🎁 Mở ${c.name}: ${resHtml(got)}${got.item ? ' + trang bị ' + esc(got.item.name) : ''}${got.bag ? ' + ' + got.bag.map(b => D.consumables[b].name).join(', ') : ''}`
@@ -70,6 +72,7 @@
         else if (k === 'a') { UI.openAch(); }
         else if (k === 'v') { UI.openChores(); }
         else if (k === 'b') { UI.openBag(); }
+        else if (k === 'e') { UI.openEvents(); }
         else if (k === ' ' && G.s.questClaim) { e.preventDefault(); G.claimQuest(); }
       });
       setInterval(() => UI.refresh(), 250);
@@ -153,6 +156,7 @@
       }
       $('#power').textContent = '⚔️ ' + fmt(F.power());
       UI.renderBuffs();
+      const evb = $('#btn-ev'); if (evb) { evb.classList.toggle('hidden', !(s.ev && s.ev.daily)); const n = G.eventsReady(), ed = $('#evdot'); ed.textContent = n; ed.classList.toggle('hidden', !n); }
       const bd = $('#bagdot'); if (bd) { const n = Object.values(s.bag || {}).reduce((a, b) => a + b, 0); bd.textContent = n; bd.classList.toggle('hidden', !UI._bagNew || !n); }
       $('#btn-mute').textContent = s.muted ? '🔇' : '🔊';
       const chd = $('#chdot'), nr = G.choresReady(); if (chd) { chd.textContent = nr; chd.classList.toggle('hidden', !nr); }
@@ -413,6 +417,57 @@
           ${i.max || lock ? '' : `<button class="btn sm ${i.reason ? 'off' : ''}" data-rs="${id}">Nghiên cứu</button>`}</div>`;
       }).join('');
       return `<div class="sub">Học Viện của Lâu Đài: mỗi lần chỉ nghiên cứu một hạng mục. Hiệu quả áp ngay cho mọi trận và sản lượng.</div>${job}<div class="list">${rows}</div>`;
+    },
+    // ---------- sự kiện ngày / tuần ----------
+    gotHtml(got) { return `${resHtml(got)}${got.bag && got.bag.length ? ' + ' + got.bag.map(b => D.consumables[b].name).join(', ') : ''}${got.item ? ' + 🎁 ' + esc(got.item.name) : ''}`; },
+    rewardChips(spec, mult = 1) {
+      const base = F.castleReward(G.s.b.castle || 1), r = {}; for (const k in base) r[k] = Math.round(base[k] * spec.res * mult / 10) * 10;
+      return `<span class="cost" style="font-size:12px">${resHtml(r)}</span>${(spec.bag || []).map(b => UI.itemImg(b, 24)).join('')}${spec.gear ? ' 🎁' : ''}`;
+    },
+    openEvents(tab) {
+      const st = { tab: tab || (G.loginReady() ? 'login' : 'daily') };
+      UI.open(() => {
+        const s = G.s; if (!s.ev || !s.ev.daily) return '<h3>Sự kiện</h3><div class="sub">Mở sau khi hoàn thành 2 nhiệm vụ đầu.</div>';
+        const E = D.events, nd = G.dailyInfo().filter(d => d.ready).length, wi = G.weekInfo();
+        const nw = wi ? wi.goals.filter((g, k) => wi.pts >= g && !wi.claimed.includes(k)).length : 0;
+        const dot = n => n ? ` <span class="pill">${n}</span>` : '';
+        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'daily' ? 'on' : ''}" data-etab="daily">📋 Hằng ngày${dot(nd + E.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length)}</button>
+          <button class="tab ${st.tab === 'login' ? 'on' : ''}" data-etab="login">🗓️ Điểm danh${dot(G.loginReady() ? 1 : 0)}</button>
+          <button class="tab ${st.tab === 'week' ? 'on' : ''}" data-etab="week">${wi ? wi.w.icon : '🏆'} Sự kiện tuần${dot(nw)}</button></div>`;
+        const now = new Date(G.now()), midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
+        let body = '';
+        if (st.tab === 'daily') {
+          const act = s.ev.act, maxP = E.activity[E.activity.length - 1].pts;
+          const chests = E.activity.map((a, k) => { const got = s.ev.chest.includes(k), ok = act >= a.pts && !got;
+            return `<button class="achest ${got ? 'got' : ok ? 'ready' : ''}" data-ach="${k}" style="left:${a.pts / maxP * 100}%" title="${a.pts} điểm"><img src="${IMG(k === E.activity.length - 1 ? 'i_chest2' : 'i_chest')}"><small>${a.pts}</small></button>`; }).join('');
+          body = `<div class="sub">Làm mới sau ${fmtT((midnight - now) / 1000)}. Hoàn thành nhiệm vụ ngày để tích điểm hoạt động.</div>
+            <div class="actbar"><div class="actfill" style="width:${Math.min(100, act / maxP * 100)}%"></div>${chests}</div><div class="sub" style="text-align:center;margin-top:24px">Điểm hoạt động: <b style="color:#ffd06a">${act}</b> / ${maxP}</div>
+            <div class="list">${G.dailyInfo().map((d, i) => `<div class="dq ${d.done ? 'done' : ''}"><div class="dqt"><b>${esc(d.text)}</b><div class="jb"><i style="width:${d.have / d.need * 100}%"></i></div><small>${fmtN(Math.max(0, d.have))}/${fmtN(d.need)} · +${d.def.pts} điểm</small></div>
+              ${d.done ? '<span class="tag">✓ Đã nhận</span>' : `<button class="btn sm ${d.ready ? 'green pulse' : 'off'}" data-dq="${i}">Nhận</button>`}</div>`).join('')}</div>`;
+        } else if (st.tab === 'login') {
+          const idx = s.ev.login.idx % 7, ready = G.loginReady();
+          body = `<div class="sub">Mỗi ngày nhận một phần quà. Ngày 7 là Rương Hoàng Gia kèm trang bị Sử thi. Đã điểm danh ${s.ev.login.idx} ngày.</div>
+            <div class="login">${E.login.map((l, k) => { const past = k < idx || (k === idx - 0 && false), today = k === idx && ready, got = k < idx;
+              return `<div class="lday ${got ? 'got' : ''} ${today ? 'today' : ''} ${k === 6 ? 'big' : ''}"><b>Ngày ${k + 1}</b>${l.bag.map(b => UI.itemImg(b, k === 6 ? 54 : 36)).join('')}<small>${UI.rewardChips({ res: l.res })}</small>${got ? '<span class="ok">✓</span>' : ''}</div>`; }).join('')}</div>
+            <div class="actions" style="justify-content:center">${ready ? `<button class="btn green pulse" id="btn-login">Điểm danh ngày ${idx + 1}</button>` : `<span class="tag">Hôm nay đã điểm danh · quay lại sau ${fmtT((midnight - now) / 1000)}</span>`}</div>`;
+        } else if (wi) {
+          const maxG = wi.goals[wi.goals.length - 1];
+          body = `<div class="wkhead"><span class="wki">${wi.w.icon}</span><div><b>${wi.w.name}</b><div class="sub" style="margin:0">${wi.w.desc}</div><small>Kết thúc sau ${fmtT(wi.left)} · luân phiên: ${E.weekly.map(w => w.name).join(' → ')}</small></div></div>
+            <div class="sub">Điểm tuần: <b style="color:#ffd06a">${fmt(wi.pts)}</b> ${wi.w.unit}</div>
+            <div class="list">${wi.goals.map((g, k) => { const got = wi.claimed.includes(k), ok = wi.pts >= g && !got;
+              return `<div class="dq ${got ? 'done' : ''}"><div class="dqt"><b>Mốc ${k + 1} · ${fmt(g)} điểm</b><div class="jb"><i style="width:${Math.min(100, wi.pts / g * 100)}%"></i></div><small>${UI.rewardChips(D.events.weeklyReward[k], 1 + k * 0.2)}</small></div>
+                ${got ? '<span class="tag">✓ Đã nhận</span>' : `<button class="btn sm ${ok ? 'green pulse' : 'off'}" data-wk="${k}">Nhận</button>`}</div>`; }).join('')}</div>`;
+        }
+        return `<h3>📅 Sự kiện</h3>${tabs}${body}`;
+      });
+      const after = r => { if (r && r.ok) { snd('coin'); if (r.got) UI.toast(`🎁 ${UI.gotHtml(r.got)}`); else if (r.pts) UI.toast(`📋 +${r.pts} điểm hoạt động`); } UI.refresh(); UI.rerender(); };
+      UI.cur.bind = p => {
+        p.querySelectorAll('[data-etab]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.etab; UI.rerender(); });
+        p.querySelectorAll('[data-dq]').forEach(b => b.onclick = () => after(G.claimDaily(+b.dataset.dq)));
+        p.querySelectorAll('[data-ach]').forEach(b => b.onclick = () => after(G.claimActChest(+b.dataset.ach)));
+        p.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => after(G.claimWeek(+b.dataset.wk)));
+        const lg = p.querySelector('#btn-login'); if (lg) lg.onclick = () => after(G.claimLogin());
+      };
     },
     // ---------- túi đồ & cửa hàng ----------
     itemImg(id, sz = 44) { const c = D.consumables[id]; return `<img src="${IMG(c.icon)}" style="width:${sz}px;height:${sz}px;object-fit:contain;${c.hue ? 'filter:' + c.hue : ''}">`; },

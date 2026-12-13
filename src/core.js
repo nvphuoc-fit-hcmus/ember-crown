@@ -3,6 +3,7 @@
   const D = window.GAME_DATA;
   const SAVE_KEY = 'ember-crown-save-v1';
   const now = () => Date.now() + (G.warp || 0);
+  const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : String(n);
 
   // ---------- tiện ích ----------
   const fmt = n => {
@@ -224,7 +225,7 @@
         s.queue = s.queue.filter(q => q.end > t);
         for (const q of done) {
           const oldLook = q.id === 'castle' ? F.look(s.b.castle || 1) : null;
-          s.b[q.id] = q.to; s.stats.upgrades = (s.stats.upgrades || 0) + 1;
+          s.b[q.id] = q.to; s.stats.upgrades = (s.stats.upgrades || 0) + 1; s.stats.buildPts = (s.stats.buildPts || 0) + q.to;
           if (q.id === 'castle') {
             const got = this.gain(F.castleReward(q.to));
             let it = null; if (q.to % D.castleReward.itemEvery === 0) { it = this.forceRar(this.rollItem(10), q.to >= 20 ? 'legend' : 'epic'); s.items = s.items || []; s.items.push(it); }
@@ -236,12 +237,12 @@
       }
       // nghiên cứu
       s.research = s.research || {};
-      if (s.rq && s.rq.end <= t) { const q = s.rq; s.rq = null; s.research[q.id] = q.to; this.emit('researched', q, offline); }
+      if (s.rq && s.rq.end <= t) { const q = s.rq; s.rq = null; s.research[q.id] = q.to; s.stats.researchDone = (s.stats.researchDone || 0) + 1; this.emit('researched', q, offline); }
       // luyện quân
       if (s.train && s.train.end <= t) {
         const tr = s.train; s.train = null;
         s.troops[tr.id] = (s.troops[tr.id] || 0) + tr.n;
-        s.stats.trained[tr.id] = (s.stats.trained[tr.id] || 0) + tr.n;
+        s.stats.trained[tr.id] = (s.stats.trained[tr.id] || 0) + tr.n; s.stats.trainPts = (s.stats.trainPts || 0) + tr.n * ((D.troops[tr.id] && D.troops[tr.id].tier) || 1);
         this.emit('trained', tr, offline);
       }
       // hành quân
@@ -259,6 +260,7 @@
       if (s.quest >= 2) this.choresTick();
       if (!offline && !(typeof document !== 'undefined' && document.hidden)) this.raidTick(t);
       this.checkQuest();
+      this.eventsTick(t);
       this.checkAch(offline);
       this.emit('tick', dt);
     },
@@ -524,7 +526,7 @@
             s.world.camps = s.world.camps.filter(c => c.id !== m.tid);
             s.world.bountyNext = m.arrive + D.bounty.cooldownSec * 1000;
           } else if (m.kind === 'camp') {
-            s.stats.campMax = Math.max(s.stats.campMax, tg.level);
+            s.stats.campMax = Math.max(s.stats.campMax, tg.level); s.stats.campWins = (s.stats.campWins || 0) + 1; s.stats.campPts = (s.stats.campPts || 0) + tg.level;
             s.world.camps = s.world.camps.filter(c => c.id !== m.tid);
             s.world.respawn.push({ at: m.arrive + D.world.campRespawnSec * 1000, level: Math.min(D.camps.length, Math.max(Math.min(tg.level, 10), s.stats.campMax + 1 - Math.floor(Math.random() * 2))) });
           }
@@ -636,6 +638,72 @@
       const out = this.gearBuffs(hid);
       for (const st of ['atk', 'def', 'hp']) { const v = F.buff(st, at); if (v) out.push({ cls: 'all', stat: st, v, src: 'item' }); }
       return out;
+    },
+    // ----- sự kiện ngày / tuần -----
+    dayKey(t) { const d = new Date(t || now()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+    weekKey(t) { const d = new Date(t || now()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return this.dayKey(d.getTime()); },
+    weekIndex(t) { const wk = new Date(this.weekKey(t) + 'T00:00:00'); return Math.round(wk.getTime() / 6048e5); },
+    evScale() { return Math.max(1, (this.s.b.castle || 1)); },
+    eventsTick(t) {
+      const s = this.s, E = D.events, L = s.b.castle || 1;
+      if (s.quest < 2) return;   // mở sau 2 nhiệm vụ đầu (không làm rối tutorial)
+      s.ev = s.ev || { login: { idx: 0, last: null } };
+      const day = this.dayKey(t);
+      if (s.ev.day !== day) {
+        const pool = E.daily.filter(d => !d.castle || L >= d.castle).sort(() => Math.random() - 0.5).slice(0, E.dailyCount);
+        s.ev.day = day; s.ev.act = 0; s.ev.chest = [];
+        s.ev.daily = pool.map(d => ({ id: d.id, need: Math.max(1, Math.round(d.base + d.per * (L - 1))), base: this.achStat(d.stat), done: false }));
+        this.emit('evNew', 'day');
+      }
+      const wk = this.weekKey(t);
+      if (s.ev.week !== wk) {
+        const w = E.weekly[((this.weekIndex(t) % E.weekly.length) + E.weekly.length) % E.weekly.length];
+        s.ev.week = wk; s.ev.wk = { id: w.id, base: this.achStat(w.stat), mult: 1 + E.weeklyScale * (L - 1), claimed: [] };
+      }
+    },
+    evReward(spec, mult = 1) {
+      const base = F.castleReward(this.s.b.castle || 1), got = {};
+      for (const r in base) got[r] = Math.round(base[r] * spec.res * mult / 10) * 10;
+      this.gain(got); got.bag = (spec.bag || []).slice(); got.bag.forEach(b => this.addBag(b));
+      if (spec.gear) { const it = this.forceRar(this.rollItem(Math.max(5, this.s.b.castle || 1)), 'epic'); if (this.s.items.length < D.gear.invMax) { this.s.items.push(it); got.item = it; } }
+      return got;
+    },
+    dailyInfo() {
+      const s = this.s; if (!s.ev || !s.ev.daily) return [];
+      return s.ev.daily.map(d => { const def = D.events.daily.find(x => x.id === d.id); const have = Math.min(d.need, this.achStat(def.stat) - d.base);
+        return { ...d, def, text: def.text.replace('{n}', fmtN(d.need)), have, ready: !d.done && have >= d.need }; });
+    },
+    claimDaily(i) {
+      const s = this.s, info = this.dailyInfo()[i]; if (!info || !info.ready) return { ok: false };
+      s.ev.daily[i].done = true; s.ev.act += info.def.pts; this.save(); this.emit('evClaim'); return { ok: true, pts: info.def.pts };
+    },
+    claimActChest(k) {
+      const s = this.s, A = D.events.activity[k]; if (!s.ev || s.ev.act < A.pts || s.ev.chest.includes(k)) return { ok: false };
+      s.ev.chest.push(k); const got = this.evReward(A.reward); this.save(); this.emit('evClaim'); return { ok: true, got };
+    },
+    loginReady() { const s = this.s; return !!(s.ev && s.ev.day && s.ev.login.last !== s.ev.day); },
+    claimLogin() {
+      const s = this.s; if (!this.loginReady()) return { ok: false };
+      const k = s.ev.login.idx % 7, got = this.evReward(D.events.login[k]);
+      s.ev.login.idx++; s.ev.login.last = s.ev.day; this.save(); this.emit('evClaim'); return { ok: true, got, day: k + 1 };
+    },
+    weekInfo() {
+      const s = this.s; if (!s.ev || !s.ev.wk) return null;
+      const w = D.events.weekly.find(x => x.id === s.ev.wk.id), pts = this.achStat(w.stat) - s.ev.wk.base;
+      const goals = w.goals.map(g => Math.round(g * s.ev.wk.mult));
+      const end = new Date(this.weekKey() + 'T00:00:00').getTime() + 6048e5;
+      return { w, pts, goals, claimed: s.ev.wk.claimed, left: (end - now()) / 1000 };
+    },
+    claimWeek(k) {
+      const s = this.s, wi = this.weekInfo(); if (!wi || wi.pts < wi.goals[k] || wi.claimed.includes(k)) return { ok: false };
+      s.ev.wk.claimed.push(k); const got = this.evReward(D.events.weeklyReward[k], 1 + k * 0.2); this.save(); this.emit('evClaim'); return { ok: true, got };
+    },
+    eventsReady() {
+      const s = this.s; if (!s.ev || !s.ev.daily) return 0;
+      let n = this.dailyInfo().filter(d => d.ready).length + (this.loginReady() ? 1 : 0);
+      n += D.events.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length;
+      const wi = this.weekInfo(); if (wi) n += wi.goals.filter((g, k) => wi.pts >= g && !wi.claimed.includes(k)).length;
+      return n;
     },
     // ----- túi đồ -----
     addBag(id, n = 1) { const s = this.s; s.bag[id] = (s.bag[id] || 0) + n; this.emit('bag', id, n); },

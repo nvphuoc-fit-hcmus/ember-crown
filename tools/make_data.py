@@ -273,6 +273,40 @@ bag = {"maxBuffSec": 86400, "priceGrowth": 1.1, "priceCap": 40,
        "buffPool": ["atk", "def", "hp", "speed", "harvest", "sp5"],
        "start": {"atk": 1, "speed": 1, "sp5": 2}}
 
+# ----- Sự kiện ngày / tuần (v2.1) -----
+events = {
+    "dailyCount": 6,
+    "daily": [
+        {"id": "d_harvest", "text": "Thu hoạch {n} lần", "stat": "harvests", "base": 6, "per": 0.3, "pts": 15},
+        {"id": "d_train", "text": "Luyện {n} binh sĩ", "stat": "trainedAll", "base": 100, "per": 40, "pts": 20},
+        {"id": "d_win", "text": "Thắng {n} trận", "stat": "wins", "base": 3, "per": 0.15, "pts": 20},
+        {"id": "d_upgrade", "text": "Hoàn thành {n} lần xây/nâng cấp", "stat": "upgrades", "base": 2, "per": 0.1, "pts": 15},
+        {"id": "d_gather", "text": "Thu thập tài nguyên {n} lần", "stat": "gathers", "base": 2, "per": 0.1, "pts": 15},
+        {"id": "d_kill", "text": "Hạ {n} quân địch", "stat": "kills", "base": 150, "per": 90, "pts": 20},
+        {"id": "d_use", "text": "Dùng {n} vật phẩm", "stat": "used", "base": 1, "per": 0, "pts": 10},
+        {"id": "d_camp", "text": "Hạ {n} trại quái", "stat": "campWins", "base": 3, "per": 0.1, "pts": 20},
+        {"id": "d_research", "text": "Hoàn thành {n} nghiên cứu", "stat": "researchDone", "base": 1, "per": 0, "pts": 15, "castle": 3}],
+    "activity": [
+        {"pts": 20, "reward": {"res": 0.5, "bag": ["sp5"]}},
+        {"pts": 40, "reward": {"res": 0.8, "bag": ["speed"]}},
+        {"pts": 60, "reward": {"res": 1.0, "bag": ["atk", "def"]}},
+        {"pts": 80, "reward": {"res": 1.5, "bag": ["sp60"]}},
+        {"pts": 100, "reward": {"res": 2.0, "bag": ["chest2"]}}],
+    "login": [
+        {"res": 0.5, "bag": ["sp5"]}, {"res": 0.6, "bag": ["speed", "harvest"]}, {"res": 0.8, "bag": ["chest"]},
+        {"res": 1.0, "bag": ["atk", "hp"]}, {"res": 1.2, "bag": ["sp60"]}, {"res": 1.5, "bag": ["def", "chest"]}, {"res": 2.5, "bag": ["chest2"], "gear": True}],
+    "weekly": [
+        {"id": "w_hunt", "name": "Tuần Săn Quái", "icon": "💀", "stat": "campPts", "unit": "điểm (mỗi trại = cấp trại)",
+         "desc": "Hạ trại quái trên bản đồ — trại càng cao càng nhiều điểm.", "goals": [10, 30, 70, 140, 250]},
+        {"id": "w_build", "name": "Tuần Kiến Thiết", "icon": "🏗️", "stat": "buildPts", "unit": "điểm (mỗi lần nâng = cấp mới)",
+         "desc": "Nâng cấp công trình — cấp càng cao càng nhiều điểm.", "goals": [20, 60, 140, 260, 420]},
+        {"id": "w_train", "name": "Tuần Luyện Binh", "icon": "⚔️", "stat": "trainPts", "unit": "điểm (mỗi lính = bậc quân)",
+         "desc": "Luyện quân — quân bậc cao cho nhiều điểm hơn.", "goals": [300, 900, 2000, 4000, 7000]}],
+    "weeklyScale": 0.06,
+    "weeklyReward": [{"res": 1.0, "bag": ["sp5", "speed"]}, {"res": 1.5, "bag": ["atk", "def"]}, {"res": 2.0, "bag": ["chest", "sp60"]},
+                     {"res": 3.0, "bag": ["chest2"]}, {"res": 5.0, "bag": ["chest2", "chest2"], "gear": True}],
+}
+
 # ----- Kẻ địch trên bản đồ -----
 def camp_army(L):
     n = round(55 * 1.29 ** (min(L, 10) - 1) * 1.18 ** max(0, L - 10))
@@ -398,7 +432,7 @@ quests = [
 
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
-        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
+        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
         "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":
