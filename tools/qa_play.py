@@ -91,6 +91,7 @@ async def main():
         await page.mouse.click(r['x'] + r['w'] / 2, r['y'] + r['h'] * 0.6); await page.wait_for_timeout(400); await shot('09_camp_panel')
         await click_sel('#btn-act'); await page.wait_for_timeout(300); await shot('10_march_panel')
         await click_sel('#btn-go'); await page.wait_for_timeout(600); await shot('11_marching')
+        check('S26-1 biểu tượng đoàn quân có cờ số quân', await ev("Object.values(Scenes.world.tokens).length > 0 && Object.values(Scenes.world.tokens)[0].list.length >= 6"), '')
         await warp(30); await page.wait_for_timeout(700); await shot('11b_clash'); await page.wait_for_timeout(2200)
         check('Trận đánh tự mở khi quân tới', await ev("Scenes.cur") == 'Battle')
         await shot('12_battle_start'); await page.wait_for_timeout(2500); await shot('13_battle_mid')
