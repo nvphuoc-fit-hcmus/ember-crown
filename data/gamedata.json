@@ -3194,6 +3194,378 @@
    "reward": {
     "gold": 0
    }
+  },
+  {
+   "id": "q21",
+   "title": "Hầm chứa của Đế Chế",
+   "text": "Nâng Nhà Kho lên cấp 12 — Kho Ngầm giữ tài nguyên khi bị đột kích.",
+   "goal": {
+    "type": "building",
+    "id": "warehouse",
+    "level": 12
+   },
+   "reward": {
+    "food": 5510,
+    "wood": 5510,
+    "gold": 1650,
+    "bag": [
+     "chest"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q22",
+   "title": "Tường thành dày hơn",
+   "text": "Nâng Cổng Thành lên cấp 10 để đủ điều kiện mở rộng Lâu Đài.",
+   "goal": {
+    "type": "building",
+    "id": "gate",
+    "level": 10
+   },
+   "reward": {
+    "food": 5510,
+    "wood": 5510,
+    "gold": 1650,
+    "bag": [
+     "def"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q23",
+   "title": "Pháo Đài Đá vươn cao",
+   "text": "Nâng Lâu Đài lên cấp 12.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 12
+   },
+   "reward": {
+    "food": 8600,
+    "wood": 8600,
+    "gold": 2580,
+    "bag": [
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q24",
+   "title": "Vệ Binh Thép",
+   "text": "Nâng Doanh Trại cấp 11 và luyện 200 Vệ Binh Thép (T2).",
+   "goal": {
+    "type": "trainId",
+    "id": "infantry2",
+    "count": 200
+   },
+   "reward": {
+    "food": 8600,
+    "wood": 8600,
+    "gold": 2580,
+    "bag": [
+     "atk"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q25",
+   "title": "Doanh Trại Tro Thiêu",
+   "text": "Hạ một trại quái cấp 12.",
+   "goal": {
+    "type": "camp",
+    "level": 12
+   },
+   "reward": {
+    "food": 11180,
+    "wood": 11180,
+    "gold": 3350,
+    "bag": [
+     "hp",
+     "chest"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q26",
+   "title": "Học Viện rực sáng",
+   "text": "Đạt tổng 20 cấp nghiên cứu ở Học Viện.",
+   "goal": {
+    "type": "stat",
+    "stat": "rlevels",
+    "count": 20,
+    "go": "research"
+   },
+   "reward": {
+    "food": 11180,
+    "wood": 11180,
+    "gold": 3350,
+    "bag": [
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q27",
+   "title": "Hoàng Thành Hào Nước",
+   "text": "Nâng Lâu Đài lên cấp 15 — mở thợ xây thứ 3.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 15
+   },
+   "reward": {
+    "food": 23620,
+    "wood": 23620,
+    "gold": 7090,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q28",
+   "title": "Dấu chân người xưa",
+   "text": "Thám hiểm cả 6 Di Tích Cổ trên bản đồ.",
+   "goal": {
+    "type": "stat",
+    "stat": "ruins",
+    "count": 6,
+    "go": "ruin"
+   },
+   "reward": {
+    "food": 18900,
+    "wood": 18900,
+    "gold": 5670,
+    "bag": [
+     "speed",
+     "harvest"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q29",
+   "title": "Giữ cửa tro",
+   "text": "Vượt qua đợt 5 của Thử Thách Tro Tàn.",
+   "goal": {
+    "type": "stat",
+    "stat": "bestWave",
+    "count": 5,
+    "go": "trial"
+   },
+   "reward": {
+    "food": 26620,
+    "wood": 26620,
+    "gold": 7980,
+    "bag": [
+     "atk",
+     "def"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q30",
+   "title": "Lãnh Chúa Ngọc Bích",
+   "text": "Nâng Lâu Đài lên cấp 20 — Thành Sao Ngọc Bích.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 20
+   },
+   "reward": {
+    "food": 87720,
+    "wood": 87720,
+    "gold": 26310,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q31",
+   "title": "Xạ Thủ Hoàng Kim",
+   "text": "Nâng Doanh Trại cấp 21 và luyện 300 Thần Tiễn Sương (T3).",
+   "goal": {
+    "type": "trainId",
+    "id": "archer3",
+    "count": 300
+   },
+   "reward": {
+    "food": 98830,
+    "wood": 98830,
+    "gold": 29650,
+    "bag": [
+     "atk",
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q32",
+   "title": "Thành Lũy Hắc Hỏa",
+   "text": "Hạ một trại quái cấp 20.",
+   "goal": {
+    "type": "camp",
+    "level": 20
+   },
+   "reward": {
+    "food": 128470,
+    "wood": 128470,
+    "gold": 38540,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q33",
+   "title": "Bạch Ngọc Cung",
+   "text": "Nâng Lâu Đài lên cấp 25.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 25
+   },
+   "reward": {
+    "food": 325680,
+    "wood": 325680,
+    "gold": 97700,
+    "bag": [
+     "chest2",
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q34",
+   "title": "Săn quái huyền thoại",
+   "text": "Hạ một trại quái cấp 25.",
+   "goal": {
+    "type": "camp",
+    "level": 25
+   },
+   "reward": {
+    "food": 477010,
+    "wood": 477010,
+    "gold": 143100,
+    "bag": [
+     "hp",
+     "def",
+     "atk"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q35",
+   "title": "Long Kỵ Sĩ",
+   "text": "Nâng Doanh Trại cấp 31 và luyện 500 Long Kỵ Sĩ (T4).",
+   "goal": {
+    "type": "trainId",
+    "id": "cavalry4",
+    "count": 500
+   },
+   "reward": {
+    "food": 1362400,
+    "wood": 1362400,
+    "gold": 408720,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q36",
+   "title": "Xích Long Điện",
+   "text": "Nâng Lâu Đài lên cấp 30.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 30
+   },
+   "reward": {
+    "food": 1209230,
+    "wood": 1209230,
+    "gold": 362770,
+    "bag": [
+     "chest2",
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q37",
+   "title": "Diệt Thành Lũy cuối cùng",
+   "text": "Hạ một trại quái cấp 30.",
+   "goal": {
+    "type": "camp",
+    "level": 30
+   },
+   "reward": {
+    "food": 2302450,
+    "wood": 2302450,
+    "gold": 690740,
+    "bag": [
+     "chest2"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q38",
+   "title": "Phượng Hoàng Kim Thành",
+   "text": "Nâng Lâu Đài lên cấp 35.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 35
+   },
+   "reward": {
+    "food": 4489780,
+    "wood": 4489780,
+    "gold": 1346930,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ]
+   },
+   "chapter": 2
+  },
+  {
+   "id": "q39",
+   "title": "Hoàng Đế Tro Tàn",
+   "text": "Nâng Lâu Đài lên cấp 40 — Vương Miện Tro Tàn.",
+   "goal": {
+    "type": "building",
+    "id": "castle",
+    "level": 40
+   },
+   "reward": {
+    "food": 22226990,
+    "wood": 22226990,
+    "gold": 6668100,
+    "bag": [
+     "chest2",
+     "chest2",
+     "chest2"
+    ]
+   },
+   "chapter": 2
   }
  ]
 }

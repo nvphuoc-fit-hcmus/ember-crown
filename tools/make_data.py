@@ -429,6 +429,37 @@ quests = [
     q("q20", "Vương Miện Tro Tàn", "Tiêu diệt Hắc Long Vyrmax và thắp lại Lửa Mẹ.", {"type": "stronghold", "id": "citadel"},
       {"gold": 0}),
 ]
+CHAPTER2_FROM = len(quests)
+# ----- Chương 2: Đế Chế Trỗi Dậy (v2.1) — dẫn người chơi từ Lâu Đài 10 tới 40 -----
+def rw(L, m=1.0, bag=None):
+    base = 400 * 1.3 ** (L - 1)
+    r = {"food": int(round(base * m, -1)), "wood": int(round(base * m, -1)), "gold": int(round(base * m * 0.3, -1))}
+    if bag: r["bag"] = bag
+    return r
+ch2 = [
+    ("Hầm chứa của Đế Chế", "Nâng Nhà Kho lên cấp 12 — Kho Ngầm giữ tài nguyên khi bị đột kích.", {"type": "building", "id": "warehouse", "level": 12}, rw(11, 1.0, ["chest"])),
+    ("Tường thành dày hơn", "Nâng Cổng Thành lên cấp 10 để đủ điều kiện mở rộng Lâu Đài.", {"type": "building", "id": "gate", "level": 10}, rw(11, 1.0, ["def"])),
+    ("Pháo Đài Đá vươn cao", "Nâng Lâu Đài lên cấp 12.", {"type": "building", "id": "castle", "level": 12}, rw(12, 1.2, ["sp60"])),
+    ("Vệ Binh Thép", "Nâng Doanh Trại cấp 11 và luyện 200 Vệ Binh Thép (T2).", {"type": "trainId", "id": "infantry2", "count": 200}, rw(12, 1.2, ["atk"])),
+    ("Doanh Trại Tro Thiêu", "Hạ một trại quái cấp 12.", {"type": "camp", "level": 12}, rw(13, 1.2, ["hp", "chest"])),
+    ("Học Viện rực sáng", "Đạt tổng 20 cấp nghiên cứu ở Học Viện.", {"type": "stat", "stat": "rlevels", "count": 20, "go": "research"}, rw(13, 1.2, ["sp60"])),
+    ("Hoàng Thành Hào Nước", "Nâng Lâu Đài lên cấp 15 — mở thợ xây thứ 3.", {"type": "building", "id": "castle", "level": 15}, rw(15, 1.5, ["chest2"])),
+    ("Dấu chân người xưa", "Thám hiểm cả 6 Di Tích Cổ trên bản đồ.", {"type": "stat", "stat": "ruins", "count": 6, "go": "ruin"}, rw(15, 1.2, ["speed", "harvest"])),
+    ("Giữ cửa tro", "Vượt qua đợt 5 của Thử Thách Tro Tàn.", {"type": "stat", "stat": "bestWave", "count": 5, "go": "trial"}, rw(16, 1.3, ["atk", "def"])),
+    ("Lãnh Chúa Ngọc Bích", "Nâng Lâu Đài lên cấp 20 — Thành Sao Ngọc Bích.", {"type": "building", "id": "castle", "level": 20}, rw(20, 1.5, ["chest2"])),
+    ("Xạ Thủ Hoàng Kim", "Nâng Doanh Trại cấp 21 và luyện 300 Thần Tiễn Sương (T3).", {"type": "trainId", "id": "archer3", "count": 300}, rw(21, 1.3, ["atk", "sp60"])),
+    ("Thành Lũy Hắc Hỏa", "Hạ một trại quái cấp 20.", {"type": "camp", "level": 20}, rw(22, 1.3, ["chest2"])),
+    ("Bạch Ngọc Cung", "Nâng Lâu Đài lên cấp 25.", {"type": "building", "id": "castle", "level": 25}, rw(25, 1.5, ["chest2", "sp60"])),
+    ("Săn quái huyền thoại", "Hạ một trại quái cấp 25.", {"type": "camp", "level": 25}, rw(27, 1.3, ["hp", "def", "atk"])),
+    ("Long Kỵ Sĩ", "Nâng Doanh Trại cấp 31 và luyện 500 Long Kỵ Sĩ (T4).", {"type": "trainId", "id": "cavalry4", "count": 500}, rw(31, 1.3, ["chest2"])),
+    ("Xích Long Điện", "Nâng Lâu Đài lên cấp 30.", {"type": "building", "id": "castle", "level": 30}, rw(30, 1.5, ["chest2", "chest2"])),
+    ("Diệt Thành Lũy cuối cùng", "Hạ một trại quái cấp 30.", {"type": "camp", "level": 30}, rw(33, 1.3, ["chest2"])),
+    ("Phượng Hoàng Kim Thành", "Nâng Lâu Đài lên cấp 35.", {"type": "building", "id": "castle", "level": 35}, rw(35, 1.5, ["chest2", "sp60", "sp60"])),
+    ("Hoàng Đế Tro Tàn", "Nâng Lâu Đài lên cấp 40 — Vương Miện Tro Tàn.", {"type": "building", "id": "castle", "level": 40}, rw(40, 2.0, ["chest2", "chest2", "chest2"])),
+]
+for k, (t, txt, g, r) in enumerate(ch2):
+    quests.append(q(f"q{21 + k}", t, txt, g, r))
+for qq in quests[CHAPTER2_FROM:]: qq["chapter"] = 2
 
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,

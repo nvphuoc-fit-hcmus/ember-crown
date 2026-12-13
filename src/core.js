@@ -846,6 +846,7 @@
         case 'castle': return s.b.castle || 0;
         case 'trainedAll': return Object.values(s.stats.trained).reduce((a, b) => a + b, 0);
         case 'rlevels': return Object.values(s.research || {}).reduce((a, b) => a + b, 0);
+        case 'bestWave': return (s.stats.bestWave || 0);
         case 'heroes': return Object.keys(s.heroes).length;
         case 'heroMax': return Math.max(0, ...Object.values(s.heroes).map(h => h.lv));
         case 'won': return s.won ? 1 : 0;
@@ -873,6 +874,8 @@
         case 'camp': return [s.stats.campMax >= g.level ? 1 : 0, 1];
         case 'gather': return [Math.min(s.stats.gathers, g.count), g.count];
         case 'stronghold': return [s.cleared[g.id] ? 1 : 0, 1];
+        case 'trainId': return [Math.min(s.stats.trained[g.id] || 0, g.count), g.count];
+        case 'stat': return [Math.min(this.achStat(g.stat), g.count), g.count];
       }
       return [0, 1];
     },
@@ -883,7 +886,8 @@
     },
     claimQuest() {
       const q = this.questDef(); if (!q || !this.s.questClaim) return null;
-      const got = this.gain(q.reward, 'quest');
+      const rw = Object.assign({}, q.reward); delete rw.bag; const got = this.gain(rw, 'quest');
+      if (q.reward.bag) { got.bag = q.reward.bag.slice(); q.reward.bag.forEach(b => this.addBag(b)); }
       this.s.quest++; this.s.questClaim = false;
       this.save(); this.emit('quest', q, got);
       this.checkQuest();

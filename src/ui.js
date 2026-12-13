@@ -51,7 +51,8 @@
       G.on('hero', h => { if (!h) return UI.soft(); snd('levelup'); UI.toast(`✨ ${D.heroes[h].name} gia nhập Emberhold!`); UI.soft(); });
       G.on('levelup', (h, lv) => { snd('levelup'); UI.toast(`⭐ ${D.heroes[h].name} lên cấp ${lv}!`); });
       G.on('questReady', () => { snd('quest'); UI.renderQuest(); });
-      G.on('quest', (q, got) => { snd('coin'); UI.toast(`📜 Hoàn thành "${q.title}" — nhận ${resHtml(got) || 'phần thưởng'}`); UI.renderQuest(); UI.soft(); });
+      G.on('quest', (q, got) => { snd('coin'); UI.toast(`📜 Hoàn thành "${q.title}" — nhận ${UI.gotHtml(got) || 'phần thưởng'}`); UI.renderQuest(); UI.soft();
+        const nx = G.questDef(); if (nx && nx.chapter === 2 && !q.chapter) setTimeout(() => UI.chapterIntro(), 900); });
       G.on('home', (m, got, ups, off) => {
         if (off) return;
         const txt = resHtml(got);
@@ -184,10 +185,11 @@
       }
       const [a, b] = G.questProgress(q), ready = G.s.questClaim;
       el.classList.toggle('ready', ready);
-      const html = `<div class="qh">Nhiệm vụ chính ${G.s.quest + 1}/${D.quests.length}</div>
+      const ch2 = q.chapter === 2, c1 = D.quests.filter(x => !x.chapter).length;
+      const html = `<div class="qh">${ch2 ? `Chương 2 · Đế Chế Trỗi Dậy ${G.s.quest + 1 - c1}/${D.quests.length - c1}` : `Nhiệm vụ chính ${G.s.quest + 1}/${c1}`}</div>
         <div class="qt">${esc(q.title)}</div><div class="qd">${esc(q.text)}</div>
         <div class="qp"><i style="width:${Math.round(a / b * 100)}%"></i></div>
-        <div class="qr">${ready ? `<button class="btn sm green pulse" id="btn-claim">Nhận thưởng</button>` : `<button class="btn sm" id="btn-qgo">Đi ➜</button><span>${a}/${b}</span>`}<span>${resHtml(q.reward)}</span></div>`;
+        <div class="qr">${ready ? `<button class="btn sm green pulse" id="btn-claim">Nhận thưởng</button>` : `<button class="btn sm" id="btn-qgo">Đi ➜</button><span>${a}/${b}</span>`}<span>${resHtml(q.reward)}${(q.reward.bag || []).map(x => UI.itemImg(x, 18)).join('')}</span></div>`;
       if (html === UI._qh) return; UI._qh = html; el.innerHTML = html;
       const c = $('#btn-claim'); if (c) c.onclick = () => { G.claimQuest(); };
       const gq = $('#btn-qgo'); if (gq) gq.onclick = () => { snd('click'); UI.goQuest(); };
@@ -785,6 +787,7 @@
       const g = q.goal, s = G.s;
       const inCity = fn => { if (UI.mode !== 'city') { Scenes.go('City'); setTimeout(fn, 450); } else fn(); };
       const inWorld = fn => { if (UI.mode !== 'world') { Scenes.go('World'); setTimeout(fn, 450); } else fn(); };
+      const toWorldT = (x, y, kind, id) => inWorld(() => { Scenes.world && Scenes.world.cameras.main.pan(x, y, 600, 'Sine.easeInOut'); if (kind) setTimeout(() => UI.openTarget(kind, id), 650); });
       const openB = (bid, tab, extra) => inCity(() => { Scenes.city && Scenes.city.focus(bid); setTimeout(() => UI.openBuilding(bid, tab, extra), 350); });
       if (g.type === 'building') {
         // nếu bị chặn bởi cấp Lâu Đài thì dẫn tới Lâu Đài
@@ -792,6 +795,13 @@
         return openB(g.id !== 'castle' && L + 1 > (s.b.castle || 1) ? 'castle' : g.id);
       }
       if (g.type === 'train') return openB('barracks', (s.b.barracks || 0) >= D.troops[g.id].unlock ? 'train' : 'up', { troop: g.id });
+      if (g.type === 'trainId') return openB('barracks', (s.b.barracks || 0) >= D.troops[g.id].unlock ? 'train' : 'up', { troop: g.id });
+      if (g.type === 'stat') {
+        if (g.go === 'research') return openB('castle', 'research');
+        if (g.go === 'trial' && s.won) { const p = D.strongholds.find(x => x.final).pos; return toWorldT(p[0], p[1]); }
+        if (g.go === 'ruin') { const r = D.ruins.find(x => !(s.ruins || {})[x.id]); if (r) return toWorldT(r.pos[0], r.pos[1], 'ruin', r.id); }
+        return UI.toast('Mục tiêu nằm trên bản đồ thế giới.');
+      }
       if (g.type === 'hero') return openB('tavern', (s.b.tavern || 0) >= D.heroes[g.id].unlock ? 'heroes' : 'up', { hero: g.id });
       const toWorld = (x, y, kind, id) => inWorld(() => { Scenes.world && Scenes.world.cameras.main.pan(x, y, 600, 'Sine.easeInOut'); setTimeout(() => UI.openTarget(kind, id), 650); });
       const H = D.world.home;
@@ -846,6 +856,14 @@
           <div class="kv" style="grid-template-columns:repeat(4,auto 1fr);font-size:13px">${stats.map(([k, v]) => `<span>${k}</span><span><b>${v}</b></span>`).join('')}</div>
           <div class="list">${rows}</div>`;
       });
+    },
+    chapterIntro() {
+      snd('victory');
+      UI.open(() => `<div class="result win" style="text-align:center"><div class="sub" style="letter-spacing:3px">CHƯƠNG 2</div><h3>ĐẾ CHẾ TRỖI DẬY</h3>
+        <div style="margin:10px auto;max-width:460px;line-height:1.5">Hắc Long đã gục, nhưng tro tàn của Binh đoàn vẫn âm ỉ khắp các vùng đất. Hãy đưa Emberhold từ một pháo đài trở thành đế chế: nâng Lâu Đài tới cấp 40, rèn quân tinh nhuệ T2–T4 và quét sạch những Thành Lũy Hắc Hỏa cuối cùng.</div>
+        <div class="tierup" style="grid-template-columns:repeat(4,1fr)">${['b_castle4', 'b_castle5', 'b_castle7', 'b_castle9'].map((im, k) => `<div><img src="${IMG(im)}"><small>Lâu Đài ${[15, 20, 30, 40][k]}</small></div>`).join('')}</div>
+        <div class="actions" style="justify-content:center"><button class="btn big" id="btn-ok">Tiến lên!</button></div></div>`, { live: false });
+      UI.cur.bind = p => p.querySelector('#btn-ok').onclick = () => { snd('click'); UI.close(); };
     },
     // ---------- giao chiến ----------
     clashBanner(rep) {

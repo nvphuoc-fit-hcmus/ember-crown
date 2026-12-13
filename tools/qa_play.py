@@ -234,6 +234,16 @@ async def main():
         d0 = await ev("G.s.ev.day"); await ev("G.warp += 86400000; G.tick()")
         check('S22-6 sang ngày mới: làm mới nhiệm vụ ngày, điểm danh lại được', await ev(f"G.s.ev.day !== '{d0}' && G.s.ev.act === 0 && G.loginReady()"), '')
         await ev("UI.close()")
+        # v2.1 S4: chương 2
+        await ev("(()=>{const had=!!G.s.cleared.citadel; G.s.cleared.citadel=true; G.s.quest=19; G.s.questClaim=false; G.checkQuest(); G.claimQuest(); if(!had) delete G.s.cleared.citadel; })()")
+        await page.wait_for_timeout(1400); await shot('17r_chapter2')
+        check('S24-2 hạ Hắc Long xong → màn giới thiệu Chương 2 + thẻ nhiệm vụ ghi Chương 2', 'ĐẾ CHẾ TRỖI DẬY' in (await ev("document.querySelector('#modal').innerText")) and (await ev("document.querySelector('#quest').innerText.toLowerCase().includes('chương 2')")), '')
+        await ev("UI.close()")
+        r = await ev("(()=>{G.s.quest=20; G.s.questClaim=false; G.s.b.warehouse=12; G.checkQuest(); const ok=G.s.questClaim; const bag0=(G.s.bag.chest||0); G.claimQuest(); return [ok, G.s.quest, (G.s.bag.chest||0)-bag0]})()")
+        check('S24-1 chương 2: nhiệm vụ 21 hoàn thành → nhận rương, sang nhiệm vụ 22', r[0] and r[1] == 21 and r[2] == 1, str(r))
+        r = await ev("(()=>{G.s.quest=23; G.s.stats.trained.infantry2=250; G.s.questClaim=false; G.checkQuest(); const a=G.s.questClaim; G.s.quest=25; G.s.questClaim=false; G.checkQuest(); return [a, G.questProgress(G.questDef())]})()")
+        check('S24-3 mục tiêu luyện quân theo bậc & mục tiêu thống kê', r[0] and r[1][1] == 20, str(r))
+        await ev("UI.close(); G.s.quest=20; G.s.questClaim=false; G.checkQuest()")
         # v2 S4: nội dung cuối game
         r = await ev("(()=>{const b=G.s.b.hospital; G.s.b.hospital=40; const w=G.wounded(); G.s.b.forge=40; const f=G.fuseCost('epic'); G.s.b.hospital=b; return [w,f,GAME_DATA.forgeCost.epic]})()")
         check('V2-5 trần Bệnh Viện ≤ 90% & phí rèn > 0 ở cấp 40', r[0] <= 0.9 and r[1] > 0, str(r))
