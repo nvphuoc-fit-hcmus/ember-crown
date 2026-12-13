@@ -246,6 +246,33 @@ raid = {"after": "thorn", "intervalSec": 300, "firstSec": 90, "warnSec": 25, "ar
 researchCost = {"base": {"food": 500, "wood": 500, "gold": 150}, "growth": 1.9, "time": 20, "timeGrowth": 1.55, "knee": 5, "growth2": 1.32, "timeGrowth2": 1.16}
 heroXp = {"base": 60, "growth": 1.5, "growth2": 1.17, "max": 40, "marchPerLevel": 25}
 
+# ----- Vật phẩm tiêu hao (v2.1) -----
+# buff: kiểu → giá trị, thời gian (giây). Dùng lại cùng loại = cộng dồn thời gian (tối đa 24 giờ).
+consumables = {
+    "atk":     {"name": "Lệnh Công Kích", "icon": "i_atk", "kind": "buff", "buff": "atk", "v": 0.20, "sec": 1800, "price": 150,
+                "desc": "Toàn quân +20% công trong 30 phút"},
+    "def":     {"name": "Khiên Thép Bất Hoại", "icon": "i_def", "kind": "buff", "buff": "def", "v": 0.20, "sec": 1800, "price": 150,
+                "desc": "Toàn quân +20% thủ trong 30 phút"},
+    "hp":      {"name": "Huyết Tửu Chiến Binh", "icon": "i_hp", "kind": "buff", "buff": "hp", "v": 0.15, "sec": 1800, "price": 150,
+                "desc": "Toàn quân +15% máu trong 30 phút"},
+    "speed":   {"name": "Kèn Hành Quân", "icon": "i_speed", "kind": "buff", "buff": "speed", "v": 0.50, "sec": 1800, "price": 100,
+                "desc": "Tốc độ hành quân +50% trong 30 phút"},
+    "harvest": {"name": "Bùa Mùa Màng", "icon": "i_harvest", "kind": "buff", "buff": "prod", "v": 0.25, "sec": 3600, "price": 200,
+                "desc": "Sản lượng tài nguyên +25% trong 60 phút"},
+    "sp5":     {"name": "Đồng Hồ Cát · 5 phút", "icon": "i_hourglass", "kind": "speedup", "sec": 300, "price": 40,
+                "desc": "Rút ngắn 5 phút công việc đang chạy (xây → nghiên cứu → luyện quân)"},
+    "sp60":    {"name": "Đồng Hồ Cát · 60 phút", "icon": "i_hourglass", "kind": "speedup", "sec": 3600, "price": 400,
+                "desc": "Rút ngắn 60 phút công việc đang chạy", "hue": "hue-rotate(150deg) saturate(1.6)"},
+    "chest":   {"name": "Rương Tài Nguyên", "icon": "i_chest", "kind": "chest", "mult": 1, "price": 250,
+                "desc": "Lương thực, gỗ, vàng theo cấp Lâu Đài"},
+    "chest2":  {"name": "Rương Hoàng Gia", "icon": "i_chest2", "kind": "chest", "mult": 3, "gear": True, "extra": 2, "price": 0,
+                "desc": "Tài nguyên ×3, 1 trang bị Sử thi trở lên và 2 vật phẩm buff ngẫu nhiên"},
+}
+bag = {"maxBuffSec": 86400, "priceGrowth": 1.1, "priceCap": 40,
+       "drop": {"camp": 0.25, "raid": 0.3, "bounty": 1.0, "hold": 1.0, "ruin": 1.0},
+       "buffPool": ["atk", "def", "hp", "speed", "harvest", "sp5"],
+       "start": {"atk": 1, "speed": 1, "sp5": 2}}
+
 # ----- Kẻ địch trên bản đồ -----
 def camp_army(L):
     n = round(55 * 1.29 ** (min(L, 10) - 1) * 1.18 ** max(0, L - 10))
@@ -371,7 +398,7 @@ quests = [
 
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
-        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
+        "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
         "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":

@@ -195,6 +195,24 @@ async def main():
         await ev("UI.close(); G.emit('built', {id:'barracks', to:21}, false)"); await page.wait_for_timeout(1300); await shot('17k_tierup')
         check('V2-10 màn mở khóa bậc T3 hiện khi Doanh Trại 21', 'MỞ KHÓA QUÂN BẬC T3' in (await ev("document.querySelector('#modal').innerText")), '')
         await ev("UI.close()")
+        # v2.1 S1: vật phẩm buff
+        await ev("UI.close(); G.s.bag={atk:2,sp60:1,chest:1}; G.s.buffs={}; G.s.res.gold=Math.max(G.s.res.gold,100000)")
+        await ev("UI.openBag()"); await page.wait_for_timeout(300); await shot('17l_bag')
+        await page.click('[data-use="atk"]'); await page.wait_for_timeout(300)
+        r = await ev("[F.buff('atk'), G.battleBuffs('aldric').some(b=>b.src==='item'&&b.stat==='atk'), G.s.bag.atk]")
+        check('S21-1 dùng Lệnh Công Kích: +20% công vào trận, trừ 1 vật phẩm', r[0] == 0.2 and r[1] and r[2] == 1, str(r))
+        g0 = await ev("G.s.res.food"); await page.click('[data-use="chest"]'); await page.wait_for_timeout(300)
+        check('S21-2 mở rương nhận tài nguyên', (await ev("G.s.res.food")) > g0 or (await ev("G.s.res.food")) >= (await ev("F.cap()")), '')
+        await ev("G.s.queue=[]; G.upgrade('farm')"); e0 = await ev("G.s.queue[0] && G.s.queue[0].end")
+        await page.click('[data-use="sp60"]'); await page.wait_for_timeout(300)
+        r = await ev("G.s.queue.length ? G.s.queue[0].end : 0")
+        check('S21-3 đồng hồ cát rút ngắn việc xây', (not e0) or r < e0, f'{e0} → {r}')
+        await page.click('[data-btab="shop"]'); await page.wait_for_timeout(200); gold0 = await ev("G.s.res.gold")
+        await page.click('[data-buy="def"]'); await page.wait_for_timeout(200); await shot('17m_shop')
+        check('S21-4 mua Khiên Thép bằng Vàng', (await ev("G.s.bag.def")) == 1 and (await ev("G.s.res.gold")) < gold0, '')
+        await ev("UI.close()"); await page.wait_for_timeout(1200)
+        check('S21-5 thanh buff hiện trên HUD', await ev("!!document.querySelector('#buffbar .bf')"), '')
+        await shot('17n_buffbar')
         # v2 S4: nội dung cuối game
         r = await ev("(()=>{const b=G.s.b.hospital; G.s.b.hospital=40; const w=G.wounded(); G.s.b.forge=40; const f=G.fuseCost('epic'); G.s.b.hospital=b; return [w,f,GAME_DATA.forgeCost.epic]})()")
         check('V2-5 trần Bệnh Viện ≤ 90% & phí rèn > 0 ở cấp 40', r[0] <= 0.9 and r[1] > 0, str(r))
@@ -256,7 +274,9 @@ async def main():
         check('S2-1 kỹ năng chủ động có trong trận', 'meteor' in seen and ('breath' in seen or nr <= 4), f'{seen} · {nr} hiệp')
         for k in range(4):
             await page.wait_for_timeout(1000); await shot(f'21{"abcd"[k]}_skill')
-        if await ev("!!document.querySelector('#b-skip') && document.querySelector('#b-skip').offsetParent !== null && !document.querySelector('.result')"): await page.click('#b-skip', timeout=5000)
+        try:
+            if await ev("!!document.querySelector('#b-skip') && document.querySelector('#modal').classList.contains('hidden')"): await page.click('#b-skip', timeout=3000)
+        except Exception: pass   # trận vừa kết thúc, bảng kết quả đã lên
         await page.wait_for_selector('.result', timeout=15000); await shot('22_dragon_result')
         await click_sel('#btn-ok'); await page.wait_for_timeout(1200); await shot('23_ending')
         check('Kết thúc game hiện khi hạ Hắc Long', await ev("!!document.querySelector('.result h3') && document.querySelector('.result h3').textContent.includes('VALERIA')") or not await ev('G.s.won'), f"won={await ev('G.s.won')}")

@@ -78,6 +78,14 @@ button{font-family:var(--font);cursor:pointer}
 .nextlook img{height:56px}
 @media (max-width:640px){.lookup img.new{height:140px}.lookup img.old{height:80px}}
 .rlv{font-size:11px;color:var(--mute);margin-left:4px}.rbar{display:inline-block;width:90px;height:6px;border-radius:3px;background:#2a2118;margin-left:6px;vertical-align:middle;overflow:hidden}.rbar i{display:block;height:100%;background:linear-gradient(90deg,#c98a2b,#ffd36b)}
+.tabs{display:flex;gap:6px;margin:8px 0}.tab{flex:1;padding:7px;border-radius:9px;border:1px solid #5a4630;background:#1d1610;color:var(--mute);font:inherit;font-weight:700;cursor:pointer}.tab.on{background:#3a2a16;color:#ffd06a;border-color:#c9a03a}
+.bag{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto}.bitem{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:#1d1610;border:1px solid #3e3022}
+.bic{position:relative;width:48px;height:48px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle,#4a3620,#1a120b)}.bic .cnt{position:absolute;right:-4px;bottom:-4px;font-size:11px;font-weight:700;background:#000c;border-radius:6px;padding:0 4px;color:#ffe0a0}
+.bt{flex:1;display:flex;flex-direction:column}.bt small{color:var(--mute);font-size:12px}
+#buffbar{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 58px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:30;cursor:pointer}
+#buffbar .bf{display:flex;align-items:center;gap:2px;background:#000a;border:1px solid #c9a03a88;border-radius:14px;padding:1px 8px 1px 2px}#buffbar small{font-size:11px;color:#ffe0a0;font-weight:700}
+.qbs{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.qb{display:flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:12px;border:1px solid #5a4630;background:#1d1610;color:#e9dcc6;cursor:pointer;font:inherit}
+.qb small{font-size:11px;font-weight:700}.qb.on{border-color:#7bd36a;box-shadow:0 0 8px #7bd36a66}.qb.on small{color:#a8f09a}.qb.none{opacity:.4;cursor:default}
 .tchips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .tchip{flex:1;min-width:70px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px;border-radius:10px;border:1px solid #5a4630;background:#1d1610;color:#e9dcc6;cursor:pointer;font:inherit}
 .tchip img{width:46px;height:46px;object-fit:contain}.tchip b{font-size:12px}.tchip small{font-size:10.5px;color:var(--mute);text-align:center;line-height:1.15}

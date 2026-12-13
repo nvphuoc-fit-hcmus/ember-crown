@@ -20,12 +20,17 @@
     mode: 'city', cur: null, dragging: false, tutHidden: {},
 
     init() {
-      $('#nav').innerHTML = `<button class="icbtn" id="btn-chores" title="Việc vặt">📋<span class="dot hidden" id="chdot"></span></button><button class="icbtn" id="btn-ach" title="Thành tựu">🏆</button><button class="icbtn" id="btn-reports" title="Báo cáo">📜<span class="dot hidden" id="unread"></span></button>
+      $('#nav').innerHTML = `<button class="icbtn" id="btn-chores" title="Việc vặt">📋<span class="dot hidden" id="chdot"></span></button><button class="icbtn" id="btn-ach" title="Thành tựu">🏆</button><button class="icbtn" id="btn-reports" title="Báo cáo">📜<span class="dot hidden" id="unread"></span></button><button class="icbtn" id="btn-bag" title="Túi đồ & Cửa hàng (B)">🎒<span class="dot hidden" id="bagdot"></span></button>
         <button class="navbtn" id="btn-world"><span>🗺️</span>Bản đồ</button>`;
       $('#btn-world').onclick = () => { snd('click'); if (UI.mode === 'city') Scenes.go('World'); else Scenes.go('City'); };
       $('#btn-reports').onclick = () => { snd('click'); UI.openReports(); };
       $('#btn-ach').onclick = () => { snd('click'); UI.openAch(); };
       $('#btn-chores').onclick = () => { snd('click'); UI.openChores(); };
+      $('#btn-bag').onclick = () => { snd('click'); UI.openBag(); };
+      G.on('bag', (id, n) => { UI._bagNew = true; });
+      G.on('used', (id, got) => { const c = D.consumables[id]; snd(c.kind === 'chest' ? 'coin' : 'levelup');
+        UI.toast(c.kind === 'chest' ? `🎁 Mở ${c.name}: ${resHtml(got)}${got.item ? ' + trang bị ' + esc(got.item.name) : ''}${got.bag ? ' + ' + got.bag.map(b => D.consumables[b].name).join(', ') : ''}`
+          : c.kind === 'speedup' ? `⏳ ${c.name}: đã rút ngắn công việc` : `✨ ${c.name} đã kích hoạt — ${c.desc.replace(/ trong .*$/, '')}`); UI.refresh(); });
       G.on('chore', (c, got, it) => { snd('coin'); UI.toast(`📋 Xong việc "${esc(c.text)}" — ${resHtml(got)}${it ? ' + 🎁' : ''}`); });
       G.on('ach', (a, off) => { if (!off) { snd('quest'); UI.toast(`🏆 Thành tựu: <b>${a.name}</b> — nhận 🪙 ${fmt(a.gold)}`); } });
       $('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') UI.close(); });
@@ -64,6 +69,7 @@
         else if (k === 'r') { UI.openReports(); }
         else if (k === 'a') { UI.openAch(); }
         else if (k === 'v') { UI.openChores(); }
+        else if (k === 'b') { UI.openBag(); }
         else if (k === ' ' && G.s.questClaim) { e.preventDefault(); G.claimQuest(); }
       });
       setInterval(() => UI.refresh(), 250);
@@ -146,6 +152,8 @@
         e.querySelector('small').textContent = '/' + fmt(cap);
       }
       $('#power').textContent = '⚔️ ' + fmt(F.power());
+      UI.renderBuffs();
+      const bd = $('#bagdot'); if (bd) { const n = Object.values(s.bag || {}).reduce((a, b) => a + b, 0); bd.textContent = n; bd.classList.toggle('hidden', !UI._bagNew || !n); }
       $('#btn-mute').textContent = s.muted ? '🔇' : '🔊';
       const chd = $('#chdot'), nr = G.choresReady(); if (chd) { chd.textContent = nr; chd.classList.toggle('hidden', !nr); }
       const chb = $('#btn-chores'); if (chb) chb.classList.toggle('hidden', !(G.s.chores && G.s.chores.length));
@@ -406,6 +414,46 @@
       }).join('');
       return `<div class="sub">Học Viện của Lâu Đài: mỗi lần chỉ nghiên cứu một hạng mục. Hiệu quả áp ngay cho mọi trận và sản lượng.</div>${job}<div class="list">${rows}</div>`;
     },
+    // ---------- túi đồ & cửa hàng ----------
+    itemImg(id, sz = 44) { const c = D.consumables[id]; return `<img src="${IMG(c.icon)}" style="width:${sz}px;height:${sz}px;object-fit:contain;${c.hue ? 'filter:' + c.hue : ''}">`; },
+    quickBuffs(ids) {
+      const s = G.s, t = G.now();
+      const cells = ids.map(id => { const n = s.bag[id] || 0, on = (s.buffs[id] || 0) > t;
+        return `<button class="qb ${on ? 'on' : ''} ${n ? '' : 'none'}" data-qb="${id}" ${n ? '' : 'disabled'} title="${esc(D.consumables[id].desc)}">${UI.itemImg(id, 30)}<small>${on ? fmtT((s.buffs[id] - t) / 1000) : '×' + n}</small></button>`; }).join('');
+      return `<div class="qbs"><span class="sub" style="margin:0">Buff trước trận:</span>${cells}<button class="btn ghost sm" data-goshop="1" onclick="UI.openBag('shop')">🛒</button></div>`;
+    },
+    renderBuffs() {
+      let el = $('#buffbar'); const list = G.activeBuffs();
+      if (!list.length || UI.mode === 'battle') { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement('div'); el.id = 'buffbar'; $('#ui').appendChild(el); el.onclick = () => UI.openBag(); }
+      const html = list.map(b => `<span class="bf" title="${esc(D.consumables[b.id].name)}">${UI.itemImg(b.id, 26)}<small>${fmtT(b.left)}</small></span>`).join('');
+      if (el._h !== html) { el._h = html; el.innerHTML = html; }
+    },
+    openBag(tab) {
+      UI._bagNew = false;
+      const st = { tab: tab || 'bag' };
+      UI.open(() => {
+        const s = G.s, act = G.activeBuffs();
+        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'bag' ? 'on' : ''}" data-btab="bag">🎒 Túi đồ</button><button class="tab ${st.tab === 'shop' ? 'on' : ''}" data-btab="shop">🛒 Cửa hàng</button></div>`;
+        const buffs = act.length ? `<div class="kv" style="margin:6px 0"><span>Đang hiệu lực</span><span>${act.map(b => `<span class="trait">${D.consumables[b.id].name} · ${fmtT(b.left)}</span>`).join(' ')}</span></div>` : '';
+        let body;
+        if (st.tab === 'bag') {
+          const ids = Object.keys(D.consumables).filter(id => s.bag[id] > 0);
+          body = ids.length ? `<div class="bag">${ids.map(id => { const c = D.consumables[id];
+            return `<div class="bitem"><div class="bic">${UI.itemImg(id)}<span class="cnt">×${s.bag[id]}</span></div><div class="bt"><b>${c.name}</b><small>${c.desc}</small></div><button class="btn sm" data-use="${id}">Dùng</button></div>`; }).join('')}</div>`
+            : '<div class="sub">Túi trống. Vật phẩm rơi từ trại quái, truy nã, đột kích, di tích, sự kiện — hoặc mua ở Cửa hàng.</div>';
+        } else {
+          body = `<div class="sub">Giá tăng theo cấp Lâu Đài. Vàng hiện có: 🪙 ${fmt(s.res.gold)}</div><div class="bag">${Object.keys(D.consumables).filter(id => D.consumables[id].price).map(id => { const c = D.consumables[id], p = F.itemPrice(id);
+            return `<div class="bitem"><div class="bic">${UI.itemImg(id)}<span class="cnt">${s.bag[id] ? '×' + s.bag[id] : ''}</span></div><div class="bt"><b>${c.name}</b><small>${c.desc}</small></div><button class="btn sm ${s.res.gold < p ? 'off' : 'blue'}" data-buy="${id}">🪙 ${fmt(p)}</button></div>`; }).join('')}</div>`;
+        }
+        return `<h3>Túi đồ & Cửa hàng</h3>${tabs}${buffs}${body}`;
+      });
+      UI.cur.bind = p => {
+        p.querySelectorAll('[data-btab]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.btab; UI.rerender(); });
+        p.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { const r = G.useItem(b.dataset.use); if (!r.ok) UI.toast(r.msg, true); UI.rerender(); });
+        p.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const r = G.buyItem(b.dataset.buy); if (!r.ok) UI.toast(r.msg, true); else { snd('coin'); UI.toast(`🛒 Đã mua ${D.consumables[b.dataset.buy].name}`); } UI.rerender(); });
+      };
+    },
     traitHtml(u) {
       const t = u.traits || {}, out = [];
       if (t.guard) out.push(`🛡 Giảm ${Math.round(t.guard * 100)}% sát thương nhận`);
@@ -571,7 +619,7 @@
       fill();
       const simArmy = (army) => {
         const tg = G.target(kind, id);
-        return Combat.battle(D, { army, heroId: st.hero, heroLevel: st.hero ? s.heroes[st.hero].lv : 1, enemyArmy: tg.army, enemyMult: tg.mult, research: s.research, extraBuffs: G.gearBuffs(st.hero) });
+        return Combat.battle(D, { army, heroId: st.hero, heroLevel: st.hero ? s.heroes[st.hero].lv : 1, enemyArmy: tg.army, enemyMult: tg.mult, research: s.research, extraBuffs: G.battleBuffs(st.hero) });
       };
       const suggest = () => {
         const tg = G.target(kind, id); if (!tg || kind === 'node' || kind === 'ruin') return;
@@ -600,7 +648,7 @@
         const tg = G.target(kind, id); if (!tg || kind === 'node' || kind === 'ruin') return '';
         const army = {}; for (const k in st.army) if (st.army[k] > 0) army[k] = st.army[k];
         if (!Object.keys(army).length) return '';
-        const r = Combat.battle(D, { army, heroId: st.hero, heroLevel: st.hero ? s.heroes[st.hero].lv : 1, enemyArmy: tg.army, enemyMult: tg.mult, research: s.research, extraBuffs: G.gearBuffs(st.hero) });
+        const r = Combat.battle(D, { army, heroId: st.hero, heroLevel: st.hero ? s.heroes[st.hero].lv : 1, enemyArmy: tg.army, enemyMult: tg.mult, research: s.research, extraBuffs: G.battleBuffs(st.hero) });
         const tot = Object.values(army).reduce((a, b) => a + b, 0), lost = Object.values(r.losses).reduce((a, b) => a + b, 0);
         const v = !r.win ? ['v-hard', 'Nguy hiểm — khó thắng'] : lost / tot < 0.15 ? ['v-easy', 'Thắng dễ'] : ['v-even', 'Cân sức — sẽ hao quân'];
         return `<span class="verdict ${v[0]}">${v[1]}</span>`;
@@ -621,6 +669,7 @@
           <div class="sub" style="margin:8px 0 4px">Chọn anh hùng dẫn đầu</div><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${hs}</div>
           <div class="sub" style="margin:12px 0 0">Chọn quân · <b id="tot">${tot}/${cap}</b></div>${sl}
           <div class="actions">${kind !== 'node' && kind !== 'ruin' ? `<button class="btn blue sm" id="btn-suggest">⚡ Đề xuất đội hình</button>` : ''}<button class="btn ghost sm" id="btn-fill">Tối đa</button><button class="btn ghost sm" id="btn-clear">Bỏ chọn</button><span id="pv">${preview()}</span></div>
+          ${UI.quickBuffs(kind !== 'node' && kind !== 'ruin' ? ['atk', 'def', 'hp', 'speed'] : ['speed'])}
           ${kind !== 'node' && kind !== 'ruin' ? `<div class="sub" style="margin-top:6px">${UI.counterHint(tg)}${st.suggested ? ' · <b style="color:#9fd88a">Đã chọn đội hình tối ưu theo mô phỏng</b>' : ''}</div>` : ''}
           ${err ? `<div class="warn">${err}</div>` : ''}
           <div class="actions"><button class="btn ${kind === 'node' || kind === 'ruin' ? 'green' : 'red'} big ${err ? 'off' : ''}" id="btn-go">${kind === 'node' ? 'Đi thu thập' : kind === 'ruin' ? 'Đi thám hiểm' : 'Hành quân!'}</button></div>`;
@@ -639,6 +688,7 @@
         });
         p.querySelector('#btn-fill').onclick = () => { fill(); st.suggested = false; UI.rerender(); };
         const sg = p.querySelector('#btn-suggest'); if (sg) sg.onclick = () => { snd('click'); suggest(); UI.rerender(); };
+        p.querySelectorAll('[data-qb]').forEach(b => b.onclick = () => { const r = G.useItem(b.dataset.qb); if (!r.ok) UI.toast(r.msg, true); UI.rerender(); });
         p.querySelector('#btn-clear').onclick = () => { st.army = {}; UI.rerender(); };
         p.querySelector('#btn-go').onclick = () => {
           const army = {}; for (const k in st.army) if (st.army[k] > 0) army[k] = st.army[k];

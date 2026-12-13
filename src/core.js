@@ -35,7 +35,7 @@
       const e = D.buildings[bid].effect;
       if (e.type !== 'prod' || L <= 0) return 0;
       const g = D.growth;
-      return e.base * L * (1 + g.prodLevelBonus * Math.min(L - 1, g.knee - 1) + g.prodBonus2 * Math.max(0, L - g.knee)) * (1 + (G.s ? F.eco('prod') : 0));
+      return e.base * L * (1 + g.prodLevelBonus * Math.min(L - 1, g.knee - 1) + g.prodBonus2 * Math.max(0, L - g.knee)) * (1 + (G.s ? F.eco('prod') + F.buff('prod') : 0));
     },
     rate(res) { let s = 0; for (const id in D.buildings) if (D.buildings[id].effect.res === res) s += F.prodOf(id, G.s.b[id] || 0); return s; },
     eco(k) { let v = 0; const R = G.s.research || {}; for (const id in R) { const e = D.research[id] && D.research[id].eco; if (e && e[k]) v += e[k] * R[id]; } return v; },
@@ -68,7 +68,10 @@
       return Math.round(p);
     },
     dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); },
-    marchTime(pos) { return Math.max(D.world.minMarch, F.dist(D.world.home, pos) / (D.world.speed * (1 + F.eco('speed')))); },
+    marchTime(pos) { return Math.max(D.world.minMarch, F.dist(D.world.home, pos) / (D.world.speed * (1 + F.eco('speed') + F.buff('speed')))); },
+    // buff vật phẩm đang chạy (theo loại: atk/def/hp/speed/prod)
+    buff(type, at) { const s = G.s; if (!s || !s.buffs) return 0; const t = at || now(); let v = 0; for (const id in D.consumables) { const c = D.consumables[id]; if (c.buff === type && (s.buffs[id] || 0) > t) v = Math.max(v, c.v); } return v; },
+    itemPrice(id) { const b = D.bag, L = (G.s && G.s.b.castle) || 1; return Math.round(D.consumables[id].price * Math.min(b.priceCap, b.priceGrowth ** (L - 1)) / 10) * 10; },
   };
 
   // ---------- state ----------
@@ -77,7 +80,7 @@
       v: 1, t: Date.now(), res: Object.assign({}, D.start.res), b: {}, queue: [], train: null,
       troops: Object.assign({ infantry: 0, archer: 0, cavalry: 0, mage: 0 }, D.start.troops),
       heroes: {}, marches: [], reports: [], unread: 0, quest: 0, questClaim: false,
-      stats: { trained: {}, campMax: 0, gathers: 0, wins: 0, kills: 0 },
+      stats: { trained: {}, campMax: 0, gathers: 0, wins: 0, kills: 0 }, bag: Object.assign({}, D.bag.start), buffs: {},
       world: null, cleared: {}, pending: {}, research: {}, rq: null, items: [], muted: false, won: false, seq: 1, started: Date.now(),
     };
     for (const id in D.buildings) s.b[id] = D.start.buildings[id] || 0;
@@ -159,7 +162,7 @@
         for (const m of s.marches) m.pos = [m.pos[0] * k, m.pos[1] * k];
       }
       // điền mặc định cho các trường thêm ở v1.1 (bản lưu cũ không có)
-      s.ruins = s.ruins || {}; s.items = s.items || []; s.research = s.research || {}; s.pending = s.pending || {};
+      s.ruins = s.ruins || {}; s.items = s.items || []; s.bag = s.bag || Object.assign({}, D.bag.start); s.buffs = s.buffs || {}; s.research = s.research || {}; s.pending = s.pending || {};
       s.ach = s.ach || {}; s.chores = s.chores || []; s.cleared = s.cleared || {}; s.reports = s.reports || [];
       for (const h in s.heroes) s.heroes[h].eq = s.heroes[h].eq || {};
       for (const id in D.buildings) if (s.b[id] == null) s.b[id] = 0;
@@ -504,7 +507,7 @@
         }
         // giao chiến
         const hl = m.hero ? s.heroes[m.hero].lv : 1;
-        const rs = Object.assign({}, s.research || {}), gx = this.gearBuffs(m.hero);
+        const rs = Object.assign({}, s.research || {}), gx = this.battleBuffs(m.hero, m.arrive);
         const r = Combat.battle(D, { army: m.army, heroId: m.hero, heroLevel: hl, enemyArmy: tg.army, enemyMult: tg.mult, research: rs, extraBuffs: gx, wounded: this.wounded() });
         const rep = { id: 'r' + s.seq++, at: m.arrive, name: tg.name, kind: m.kind, tid: m.tid, level: tg.level, win: r.win, hero: m.hero, heroLv: hl,
                       army: Object.assign({}, m.army), enemy: Object.assign({}, tg.army), mult: tg.mult, research: rs, extra: gx,
@@ -528,6 +531,7 @@
           if (m.kind === 'hold') { s.cleared[m.tid] = true; if (tg.hold.final) s.won = true; }
           if (m.kind === 'trial') { s.trialWave = tg.wave; s.stats.bestWave = Math.max(s.stats.bestWave || 0, tg.wave); }
           rep.item = this.dropItem(tg.bounty ? 'bounty' : (m.kind === 'hold' || m.kind === 'trial') ? 'hold' : 'camp', tg.level);
+          rep.bag = this.dropBag(tg.bounty ? 'bounty' : (m.kind === 'hold' || m.kind === 'trial') ? 'hold' : 'camp');
         } else {
           m.xp = Math.round((tg.reward.xp || 0) * 0.25);
         }
@@ -541,7 +545,7 @@
       if (m.phase === 'gather' && m.gatherEnd <= t && m.kind === 'ruin') {
         const tg = this.target('ruin', m.tid);
         if (tg && !s.ruins[m.tid]) {
-          s.ruins[m.tid] = 1; s.stats.ruins = (s.stats.ruins || 0) + 1;
+          s.ruins[m.tid] = 1; m.bag = this.dropBag('ruin'); s.stats.ruins = (s.stats.ruins || 0) + 1;
           m.loot = Object.assign({}, tg.reward); delete m.loot.xp; m.xp = tg.reward.xp;
           const it = this.forceRar(this.rollItem(tg.level), tg.level >= 8 ? 'epic' : 'rare');
           s.items = s.items || []; if (s.items.length < D.gear.invMax) { s.items.push(it); this.emit('item', it); }
@@ -627,6 +631,43 @@
       const gold = Math.round(80 * D.gear.rarities.find(x => x.id === it.rar).mult);
       this.s.items = this.s.items.filter(x => x !== it); this.gain({ gold }); this.save(); return gold;
     },
+    // trang bị + vật phẩm buff đang chạy tại thời điểm giao chiến
+    battleBuffs(hid, at) {
+      const out = this.gearBuffs(hid);
+      for (const st of ['atk', 'def', 'hp']) { const v = F.buff(st, at); if (v) out.push({ cls: 'all', stat: st, v, src: 'item' }); }
+      return out;
+    },
+    // ----- túi đồ -----
+    addBag(id, n = 1) { const s = this.s; s.bag[id] = (s.bag[id] || 0) + n; this.emit('bag', id, n); },
+    rollBag() { const p = D.bag.buffPool; return p[Math.floor(Math.random() * p.length)]; },
+    dropBag(source) { const ch = D.bag.drop[source] || 0; if (Math.random() >= ch) return null; const id = source === 'bounty' || source === 'hold' ? (Math.random() < 0.35 ? 'chest2' : 'chest') : this.rollBag(); this.addBag(id); return id; },
+    buyItem(id) {
+      const c = D.consumables[id]; if (!c || !c.price) return { ok: false, msg: 'Không bán' };
+      const p = F.itemPrice(id); if (this.s.res.gold < p) return { ok: false, msg: 'Không đủ Vàng' };
+      this.s.res.gold -= p; this.addBag(id); this.s.stats.bought = (this.s.stats.bought || 0) + 1; this.emit('res'); this.save(); return { ok: true, price: p };
+    },
+    useItem(id) {
+      const s = this.s, c = D.consumables[id], t = now();
+      if (!c || !(s.bag[id] > 0)) return { ok: false, msg: 'Không có vật phẩm' };
+      let got = null;
+      if (c.kind === 'buff') {
+        s.buffs[id] = Math.min(t + D.bag.maxBuffSec * 1000, Math.max(s.buffs[id] || 0, t) + c.sec * 1000);
+      } else if (c.kind === 'speedup') {
+        const q = s.queue.slice().sort((a, b) => a.end - b.end)[0] || s.rq || s.train;
+        if (!q) return { ok: false, msg: 'Không có công việc nào đang chạy' };
+        q.end = Math.max(t, q.end - c.sec * 1000); if (q.start > q.end) q.start = q.end; got = { job: q.id };
+      } else if (c.kind === 'chest') {
+        const base = F.castleReward(s.b.castle || 1); got = {};
+        for (const r in base) got[r] = base[r] * c.mult;
+        this.gain(got);
+        if (c.gear) { const it = this.forceRar(this.rollItem(Math.max(5, s.b.castle || 1)), (s.b.castle || 1) >= 20 ? 'legend' : 'epic'); if (s.items.length < D.gear.invMax) { s.items.push(it); got.item = it; } }
+        if (c.extra) { got.bag = []; for (let k = 0; k < c.extra; k++) { const b = this.rollBag(); this.addBag(b); got.bag.push(b); } }
+      }
+      s.bag[id]--; if (!s.bag[id]) delete s.bag[id];
+      s.stats.used = (s.stats.used || 0) + 1;
+      this.tick(); this.save(); this.emit('used', id, got); return { ok: true, got };
+    },
+    activeBuffs() { const t = now(), s = this.s; return Object.keys(s.buffs || {}).filter(id => s.buffs[id] > t && D.consumables[id]).map(id => ({ id, left: (s.buffs[id] - t) / 1000 })); },
     gearBuffs(hid) {
       const h = hid && this.s.heroes[hid]; if (!h || !h.eq) return [];
       return Object.values(h.eq).map(id => this.itemById(id)).filter(Boolean).map(it => ({ cls: it.buff.cls, stat: it.buff.stat, v: it.buff.v }));
@@ -677,7 +718,7 @@
       const s = this.s, R = D.raid, rd = s.raid, cd = D.camps[rd.level - 1];
       const home = {}; for (const k in s.troops) if (s.troops[k] > 0) home[k] = s.troops[k];
       const hero = Object.keys(s.heroes).filter(h => !this.heroBusy(h)).sort((a, b) => s.heroes[b].lv - s.heroes[a].lv)[0] || null;
-      const extra = [{ cls: 'all', stat: 'def', v: 0.01 * Math.min(s.b.castle || 1, 20) + F.eff('gate') }].concat(this.gearBuffs(hero));
+      const extra = [{ cls: 'all', stat: 'def', v: 0.01 * Math.min(s.b.castle || 1, 20) + F.eff('gate') }].concat(this.battleBuffs(hero, t));
       const mult = +(cd.statMult * R.armyScale).toFixed(2), name = `Đột kích: ${rd.name}`;
       s.stats.raids = (s.stats.raids || 0) + 1;
       s.raid = { next: t + R.intervalSec * 1000, at: null };
@@ -697,7 +738,7 @@
         s.stats.wins++; s.stats.raidWins = (s.stats.raidWins || 0) + 1;
         rep.reward = { food: cd.reward.food, wood: cd.reward.wood, gold: cd.reward.gold }; rep.xp = cd.reward.xp;
         this.gain(rep.reward); if (hero) this.addXp(hero, rep.xp);
-        rep.item = this.dropItem('raid', rd.level);
+        rep.item = this.dropItem('raid', rd.level); rep.bag = this.dropBag('raid');
       } else {
         const loot = {}; for (const x of ['food', 'wood', 'gold']) { loot[x] = Math.floor(Math.max(0, s.res[x] - F.vault()) * R.lootPct); s.res[x] -= loot[x]; }
         rep.loot = loot;

@@ -1271,6 +1271,118 @@
    "desc": "Tốc độ hành quân +10%, sức chứa +5% mỗi cấp"
   }
  },
+ "consumables": {
+  "atk": {
+   "name": "Lệnh Công Kích",
+   "icon": "i_atk",
+   "kind": "buff",
+   "buff": "atk",
+   "v": 0.2,
+   "sec": 1800,
+   "price": 150,
+   "desc": "Toàn quân +20% công trong 30 phút"
+  },
+  "def": {
+   "name": "Khiên Thép Bất Hoại",
+   "icon": "i_def",
+   "kind": "buff",
+   "buff": "def",
+   "v": 0.2,
+   "sec": 1800,
+   "price": 150,
+   "desc": "Toàn quân +20% thủ trong 30 phút"
+  },
+  "hp": {
+   "name": "Huyết Tửu Chiến Binh",
+   "icon": "i_hp",
+   "kind": "buff",
+   "buff": "hp",
+   "v": 0.15,
+   "sec": 1800,
+   "price": 150,
+   "desc": "Toàn quân +15% máu trong 30 phút"
+  },
+  "speed": {
+   "name": "Kèn Hành Quân",
+   "icon": "i_speed",
+   "kind": "buff",
+   "buff": "speed",
+   "v": 0.5,
+   "sec": 1800,
+   "price": 100,
+   "desc": "Tốc độ hành quân +50% trong 30 phút"
+  },
+  "harvest": {
+   "name": "Bùa Mùa Màng",
+   "icon": "i_harvest",
+   "kind": "buff",
+   "buff": "prod",
+   "v": 0.25,
+   "sec": 3600,
+   "price": 200,
+   "desc": "Sản lượng tài nguyên +25% trong 60 phút"
+  },
+  "sp5": {
+   "name": "Đồng Hồ Cát · 5 phút",
+   "icon": "i_hourglass",
+   "kind": "speedup",
+   "sec": 300,
+   "price": 40,
+   "desc": "Rút ngắn 5 phút công việc đang chạy (xây → nghiên cứu → luyện quân)"
+  },
+  "sp60": {
+   "name": "Đồng Hồ Cát · 60 phút",
+   "icon": "i_hourglass",
+   "kind": "speedup",
+   "sec": 3600,
+   "price": 400,
+   "desc": "Rút ngắn 60 phút công việc đang chạy",
+   "hue": "hue-rotate(150deg) saturate(1.6)"
+  },
+  "chest": {
+   "name": "Rương Tài Nguyên",
+   "icon": "i_chest",
+   "kind": "chest",
+   "mult": 1,
+   "price": 250,
+   "desc": "Lương thực, gỗ, vàng theo cấp Lâu Đài"
+  },
+  "chest2": {
+   "name": "Rương Hoàng Gia",
+   "icon": "i_chest2",
+   "kind": "chest",
+   "mult": 3,
+   "gear": true,
+   "extra": 2,
+   "price": 0,
+   "desc": "Tài nguyên ×3, 1 trang bị Sử thi trở lên và 2 vật phẩm buff ngẫu nhiên"
+  }
+ },
+ "bag": {
+  "maxBuffSec": 86400,
+  "priceGrowth": 1.1,
+  "priceCap": 40,
+  "drop": {
+   "camp": 0.25,
+   "raid": 0.3,
+   "bounty": 1.0,
+   "hold": 1.0,
+   "ruin": 1.0
+  },
+  "buffPool": [
+   "atk",
+   "def",
+   "hp",
+   "speed",
+   "harvest",
+   "sp5"
+  ],
+  "start": {
+   "atk": 1,
+   "speed": 1,
+   "sp5": 2
+  }
+ },
  "achievements": [
   {
    "id": "a_up5",
