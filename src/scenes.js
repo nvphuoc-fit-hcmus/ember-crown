@@ -584,8 +584,14 @@
   // ======================= BATTLE =======================
   class Battle extends Phaser.Scene {
     constructor() { super('Battle'); }
+    update() {
+      const now = performance.now();
+      if (this._slowUntil && now > this._slowUntil) { this._slowUntil = 0; this.time.timeScale = this.speed; this.tweens.timeScale = this.speed; this.cameras.main.zoomTo(1, 350); }
+      if (this._endAt && now > this._endAt && !this.done) { this._endAt = 0; this.finish(false); }
+      if (this._resultAt && now > this._resultAt) { const f = this._resultAt; this._resultAt = 0; this.showResult(); }
+    }
     init(data) {
-      this.rep = data.rep; this.back = data.back || 'City';
+      this.rep = data.rep; this.back = data.back || 'City'; this._slowUntil = 0; this._endAt = 0; this._resultAt = 0;
       // cảnh được Phaser dùng lại giữa các trận: trả mọi cờ về ban đầu
       this.done = false; this._final = false; this.speed = 1;
     }
@@ -599,7 +605,8 @@
       // trả số lượng về ban đầu để phát lại theo từng hiệp
       r.A.concat(r.B).forEach(s => { s.count = s.start; s.pool = s.start * s.hp; });
       const portrait = Hd > Wd;
-      const unitH = portrait ? Math.min(Hd * 0.1, Wd * 0.2) : Math.min(Hd * 0.17, Wd * 0.11);
+      const crowd = this.crowd = Math.max(r.A.length, r.B.length) > 6;
+      const unitH = (portrait ? Math.min(Hd * 0.1, Wd * 0.2) : Math.min(Hd * 0.17, Wd * 0.11)) * (crowd ? 0.62 : 1);
       this.unitH = unitH;
       // xếp đội hình: trùm riêng một hàng, cận chiến ở trước, tầm xa ở sau
       const order = { boss: -1, infantry: 0, cavalry: 1, archer: 2, mage: 3 };
@@ -612,6 +619,17 @@
             const y = side === 'A' ? Hd * (0.70 + ci * 0.15) : Hd * (0.52 - ci * 0.15);
             const x = Wd * (row.length === 1 ? 0.5 : 0.2 + 0.6 * k / (row.length - 1));
             this.makeStack(s, side, x, y);
+          }));
+          return;
+        }
+        // đội hình đông (nhiều bậc quân): mỗi binh chủng một cột, các bậc xếp dọc
+        if (stacks.length > 6) {
+          const cls = ['infantry', 'cavalry', 'archer', 'mage', 'boss'].map(c => stacks.filter(x => x.cls === c)).filter(c => c.length);
+          const span = 0.3, stp = cls.length > 1 ? span / (cls.length - 1) : 0;
+          cls.forEach((col, ci) => col.forEach((st, ri) => {
+            const fx = side === "A" ? Wd * (0.45 - ci * stp) : Wd * (0.55 + ci * stp);
+            const gy0 = Hd * 0.42, gy1 = Hd * 0.88, y = col.length === 1 ? (gy0 + gy1) / 2 : gy0 + (gy1 - gy0) * ri / (col.length - 1);
+            this.makeStack(st, side, fx + (ri % 2 ? (side === 'A' ? -1 : 1) * Wd * 0.025 : 0), y);
           }));
           return;
         }
@@ -638,7 +656,8 @@
     applySpeed() { this.time.timeScale = this.speed; this.tweens.timeScale = this.speed; }
     makeStack(s, side, x, y) {
       const isBoss = s.boss, src = side === 'A' ? D.troops : D.enemies;
-      const n = isBoss ? 1 : Math.max(1, Math.min(5, Math.ceil(s.start / 30)));
+      const nStacks = this.res ? this.res.A.length + this.res.B.length : 8, cap = nStacks > 14 ? 2 : nStacks > 9 ? 3 : 5;
+      const n = isBoss ? 1 : Math.max(1, Math.min(cap, Math.ceil(s.start / 30)));
       const c = this.add.container(side === 'A' ? -300 : this.scale.width + 300, y).setDepth(y);
       const h = isBoss ? this.unitH * (this.scale.height > this.scale.width ? 2.0 : 2.3) : this.unitH;
       const sprites = [];
@@ -656,7 +675,7 @@
       const tr = (src[s.id] && src[s.id].tier) || 1;
       if (side === 'A' && tr >= 2) { const gl = this.add.ellipse(0, 4, h * 1.5, h * 0.28, tr >= 4 ? 0xff7a20 : tr >= 3 ? 0xffd34a : 0x9cc4ff, 0.35).setBlendMode('ADD'); c.addAt(gl, 1);
         this.tweens.add({ targets: gl, alpha: 0.12, yoyo: true, repeat: -1, duration: 700 }); }
-      const lb = this.add.text(0, 14, '', { fontFamily: FONT, fontSize: Math.max(13, Math.min(17, this.unitH / 7)) + 'px', fontStyle: 'bold', color: side === 'A' ? '#cfe8ff' : '#ffc7b8', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5, 0).setResolution(2);
+      const lb = this.add.text(0, 14, '', { fontFamily: FONT, fontSize: Math.max(11, Math.min(17, this.unitH / 6)) + 'px', fontStyle: 'bold', color: side === 'A' ? '#cfe8ff' : '#ffc7b8', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5, 0).setResolution(2);
       const hpBg = this.add.rectangle(0, 36 + this.unitH / 14, h * 0.9, 7, 0x000000, 0.7).setOrigin(0.5);
       const hp = this.add.rectangle(-h * 0.45, 36 + this.unitH / 14, h * 0.9, 5, side === 'A' ? 0x5fb0ff : 0xff5a3a).setOrigin(0, 0.5);
       c.add([lb, hpBg, hp]);
@@ -668,7 +687,7 @@
     updStack(s) {
       const v = s.view; if (!v) return;
       const tr = (D.troops[s.id] && v.side === 'A' && D.troops[s.id].tier) || 0;
-      v.lb.setText(`${tr > 1 ? 'T' + tr + ' ' : ''}${s.name} × ${fmt(Math.max(0, s.count))}`);
+      v.lb.setText(this.crowd && v.side === 'A' ? `T${tr || 1} · ${fmt(Math.max(0, s.count))}` : `${tr > 1 ? 'T' + tr + ' ' : ''}${s.name} × ${fmt(Math.max(0, s.count))}`);
       v.hp.width = v.hw * Math.max(0, s.pool / (s.start * s.hp));
       const want = s.count <= 0 ? 0 : Math.max(1, Math.ceil(v.sprites.length * s.count / s.start));
       while (v.alive > want) {
@@ -844,11 +863,12 @@
       if (!this._final && (this.res.A.every(x => x.count <= 0) || this.res.B.every(x => x.count <= 0))) {
         this._final = true;
         const cam = this.cameras.main, sp = this.speed;
-        this.time.timeScale = 0.3; this.tweens.timeScale = 0.3;
+        this.time.timeScale = 0.3; this.tweens.timeScale = 0.3; this._slowUntil = performance.now() + 900;
+        // một bên đã bị diệt: kết thúc sau ~1,8 giây thật, không chờ hết hàng hoạt ảnh còn lại
+        this._endAt = performance.now() + 1800;
         cam.zoomTo(1.08, 250); cam.flash(180, 255, 220, 160);
         Snd.play('hit', 0.9);
         const rep = this.rep;
-        setTimeout(() => { if (!this.sys.isActive() || this.rep !== rep || this.done) return; this.time.timeScale = this.speed; this.tweens.timeScale = this.speed; cam.zoomTo(1, 350); }, 900);
       }
     }
     finish(skip) {
@@ -871,7 +891,12 @@
         this.time.delayedCall(1300, () => rain.stop());
       }
       if (win) { const e = this.add.particles(Wd / 2, Hd * 0.36, 'spark', { lifespan: 1600, speed: { min: 150, max: 420 }, scale: { start: 1.3, end: 0 }, tint: [0xffe08a, 0xffa030, 0xffffff], blendMode: 'ADD', emitting: false }).setDepth(9400); e.explode(90); }
-      this.time.delayedCall(1300, () => { this.tweens.add({ targets: t, alpha: 0, duration: 250 }); UI.battleResult(this.rep, () => Scenes.afterBattle(this.rep, this.back)); });
+      this._resT = t; this._resultAt = performance.now() + (skip ? 700 : 1300);
+    }
+    showResult() {
+      if (this._resShown === this.rep) return; this._resShown = this.rep;
+      if (this._resT) this.tweens.add({ targets: this._resT, alpha: 0, duration: 250 });
+      UI.battleResult(this.rep, () => Scenes.afterBattle(this.rep, this.back));
     }
   }
 
