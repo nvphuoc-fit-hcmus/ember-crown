@@ -88,7 +88,10 @@
   }
   function clickable(scene, obj, fn) {
     obj.setInteractive({ useHandCursor: true });
-    obj.on('pointerup', () => { if (!scene._dragged && !UI.isOpen()) fn(); });
+    // chỉ nhận khi cú nhấn bắt đầu trên chính đối tượng (tránh nút DOM đè lên canvas "xuyên" xuống)
+    const onCanvas = p => !p || !p.event || p.event.target === scene.game.canvas;
+    obj.on('pointerdown', p => { obj._downAt = onCanvas(p) ? Date.now() : 0; });
+    obj.on('pointerup', p => { const ok = onCanvas(p) && obj._downAt && Date.now() - obj._downAt < 1500; obj._downAt = 0; if (ok && !scene._dragged && !UI.isOpen()) fn(); });
     if (obj.setTint) { obj.on('pointerover', () => obj.setTint(0xfff0d0)); obj.on('pointerout', () => obj.clearTint()); }
   }
   function label(scene, x, y, txt, opt = {}) {
@@ -188,7 +191,7 @@
         }, 0, 0, z.w + 4, z.h + 4);
         this.add.image(z.x, z.y, key).setOrigin(0).setDepth(1);
         const ban = label(this, z.x + z.w / 2, z.id === 'royal' ? z.y + z.h - 2 : z.y + 4, `${z.icon} ${z.name}`, { size: 34, bg: '#1b130be6', stroke: 3, color: '#ffe3a3' }).setDepth(8800);
-        ban.setInteractive({ useHandCursor: true }).on('pointerup', () => { if (!this._dragged) UI.openZone(z.id); });
+        clickable(this, ban, () => UI.openZone(z.id));
       }
     }
     makeSlot(id) {
@@ -240,7 +243,8 @@
         bub = this.add.container(0, by, [tail, ring, ic, amt]).setVisible(false);
         bub.amt = amt; bub.by = by;
         ring.setInteractive({ useHandCursor: true });
-        ring.on('pointerup', () => { if (!this._dragged) this.collect(id); });
+        ring.on('pointerdown', p => { ring._downAt = !p.event || p.event.target === this.game.canvas ? Date.now() : 0; });
+        ring.on('pointerup', p => { const ok = ring._downAt && (!p.event || p.event.target === this.game.canvas); ring._downAt = 0; if (ok && !this._dragged) this.collect(id); });
         c.add(bub);
         this.tweens.add({ targets: bub, y: by - 10, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
       }
@@ -373,7 +377,9 @@
     screenRectOf(id) {
       const s = this.slots && this.slots[id]; if (!s) return null;
       const cam = this.cameras.main, z = cam.zoom;
-      const x = (s.c.x - cam.worldView.x) * z, y = (s.c.y - 120 - cam.worldView.y) * z;
+      // tính từ scroll (worldView chỉ cập nhật ở khung hình sau)
+      const vx = cam.scrollX + cam.width * (1 - 1 / z) / 2, vy = cam.scrollY + cam.height * (1 - 1 / z) / 2;
+      const x = (s.c.x - vx) * z, y = (s.c.y - 120 - vy) * z;
       return { x: x - 90 * z, y, w: 180 * z, h: 170 * z };
     }
     update(t, dt) {
@@ -414,7 +420,7 @@
       }
       // sương mù vùng chưa khám phá
       const fx = D.fog.keep <= 3300 && G.s.cleared.keep ? D.fog.keep : G.s.cleared.ashfort ? D.fog.ashfort : G.s.cleared.thorn ? D.fog.thorn : D.fog.base;
-      this.fogX = G.s.cleared.keep ? W + 200 : fx;
+      this.fogX = G.s.cleared.citadel ? W + 200 : G.s.cleared.keep ? D.world.oldW + 150 : fx;
       if (this.fogX < W) {
         const fog = this.add.graphics();
         fog.fillGradientStyle(0x0d0a12, 0x0d0a12, 0x0d0a12, 0x0d0a12, 0, 0.72, 0, 0.72); fog.fillRect(this.fogX - 380, 0, 380, H);

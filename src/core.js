@@ -101,7 +101,7 @@
       const x = 200 + rnd() * (W.w - 400), y = 150 + rnd() * (W.h - 300);
       if (!ok(x, y, 170)) continue;
       const d = Math.hypot(x - W.home[0], y - W.home[1]);
-      const level = Math.max(1, Math.min(10, Math.round(1 + d / W.levelDist + (rnd() - 0.5) * 1.5)));
+      const level = d >= W.outerFrom ? Math.min(D.camps.length, 10 + Math.round((d - W.outerFrom) / W.outerPerLevel + (rnd() - 0.5) * 2)) : Math.max(1, Math.min(10, Math.round(1 + d / W.levelDist + (rnd() - 0.5) * 1.5)));
       camps.push({ id: 'c' + s.seq++, x, y, level });
     }
     guard = 0;
@@ -111,7 +111,7 @@
       const type = ['food', 'wood', 'gold'][nodes.length % 3];
       const d = Math.hypot(x - W.home[0], y - W.home[1]);
       const [a0, a1] = D.nodes[type].amount;
-      nodes.push({ id: 'n' + s.seq++, x, y, type, amount: Math.round((a0 + (a1 - a0) * Math.min(1, d / 3600)) / 50) * 50 });
+      nodes.push({ id: 'n' + s.seq++, x, y, type, amount: Math.round((a0 + (a1 - a0) * Math.min(1, d / 3600)) * (1 + Math.max(0, d - 3600) / 900) / 50) * 50 });
     }
     // 1 điểm tài nguyên gần nhà
     nodes[0].x = W.home[0] - 80; nodes[0].y = W.home[1] - 420;
@@ -121,7 +121,7 @@
   function respawnCamp(level) {
     const W = D.world, s = G.s;
     for (let k = 0; k < 400; k++) {
-      const ang = Math.random() * Math.PI * 2, d = Math.max(330, (Math.min(level, 10) - 1) * W.levelDist + (Math.random() - 0.5) * 280);
+      const ang = Math.random() * Math.PI * 2, d = level > 10 ? W.outerFrom + (level - 10) * W.outerPerLevel + (Math.random() - 0.5) * 200 : Math.max(330, (Math.min(level, 10) - 1) * W.levelDist + (Math.random() - 0.5) * 280);
       const x = W.home[0] + Math.cos(ang) * d, y = W.home[1] + Math.sin(ang) * d * 0.75;
       if (x < 150 || y < 120 || x > W.w - 150 || y > W.h - 120) continue;
       const all = s.world.camps.concat(s.world.nodes).map(c => [c.x, c.y]).concat(D.strongholds.map(x => x.pos)).concat(D.ruins.map(r => r.pos)).concat([W.home]);
@@ -158,7 +158,7 @@
       this.s = s;
       if (!s.world || s.worldV !== D.world.v) {
         // thế giới mở rộng: tạo lại bản đồ, đoàn quân đang đi được kéo theo tỉ lệ mới
-        const k = s.world ? D.world.w / 3300 : 1;
+        const k = s.world && (s.worldV || 1) < 2 ? D.world.oldW / 3300 : 1;   // v2→v3: toạ độ cũ giữ nguyên, chỉ thêm đất mới
         s.world = genWorld(s); s.worldV = D.world.v;
         for (const m of s.marches) m.pos = [m.pos[0] * k, m.pos[1] * k];
       }

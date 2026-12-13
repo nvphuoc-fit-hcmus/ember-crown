@@ -375,6 +375,19 @@ strongholds = [
      "story": "Hắc Long Vyrmax cuộn mình trên tàn tích Lửa Mẹ. Đây là trận chiến cuối cùng."},
 ]
 
+def late_hold(id, name, L, pos, req, mul, story):
+    c = camps[L - 1]
+    army = {k: round(v * mul) for k, v in c["army"].items()}
+    army["gorthak" if L < 25 else "dragon"] = 1
+    r = c["reward"]
+    return {"id": id, "name": name, "level": L, "img": "m_citadel" if L >= 25 else "m_stronghold", "army": army,
+            "statMult": round(c["statMult"] * 1.12, 3), "reward": {k: v * 4 for k, v in r.items()}, "pos": pos, "requires": req, "late": True, "story": story}
+strongholds += [
+    late_hold("blackfort", "Pháo Đài Hắc Hỏa", 15, [5150, 1500], "citadel", 3.5, "Tàn quân Binh đoàn dựng pháo đài mới giữa vùng đất dung nham phía Đông."),
+    late_hold("bonegorge", "Hẻm Xương Rồng", 22, [2650, 3450], "blackfort", 3.0, "Một lãnh chúa Gorthak khác trỗi dậy giữa hẻm núi đầy xương rồng cổ."),
+    late_hold("eternal", "Ngai Lửa Vĩnh Hằng", 30, [6100, 3300], "bonegorge", 1.3, "Long mẫu của Vyrmax canh giữ ngai lửa cuối cùng. Hạ nó để Emberhold trở thành đế chế vĩnh cửu."),
+]
+
 regions = [
     {"name": "Thung Lũng Emberhold", "x": 725, "y": 1880},
     {"name": "Rừng Sương", "x": 1250, "y": 420},
@@ -384,6 +397,10 @@ regions = [
     {"name": "Núi Lửa Vyrmax", "x": 4180, "y": 1600},
     {"name": "Đầm Lầy Hắc Ám", "x": 1600, "y": 2450},
     {"name": "Thảo Nguyên Gió", "x": 300, "y": 400},
+    {"name": "Hoang Mạc Hắc Hỏa", "x": 5600, "y": 500},
+    {"name": "Biển Dung Nham", "x": 5800, "y": 2900},
+    {"name": "Thảo Nguyên Xương", "x": 1200, "y": 3300},
+    {"name": "Hẻm Núi Đỏ", "x": 3200, "y": 3050},
 ]
 fog = {"base": 2370, "thorn": 3200, "ashfort": 3970, "keep": 4800}
 ruins = [
@@ -393,12 +410,16 @@ ruins = [
     {"id": "r4", "name": "Thư Viện Chìm", "pos": [2100, 2550], "level": 6},
     {"id": "r5", "name": "Đài Thiên Văn Cổ", "pos": [3200, 1250], "level": 8},
     {"id": "r6", "name": "Ngai Vàng Tro Tàn", "pos": [4350, 600], "level": 10},
+    {"id": "r7", "name": "Nghĩa Địa Khổng Lồ", "pos": [3700, 3350], "level": 15},
+    {"id": "r8", "name": "Lò Luyện Hắc Thạch", "pos": [5650, 900], "level": 20},
+    {"id": "r9", "name": "Cổng Địa Ngục Cổ", "pos": [6150, 2450], "level": 25},
 ]
 nodes = {"food": {"name": "Cánh Đồng Hoang", "img": "m_node_food", "amount": [1500, 9000]},
          "wood": {"name": "Rừng Cổ Thụ", "img": "m_node_wood", "amount": [1500, 9000]},
          "gold": {"name": "Mạch Vàng", "img": "m_node_gold", "amount": [500, 3000]}}
-world = {"w": 4600, "h": 2700, "home": [725, 1325], "speed": 223, "minMarch": 4, "gatherSec": 12, "levelDist": 390, "v": 2,
-         "campRespawnSec": 45, "campCount": 24, "nodeCount": 16, "exploreSec": 8}
+world = {"w": 6600, "h": 3900, "home": [725, 1325], "speed": 260, "minMarch": 4, "gatherSec": 12, "levelDist": 390, "v": 3,
+         "campRespawnSec": 45, "campCount": 42, "nodeCount": 28, "exploreSec": 8,
+         "outerFrom": 3600, "outerPerLevel": 110, "oldW": 4600}
 
 def q(id, title, text, goal, reward, tut=None):
     d = {"id": id, "title": title, "text": text, "goal": goal, "reward": reward}
@@ -513,6 +534,9 @@ sidequests = [
     sq("s_camp15", "exp", "Lửa thiêu Tro Thiêu", "Hạ một trại quái cấp 15.", {"type": "camp", "level": 15}, 14, 17, 0.8, ["chest2"]),
     sq("s_wave10", "exp", "Cổng tro câm lặng", "Vượt qua đợt 10 của Thử Thách Tro Tàn.", {"type": "stat", "stat": "bestWave", "count": 10}, 10, 18, 0.9, ["chest2"]),
     sq("s_spin10", "exp", "Kẻ may mắn", "Quay Vòng Quay Tro Tàn 10 lần.", {"type": "stat", "stat": "spins", "count": 10}, 3, 8, 0.6, ["chest"]),
+    sq("s_hold1", "exp", "Pháo Đài Hắc Hỏa", "Công phá Pháo Đài Hắc Hỏa ở vùng dung nham phía Đông.", {"type": "stronghold", "id": "blackfort"}, 12, 18, 1.2, ["chest2"]),
+    sq("s_hold2", "exp", "Hẻm Xương Rồng", "Công phá Hẻm Xương Rồng ở phương Nam.", {"type": "stronghold", "id": "bonegorge"}, 18, 25, 1.2, ["chest2", "sp60"]),
+    sq("s_hold3", "exp", "Ngai Lửa Vĩnh Hằng", "Hạ Long mẫu và chiếm Ngai Lửa Vĩnh Hằng.", {"type": "stronghold", "id": "eternal"}, 28, 35, 1.5, ["chest2", "chest2", "chest2"]),
     sq("s_use20", "exp", "Nhà chiến lược", "Dùng 20 vật phẩm từ Túi đồ.", {"type": "stat", "stat": "used", "count": 20}, 3, 8, 0.6, ["sp60"]),
 ]
 

@@ -49,6 +49,14 @@ for (const camp of D.camps.filter(c => c.level > 10)) {
   const CL0 = CL - 4, r0 = C.battle(D, { army: lateArmy(CL0), heroId: 'morwen', heroLevel: CL0, enemyArmy: camp.army, enemyMult: camp.statMult, research: rs });
   console.log(`      (quân lâu đài ${CL0} đánh trại ${L}: ${r0.win ? 'thắng — hơi dễ' : 'thua — đúng kỳ vọng'})`);
 }
+// v2.2: thành trì cuối game (cần Lâu Đài kỳ vọng + 5, đầy sức chứa)
+for (const h of D.strongholds.filter(x => x.late)) {
+  const CL = Math.min(40, castleFor(h.level) + 5); FILL = 1; const army = lateArmy(CL), rl = Math.round(CL / 3);
+  const rs = { blade: rl, yew: rl, saddle: rl, arcana: rl, guard: rl };
+  const r = C.battle(D, { army, heroId: 'morwen', heroLevel: Math.min(40, CL), enemyArmy: h.army, enemyMult: h.statMult, research: rs });
+  const lost = Object.values(r.losses).reduce((a, b) => a + b, 0), tot = Object.values(army).reduce((a, b) => a + b, 0);
+  check(r.win, `${h.name} (lâu đài ${CL}): quân ${tot} → ${r.win ? 'thắng' : 'THUA'}, mất ${lost} (${(lost / tot * 100).toFixed(0)}%), ${r.rounds.length} hiệp`);
+}
 FILL = 0.75;
 for (const camp of D.camps.filter(c => c.level <= 10)) {
   const L = camp.level;
@@ -59,7 +67,7 @@ for (const camp of D.camps.filter(c => c.level <= 10)) {
   FILL=0.75; const r0 = C.battle(D, { army: expectedArmy(Math.max(1, L - 2)), heroId: heroAt(L-2), heroLevel: Math.max(1,L-2), enemyArmy: camp.army, enemyMult: camp.statMult });
   if (L >= 3) console.log(`      (quân lâu đài ${L - 2} đánh trại ${L}: ${r0.win ? 'thắng — hơi dễ' : 'thua — đúng kỳ vọng'})`);
 }
-for (const s of D.strongholds) {
+for (const s of D.strongholds.filter(x => !x.late)) {
   const L = s.level + 1 > 10 ? 10 : s.level + 1;
   FILL = 1; const army = expectedArmy(L);
   const r = C.battle(D, { army, heroId: heroAt(L), heroLevel: 10 > L ? L : 10, enemyArmy: s.army, enemyMult: s.statMult });
