@@ -1,0 +1,10 @@
+# Phụ thuộc cài lại được (npm i trong tools/node)
+tools/node/node_modules/
+# Ảnh chụp QA sinh mỗi lần chạy test
+qa/
+# Ảnh gốc / bản phóng to trung gian (nặng, tái tạo được từ Figma + tools/process_art.py)
+raw/*.png
+raw/thumbs/
+__pycache__/
+*.pyc
+.DS_Store
