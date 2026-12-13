@@ -21,7 +21,7 @@
     mode: 'city', cur: null, dragging: false, tutHidden: {},
 
     init() {
-      $('#nav').innerHTML = `<button class="icbtn" id="btn-chores" title="Việc vặt">📋<span class="dot hidden" id="chdot"></span></button><button class="icbtn" id="btn-ach" title="Thành tựu">🏆</button><button class="icbtn" id="btn-reports" title="Báo cáo">📜<span class="dot hidden" id="unread"></span></button><button class="icbtn hidden" id="btn-ev" title="Sự kiện (E)">📅<span class="dot hidden" id="evdot"></span></button><button class="icbtn" id="btn-bag" title="Túi đồ & Cửa hàng (B)">🎒<span class="dot hidden" id="bagdot"></span></button>
+      $('#nav').innerHTML = `<button class="icbtn" id="btn-chores" title="Nhiệm vụ phụ & Việc vặt (V)">📋<span class="dot hidden" id="chdot"></span></button><button class="icbtn" id="btn-ach" title="Thành tựu">🏆</button><button class="icbtn" id="btn-reports" title="Báo cáo">📜<span class="dot hidden" id="unread"></span></button><button class="icbtn hidden" id="btn-ev" title="Sự kiện (E)">📅<span class="dot hidden" id="evdot"></span></button><button class="icbtn" id="btn-bag" title="Túi đồ & Cửa hàng (B)">🎒<span class="dot hidden" id="bagdot"></span></button>
         <button class="navbtn" id="btn-world"><span>🗺️</span>Bản đồ</button>`;
       $('#btn-world').onclick = () => { snd('click'); if (UI.mode === 'city') Scenes.go('World'); else Scenes.go('City'); };
       $('#btn-reports').onclick = () => { snd('click'); UI.openReports(); };
@@ -160,8 +160,8 @@
       const evb = $('#btn-ev'); if (evb) { evb.classList.toggle('hidden', !(s.ev && s.ev.daily)); const n = G.eventsReady(), ed = $('#evdot'); ed.textContent = n; ed.classList.toggle('hidden', !n); }
       const bd = $('#bagdot'); if (bd) { const n = Object.values(s.bag || {}).reduce((a, b) => a + b, 0); bd.textContent = n; bd.classList.toggle('hidden', !UI._bagNew || !n); }
       $('#btn-mute').textContent = s.muted ? '🔇' : '🔊';
-      const chd = $('#chdot'), nr = G.choresReady(); if (chd) { chd.textContent = nr; chd.classList.toggle('hidden', !nr); }
-      const chb = $('#btn-chores'); if (chb) chb.classList.toggle('hidden', !(G.s.chores && G.s.chores.length));
+      const chd = $('#chdot'), nr = G.choresReady() + G.sideReady(); if (chd) { chd.textContent = nr; chd.classList.toggle('hidden', !nr); }
+      const chb = $('#btn-chores'); if (chb) chb.classList.toggle('hidden', !(G.s.chores && G.s.chores.length) && (G.s.b.castle || 1) < 2);
       const ur = $('#unread'); if (ur) { ur.textContent = s.unread; ur.classList.toggle('hidden', !s.unread); }
       UI.renderStatus();
       let rb = document.getElementById('raidbar');
@@ -852,16 +852,32 @@
       UI.rerender();
       if (Scenes.city) { const sl = Scenes.city.slots.castle; Scenes.city.cameras.main.flash(500, 255, 220, 150); Scenes.city.cameras.main.shake(300, 0.006); Scenes.city.celebrate('castle', c.newLook.name); }
     },
-    openChores() {
+    openChores(tab) {
+      const st = { tab: tab || (G.sideReady() ? 'side' : (G.s.chores && G.s.chores.length ? 'chores' : 'side')), cat: 'all' };
       UI.open(() => {
-        const cs = G.s.chores || [];
-        return `<h3>Việc Vặt</h3><div class="sub">Việc nhỏ quanh Emberhold. Xong việc nào nhận rương việc đó (30% có trang bị), việc mới sẽ thay vào ngay.</div>
-          <div class="list">${cs.map((c, i) => { const p = G.choreProg(c), ok = p >= c.need;
+        const cs = G.s.chores || [], nS = G.sideReady(), nC = G.choresReady();
+        const dot = n => n ? ` <span class="pill">${n}</span>` : '';
+        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'side' ? 'on' : ''}" data-qtab="side">🗺️ Phụ tuyến${dot(nS)}</button><button class="tab ${st.tab === 'chores' ? 'on' : ''}" data-qtab="chores">📋 Việc vặt${dot(nC)}</button></div>`;
+        if (st.tab === 'chores') return `<h3>Nhiệm vụ</h3>${tabs}<div class="sub">Việc nhỏ quanh Emberhold. Xong việc nào nhận rương việc đó (30% có trang bị), việc mới sẽ thay vào ngay.</div>
+          <div class="list">${cs.length ? cs.map((c, i) => { const p = G.choreProg(c), ok = p >= c.need;
             return `<div class="rs ${ok ? 'done' : ''}"><span class="ri">${ok ? '🎁' : '📋'}</span><div class="rt"><b>${esc(c.text)}</b>
               <div class="xp"><i style="width:${p / c.need * 100}%;background:linear-gradient(90deg,#f6a53a,#ffe08a)"></i></div><span class="sub">${fmt(p)} / ${fmt(c.need)} · ${resHtml(c.reward)}</span></div>
-              ${ok ? `<button class="btn sm green pulse" data-chore="${i}">Nhận</button>` : ''}</div>`; }).join('')}</div>`;
+              ${ok ? `<button class="btn sm green pulse" data-chore="${i}">Nhận</button>` : ''}</div>`; }).join('') : '<div class="sub">Việc vặt mở từ nhiệm vụ 3.</div>'}</div>`;
+        const CAT = { eco: ['💰', 'Kinh tế'], war: ['⚔️', 'Quân sự'], exp: ['🧭', 'Khám phá'] };
+        const all = G.sideList(), list = all.filter(x => st.cat === 'all' || x.q.cat === st.cat).sort((a, b) => (b.ready - a.ready) || (b.a / b.b - a.a / a.b));
+        const done = Object.keys(G.s.side || {}).length, locked = D.sidequests.filter(q => (G.s.b.castle || 1) < q.castle).length;
+        const cats = `<div class="cats">${[['all', '✦', 'Tất cả']].concat(Object.entries(CAT).map(([k, v]) => [k, v[0], v[1]])).map(([k, ic, nm]) => `<button class="cat ${st.cat === k ? 'on' : ''}" data-cat="${k}">${ic} ${nm}</button>`).join('')}</div>`;
+        return `<h3>Nhiệm vụ</h3>${tabs}<div class="sub">Nhiệm vụ phụ chạy song song với cốt truyện. Đã xong ${done}/${D.sidequests.length}${locked ? ` · ${locked} nhiệm vụ mở thêm khi Lâu Đài lên cấp` : ''}.</div>${cats}
+          <div class="list">${list.length ? list.map(({ q, a, b, ready }) => `<div class="dq"><span class="sqi">${CAT[q.cat][0]}</span><div class="dqt"><b>${esc(q.title)}</b><small style="color:var(--ink)">${esc(q.text)}</small>
+            <div class="jb"><i style="width:${Math.min(100, a / b * 100)}%"></i></div><small>${fmt(a)}/${fmt(b)} · ${resHtml(q.reward)}${(q.reward.bag || []).map(x => UI.itemImg(x, 20)).join('')}</small></div>
+            ${ready ? `<button class="btn sm green pulse" data-side="${q.id}">Nhận</button>` : ''}</div>`).join('') : '<div class="sub">Không còn nhiệm vụ nào ở mục này — nâng Lâu Đài để mở thêm.</div>'}</div>`;
       });
-      UI.cur.bind = p => p.querySelectorAll('[data-chore]').forEach(b => b.onclick = () => { G.claimChore(+b.dataset.chore); UI.rerender(); });
+      UI.cur.bind = p => {
+        p.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.qtab; UI.rerender(); });
+        p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { snd('click'); st.cat = b.dataset.cat; UI.rerender(); });
+        p.querySelectorAll('[data-chore]').forEach(b => b.onclick = () => { G.claimChore(+b.dataset.chore); UI.rerender(); });
+        p.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { const r = G.claimSide(b.dataset.side); if (r.ok) { snd('quest'); UI.toast(`🗺️ Hoàn thành nhiệm vụ phụ — ${UI.gotHtml(r.got)}`); UI.refresh(); } UI.rerender(); });
+      };
       UI.rerender();
     },
     openAch() {

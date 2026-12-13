@@ -280,9 +280,17 @@ async def main():
         # Sprint 15: việc vặt
         check('S15-1 có 3 việc vặt', (await ev("(G.s.chores||[]).length")) == 3)
         await ev("(()=>{const c=G.s.chores[0]; c.start=G.achStat(c.stat)-c.need})()"); await page.wait_for_timeout(400)
-        await click_sel('#btn-chores'); await page.wait_for_timeout(300); await shot('16h_chores')
+        await ev("UI.openChores('chores')"); await page.wait_for_timeout(300); await shot('16h_chores')
         n0 = await ev("G.s.stats.chores||0"); await page.click('[data-chore="0"]'); await page.wait_for_timeout(300)
         check('S15-2 nhận thưởng việc vặt + việc mới thay vào', (await ev("G.s.stats.chores||0")) == n0 + 1 and (await ev("G.s.chores.length")) == 3)
+        await ev("UI.close(); G.s.stats.wins=Math.max(G.s.stats.wins,60)"); await click_sel('#btn-chores'); await page.wait_for_timeout(300); await shot('16i_side')
+        r = await ev("[G.sideList().length, G.sideReady(), !!document.querySelector('[data-side]')]")
+        check('S28-1 nhiệm vụ phụ tuyến hiện theo cấp Lâu Đài, có cái sẵn sàng nhận', r[0] >= 5 and r[1] >= 1 and r[2], str(r))
+        sid = await ev("document.querySelector('[data-side]').dataset.side"); await page.click(f'[data-side="{sid}"]'); await page.wait_for_timeout(300)
+        check('S28-2 nhận thưởng nhiệm vụ phụ, không nhận lại được', await ev(f"!!G.s.side['{sid}'] && !G.claimSide('{sid}').ok"), sid)
+        await page.click('[data-cat="war"]'); await page.wait_for_timeout(200)
+        check('S28-3 lọc theo nhóm Quân sự', await ev("[...document.querySelectorAll('.sqi')].every(x=>x.textContent==='⚔️')"), '')
+        await ev("UI.close()")
         await ev('UI.close()')
         # Sprint 13: mở rộng thành
         await ev("UI.close(); Scenes.go('City')"); await page.wait_for_timeout(900)

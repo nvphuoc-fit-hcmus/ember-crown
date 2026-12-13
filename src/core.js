@@ -705,6 +705,18 @@
       const wi = this.weekInfo(); if (wi) n += wi.goals.filter((g, k) => wi.pts >= g && !wi.claimed.includes(k)).length;
       return n;
     },
+    // ----- nhiệm vụ phụ tuyến -----
+    sideList() {
+      const s = this.s, L = s.b.castle || 1; s.side = s.side || {};
+      return D.sidequests.filter(q => L >= q.castle && !s.side[q.id]).map(q => { const [a, b] = this.questProgress(q); return { q, a, b, ready: a >= b }; });
+    },
+    sideReady() { return this.sideList().filter(x => x.ready).length; },
+    claimSide(id) {
+      const s = this.s, it = this.sideList().find(x => x.q.id === id); if (!it || !it.ready) return { ok: false };
+      s.side[id] = 1; const rw = Object.assign({}, it.q.reward); delete rw.bag; const got = this.gain(rw, 'quest') || {};
+      if (it.q.reward.bag) { got.bag = it.q.reward.bag.slice(); it.q.reward.bag.forEach(b => this.addBag(b)); }
+      s.stats.sideDone = (s.stats.sideDone || 0) + 1; this.save(); return { ok: true, got };
+    },
     // ----- vòng quay & thương nhân -----
     spinFree() { const s = this.s; return !!(s.ev && s.ev.day && s.ev.spinDay !== s.ev.day); },
     spinPrice() { const b = D.bag, L = this.s.b.castle || 1; return Math.round(D.events.wheel.price * Math.min(b.priceCap, b.priceGrowth ** (L - 1)) / 10) * 10; },
