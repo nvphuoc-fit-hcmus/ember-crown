@@ -4208,6 +4208,7 @@
       "sp60"
      ],
      "gems": 10,
+     "medal": 2,
      "xp": 20
     }
    ],
@@ -4242,6 +4243,7 @@
        "chest2"
       ],
       "gems": 25,
+      "medal": 5,
       "xp": 30
      }
     }
@@ -4330,11 +4332,13 @@
      "sp60"
     ],
     "gems": 100,
+    "medal": 20,
     "gear": true,
     "xp": 80
    },
    "lose": {
     "res": 1.5,
+    "medal": 8,
     "bag": [
      "chest",
      "sp60"
@@ -4389,6 +4393,7 @@
        "chest2"
       ],
       "gems": 300,
+      "medal": 40,
       "gear": true,
       "xp": 60
      }
@@ -4402,6 +4407,7 @@
        "chest2"
       ],
       "gems": 200,
+      "medal": 28,
       "xp": 50
      }
     },
@@ -4414,6 +4420,7 @@
        "sp60"
       ],
       "gems": 100,
+      "medal": 16,
       "xp": 40
      }
     },
@@ -4915,6 +4922,7 @@
        "chest2"
       ],
       "gems": 80,
+      "medal": 20,
       "gear": true,
       "xp": 40
      }
@@ -4949,6 +4957,16 @@
       ]
      },
      "name": "Rương Hoàng Gia"
+    },
+    {
+     "id": "medal",
+     "cost": 40,
+     "max": 6,
+     "reward": {
+      "res": 0,
+      "medal": 5
+     },
+     "name": "Huân Chương ×5"
     },
     {
      "id": "sp60",
@@ -5068,6 +5086,7 @@
      "bag": [
       "def"
      ],
+     "medal": 5,
      "gems": 25
     },
     {
@@ -5099,6 +5118,7 @@
      "bag": [
       "chest"
      ],
+     "medal": 5,
      "gems": 30
     },
     {
@@ -5130,6 +5150,7 @@
      "bag": [
       "def"
      ],
+     "medal": 5,
      "gems": 35
     },
     {
@@ -5161,6 +5182,7 @@
      "bag": [
       "chest"
      ],
+     "medal": 5,
      "gems": 40
     },
     {
@@ -5192,6 +5214,7 @@
      "bag": [
       "def"
      ],
+     "medal": 5,
      "gems": 45
     },
     {
@@ -5223,6 +5246,7 @@
      "bag": [
       "chest2"
      ],
+     "medal": 5,
      "gems": 50,
      "gear": true
     }
@@ -5257,6 +5281,7 @@
      "bag": [
       "chest2"
      ],
+     "medal": 12,
      "gems": 70
     },
     {
@@ -5288,6 +5313,7 @@
      "bag": [
       "chest2"
      ],
+     "medal": 12,
      "gems": 80
     },
     {
@@ -5319,6 +5345,7 @@
      "bag": [
       "chest2"
      ],
+     "medal": 12,
      "gems": 90,
      "gear": true
     },
@@ -5351,6 +5378,7 @@
      "bag": [
       "chest2"
      ],
+     "medal": 12,
      "gems": 100
     },
     {
@@ -5382,6 +5410,7 @@
      "bag": [
       "chest2"
      ],
+     "medal": 12,
      "gems": 110
     },
     {
@@ -5415,6 +5444,7 @@
       "chest2",
       "chest2"
      ],
+     "medal": 12,
      "gems": 120,
      "gear": true,
      "frame": "f_season"
@@ -5464,6 +5494,7 @@
       "chest2"
      ],
      "gems": 150,
+     "medal": 40,
      "gear": true
     }
    }
@@ -5485,11 +5516,12 @@
       "sp60",
       "sp60"
      ],
+     "medal": 20,
      "gear": true
     },
     "limit": "once",
     "vip": 60,
-    "value": 1660,
+    "value": 2060,
     "slot": "hero",
     "tag": "Một lần duy nhất"
    },
@@ -5538,11 +5570,12 @@
       "sp60",
       "sp60"
      ],
+     "medal": 80,
      "gear": true
     },
     "limit": "once",
     "vip": 952,
-    "value": 360,
+    "value": 460,
     "frame": "f_founder",
     "desc": "Kèm Khung Khai Quốc",
     "slot": "hero"
@@ -5671,11 +5704,12 @@
       "sp60",
       "sp60",
       "stam"
-     ]
+     ],
+     "medal": 15
     },
     "limit": "day",
     "vip": 297,
-    "value": 310,
+    "value": 370,
     "slot": "day"
    },
    {
@@ -5713,11 +5747,12 @@
       "sp60"
      ],
      "tok": 320,
+     "medal": 30,
      "gear": true
     },
     "limit": "holiday",
     "vip": 597,
-    "value": 380,
+    "value": 440,
     "slot": "hol"
    }
   ],
@@ -6132,6 +6167,7 @@
    "e_wolf",
    "e_shaman"
   ],
+  "bossMedal": 5,
   "win": {
    "res": 0.12,
    "gems": 4
@@ -6142,6 +6178,138 @@
    "10": "chest2"
   },
   "bossGems": 40
+ },
+ "star": {
+  "cost": [
+   20,
+   40,
+   80,
+   140,
+   220
+  ],
+  "skill": 0.12,
+  "atk": 0.03,
+  "name": "Huân Chương"
+ },
+ "arena": {
+  "minQuest": 10,
+  "start": 1000,
+  "fights": 5,
+  "buy": [
+   30,
+   30,
+   60,
+   60,
+   90
+  ],
+  "spread": [
+   -60,
+   30,
+   130
+  ],
+  "win": [
+   18,
+   26,
+   38
+  ],
+  "lose": 12,
+  "floor": 800,
+  "mult": [
+   0.72,
+   0.0005
+  ],
+  "decay": 0.5,
+  "tiers": [
+   {
+    "at": 0,
+    "name": "Đồng",
+    "c": "#c98a5a",
+    "reward": {
+     "res": 1,
+     "gems": 20,
+     "medal": 5,
+     "bag": [
+      "chest"
+     ]
+    }
+   },
+   {
+    "at": 1150,
+    "name": "Bạc",
+    "c": "#c8d4e4",
+    "reward": {
+     "res": 1.5,
+     "gems": 40,
+     "medal": 10,
+     "bag": [
+      "chest",
+      "sp60"
+     ]
+    }
+   },
+   {
+    "at": 1300,
+    "name": "Vàng",
+    "c": "#ffcf4a",
+    "reward": {
+     "res": 2,
+     "gems": 70,
+     "medal": 16,
+     "bag": [
+      "chest2"
+     ]
+    }
+   },
+   {
+    "at": 1500,
+    "name": "Bạch Kim",
+    "c": "#7affe0",
+    "reward": {
+     "res": 3,
+     "gems": 110,
+     "medal": 24,
+     "bag": [
+      "chest2",
+      "sp60"
+     ]
+    }
+   },
+   {
+    "at": 1700,
+    "name": "Kim Cương",
+    "c": "#6ac8ff",
+    "reward": {
+     "res": 4,
+     "gems": 160,
+     "medal": 34,
+     "bag": [
+      "chest2",
+      "chest2"
+     ]
+    }
+   },
+   {
+    "at": 1950,
+    "name": "Huyền Thoại",
+    "c": "#ff7a3a",
+    "reward": {
+     "res": 5,
+     "gems": 240,
+     "medal": 50,
+     "bag": [
+      "chest2",
+      "chest2"
+     ],
+     "gear": true
+    }
+   }
+  ],
+  "daily": {
+   "win": {
+    "res": 0.12,
+    "medal": 1
+   }
+  }
  },
  "hunt": {
   "unlock": 3,

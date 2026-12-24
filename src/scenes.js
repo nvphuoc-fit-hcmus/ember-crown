@@ -712,6 +712,7 @@
       for (let i = 0; i < n; i++) {
         const [ox, oy] = offs[i];
         const sp = this.add.image((side === 'A' ? 1 : -1) * ox * h * 0.6, oy * h * 0.45, src[s.id].img).setOrigin(0.5, 0.92);
+        if (src[s.id].rival) sp.setFlipX(true);
         if (src[s.id].tint) { sp.baseTint = parseInt(src[s.id].tint); sp.setTint(sp.baseTint); }
         if ((src[s.id].tier || 1) >= 3) sp.tierGlow = true;
         sp.setScale(h / sp.height * (isBoss ? 1 : 0.95 + Math.random() * 0.1)); Rig.attach(sp, src[s.id].img, { q: isBoss ? 16 : 9 });

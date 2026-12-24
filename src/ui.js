@@ -397,6 +397,7 @@
       const rsp = p.querySelector('#btn-rspeed'); if (rsp) rsp.onclick = () => { const r = G.speedResearch(); if (!r.ok) UI.toast(r.msg, true); else UI.rerender(); };
       // anh hùng
       p.querySelectorAll('[data-hero]').forEach(c => c.onclick = () => { snd('click'); st.hero = c.dataset.hero; UI.rerender(); });
+      { const su = p.querySelector('#star-up'); if (su) su.onclick = () => { const r = G.starUp(st.hero); if (!r.ok) UI.toast(r.msg, true); }; }
       p.querySelectorAll('[data-equip]').forEach(c => c.onclick = e => { if (e.target.dataset.salv) return; snd('click'); G.equip(st.hero, c.dataset.equip); UI.rerender(); });
       p.querySelectorAll('[data-unequip]').forEach(c => c.onclick = () => { if (!c.dataset.unequip) return; snd('click'); G.unequip(st.hero, c.dataset.unequip); UI.rerender(); });
       p.querySelectorAll('[data-salv]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = G.salvage(b.dataset.salv); if (g) { snd('coin'); UI.toast(`Phân giải được 🪙 ${fmt(g)}`); } UI.rerender(); });
@@ -548,10 +549,11 @@
       if (el._h !== html) { el._h = html; el.innerHTML = html; }
     },
     // ---------- sự kiện ngày / tuần ----------
-    gotHtml(got) { const p = [resHtml(got)]; if (got.tok) { const h = G.holInfo && G.holInfo(); p.push(`${h ? h.h.icon : '🎁'} +${got.tok}`); } if (got.frame) p.push('🖼️ ' + (D.frames.find(f => f.id === got.frame) || {}).name); if (got.perk === 'builder') p.push('🔨 +1 thợ xây'); if (got.bag && got.bag.length) { const c = {}; got.bag.forEach(b => { c[b] = (c[b] || 0) + 1; }); p.push(Object.keys(c).map(b => UI.itemImg(b, 22) + (c[b] > 1 ? '×' + c[b] : '')).join(' ')); } if (got.item) p.push('🎁 ' + esc(got.item.name)); if (got.vip) p.push(`👑 +${got.vip} VIP`); if (got.gems) p.push(`💎 ${got.gems}`); return p.filter(Boolean).join(' + '); },
+    gotHtml(got) { const p = [resHtml(got)]; if (got.tok) { const h = G.holInfo && G.holInfo(); p.push(`${h ? h.h.icon : '🎁'} +${got.tok}`); } if (got.medal) p.push(`🎖️ +${got.medal}`); if (got.frame) p.push('🖼️ ' + (D.frames.find(f => f.id === got.frame) || {}).name); if (got.perk === 'builder') p.push('🔨 +1 thợ xây'); if (got.bag && got.bag.length) { const c = {}; got.bag.forEach(b => { c[b] = (c[b] || 0) + 1; }); p.push(Object.keys(c).map(b => UI.itemImg(b, 22) + (c[b] > 1 ? '×' + c[b] : '')).join(' ')); } if (got.item) p.push('🎁 ' + esc(got.item.name)); if (got.vip) p.push(`👑 +${got.vip} VIP`); if (got.gems) p.push(`💎 ${got.gems}`); return p.filter(Boolean).join(' + '); },
     // thưởng dạng hình: ô vật phẩm + số lượng, dùng cho mọi sự kiện và gói
     rewIcons(spec, mult = 1, sz = 40) {
       const o = [], c = {}; if (spec.gems) o.push(`<span class="ric gem"><i style="font-size:${sz * .62}px">💎</i><b>${fmt(spec.gems)}</b></span>`);
+      if (spec.medal) o.push(`<span class="ric med" title="Huân Chương"><img src="${IMG('i_medal')}" style="width:${sz}px;height:${sz}px"><b>${spec.medal}</b></span>`);
       (spec.bag || []).forEach(b => { c[b] = (c[b] || 0) + 1; }); for (const b in c) o.push(`<span class="ric" title="${esc(D.consumables[b].name)}">${UI.itemImg(b, sz)}<b>×${c[b]}</b></span>`);
       if (spec.gear) o.push(`<span class="ric epic"><i style="font-size:${sz * .62}px">🗡️</i><b>Sử thi</b></span>`); if (spec.frame) { const f = D.frames.find(x => x.id === spec.frame); o.push(`<span class="ric"><i class="fr-sw" style="width:${sz * .7}px;height:${sz * .7}px;background:${f.css}"></i><b>Khung</b></span>`); }
       if (spec.tok) { const h = G.holInfo(); if (h) o.push(`<span class="ric"><img src="${IMG(h.h.tok)}" style="width:${sz}px;height:${sz}px"><b>${spec.tok}</b></span>`); }
@@ -740,8 +742,8 @@
       const ri = G.recruitInfo(st.hero);
       const busy = own && G.heroBusy(st.hero);
       return `<div class="cards heroes">${cards}</div>
-        <div class="row stage" style="margin-top:12px"><div class="stg ${own ? '' : 'dim'}"><div class="rays"></div>${Rig.html(h.img, '', 3000)}<span class="hbt-lv">${own ? lv : '🔒'}</span></div><div style="flex:1;min-width:0">
-          <b style="font-size:17px">${h.name}</b> <span class="tag">${h.title}</span>
+        <div class="row stage" style="margin-top:12px"><div class="stg ${own ? '' : 'dim'}"><div class="rays"></div>${Rig.html(h.img, '', 3000)}<span class="hbt-lv">${own ? lv : '🔒'}</span>${own && G.starOf(st.hero) ? `<span class="stg-st">${'★'.repeat(G.starOf(st.hero))}</span>` : ''}</div><div style="flex:1;min-width:0">
+          <b style="font-size:17px">${h.name}</b> <span class="tag">${h.title}</span>${own ? Glory.starHtml(st.hero) : ''}
           <div class="sub" style="margin:4px 0">${h.lore}</div>
           <div class="kv"><span>Kỹ năng</span><span><b>${h.skill.name}</b>: ${h.skill.desc.replace('{a}', a).replace('{b}', bb)}</span>
           ${h.active ? `<span>Tuyệt kỹ</span><span><b style="color:#ffb35a">${h.active.name}</b>: ${h.active.desc.replace('{v}', h.active.type === 'shield' ? Math.round(Math.min(D.combat.shieldCap, h.active.base + h.active.per * (lv - 1)) * 100) : fmt(h.active.base + h.active.per * (lv - 1)))}</span>` : ''}

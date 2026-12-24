@@ -720,9 +720,9 @@
     },
     // trang bị + vật phẩm buff đang chạy tại thời điểm giao chiến
     // các móc của Săn Quái Thú (src/hunt.js ghi đè)
-    weekGoals(w) { return w.goals.map(g => Math.round(g * (1 + D.events.weeklyScale * ((this.s.b.castle || 1) - 1)))); }, liveTick() { }, passXp() { }, huntTarget() { return null; }, huntCheck() { return null; }, huntDepart() { }, huntStep() { return false; }, huntTick() { }, sealBuffs() { return []; }, addStam() { },
+    weekGoals(w) { return w.goals.map(g => Math.round(g * (1 + D.events.weeklyScale * ((this.s.b.castle || 1) - 1)))); }, liveTick() { }, passXp() { }, starBuffs() { return []; }, huntTarget() { return null; }, huntCheck() { return null; }, huntDepart() { }, huntStep() { return false; }, huntTick() { }, sealBuffs() { return []; }, addStam() { },
     battleBuffs(hid, at) {
-      const out = this.gearBuffs(hid).concat(this.sealBuffs());
+      const out = this.gearBuffs(hid).concat(this.sealBuffs(), this.starBuffs(hid));
       for (const st of ['atk', 'def', 'hp']) { const v = F.buff(st, at); if (v) out.push({ cls: 'all', stat: st, v, src: 'item' }); }
       for (const st of ['atk', 'def', 'hp']) { const v = F.vipVal(st); if (v) out.push({ cls: 'all', stat: st, v, src: 'vip' }); }
       return out;
