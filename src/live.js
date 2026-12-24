@@ -81,6 +81,7 @@
     give(spec, mult = 1) {
       const got = this.evReward({ res: spec.res || 0, bag: spec.bag, gear: spec.gear }, mult);
       if (spec.gems) { this.s.gems += spec.gems; got.gems = spec.gems; }
+      if (spec.medal) { this.s.medals = (this.s.medals || 0) + spec.medal; got.medal = spec.medal; }
       if (spec.xp) { this.passXp(spec.xp); got.xp = spec.xp; }
       if (spec.tok && this.s.live && this.s.live.hol) { this.s.live.hol.cur += spec.tok; got.tok = spec.tok; }
       if (spec.frame) { const p = this.profile(); p.owned = p.owned || {}; p.owned[spec.frame] = 1; got.frame = spec.frame; }

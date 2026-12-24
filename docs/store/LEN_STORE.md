@@ -9,7 +9,9 @@ Cập nhật 24/12/2026. Quy định của hai store hay đổi: kiểm lại tr
 | Dự án Android + iOS (Capacitor 8, `mobile/`) | Có. Android nhắm API 36 |
 | Chạy không cần mạng | Có. Phaser, phông chữ, hình, âm thanh đều nằm trong app |
 | Nút Back, rung, nhắc việc xong, dừng nhạc khi rời app | Có. Nút Back đã thử trên máy Android 16 ảo; rung, thông báo **chưa thử trên máy thật** |
-| Icon, màn chờ, ảnh bìa Play 1024×500 | Có (`mobile/resources/`) |
+| Icon, màn chờ, ảnh bìa Play 1024×500 | Có (`mobile/resources/`, bản mới `docs/store/shots/bia_1024x500.png`) |
+| Ảnh giới thiệu | Có 6 ảnh Android 1080×2400 và 6 ảnh iOS 1290×2796 (`docs/store/shots/`), chụp từ game thật; chụp lại bằng `python3 tools/store_shots.py` |
+| Cửa hàng trong game | Đủ gói, giá, giới hạn chi tiêu, lịch sử, chống phát trùng. **Bản app đang ẩn mọi gói trả tiền** cho tới khi nối thanh toán thật |
 | Build tự động | GitHub → Actions → "App Android & iOS" |
 | Ẩn nạp mô phỏng, xóa tài khoản trong app, công bố tỉ lệ vòng quay | Có |
 
@@ -43,6 +45,6 @@ Cập nhật 24/12/2026. Quy định của hai store hay đổi: kiểm lại tr
 - [ ] Đưa `privacy.html` lên một địa chỉ công khai, điền email liên hệ.
 - [ ] Khai mẫu an toàn dữ liệu: không thu thập, không chia sẻ.
 - [ ] Xếp hạng tuổi: có đánh nhau giả tưởng, có vòng quay may mắn bằng tiền trong game (không mua được bằng tiền thật).
-- [ ] Nếu sau này bán kim cương thật: bắt buộc dùng Google Play Billing / Apple In-App Purchase, có máy chủ xác thực, và công bố tỉ lệ trước khi mua. Hiện **chưa làm** phần này.
+- [ ] Nếu sau này bán kim cương thật: bắt buộc dùng Google Play Billing / Apple In-App Purchase, có máy chủ xác thực, và công bố tỉ lệ trước khi mua. Khung nối đã có: `Store.setProvider(...)` trong `src/store.js`, mã gói nằm ở `tools/live_data.py`. **Chưa làm:** plugin thanh toán, máy chủ xác minh giao dịch, tạo sản phẩm trên hai store.
 
 Nguồn: capacitorjs.com/docs · support.google.com/googleplay/android-developer/answer/14151465 · developer.apple.com/app-store/review/guidelines

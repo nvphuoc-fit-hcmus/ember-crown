@@ -47,6 +47,7 @@
       document.addEventListener('pointerup', () => { UI.dragging = false; });
       G.on('toast', m => UI.toast(m));
       G.on('built', (q, off) => { if (!off) { snd('complete'); UI.toast(`🏗️ ${D.buildings[q.id].name} đã lên cấp ${q.to}!`); } UI.soft();
+        if (q.to === 1 && !off && UI.cur && UI.cur.bid === q.id && ['tavern', 'barracks', 'market', 'forge'].includes(q.id)) UI.openBuilding(q.id);   // vừa xây xong: chuyển thẳng sang tab dùng được
         const ti = q.id === 'barracks' ? D.troopTier.unlock.indexOf(q.to) : -1; if (ti > 0) setTimeout(() => UI.tierUp(ti + 1), off ? 400 : 900); });
       G.on('trained', (t, off) => { if (!off) { snd('train'); UI.toast(`⚔️ ${t.n} ${D.troops[t.id].name} đã sẵn sàng!`); } UI.soft(); });
       G.on('castleUp', (c, off) => {
@@ -103,7 +104,7 @@
     },
 
     show(mode) {
-      UI.mode = mode;
+      UI.mode = mode; if (mode !== 'battle' && UI._tq && UI._tq.length) { const q = UI._tq.slice(-4); UI._tq = []; q.forEach((t, i) => setTimeout(() => UI.toast(t), 500 + i * 900)); }
       $('#ui').classList.remove('hidden');
       const battle = mode === 'battle';
       ['#hud', '#quest', '#status', '#nav'].forEach(s => $(s).classList.toggle('hidden', battle));
@@ -138,6 +139,8 @@
       }
     },
     toast(html, err) {
+      // đang xem trận: gom thông báo lại, về thành/bản đồ mới hiện để không che quân
+      if (UI.mode === 'battle' && !err) { (UI._tq = UI._tq || []).push(html); return; }
       const d = document.createElement('div');
       d.className = 'toast' + (err ? ' err' : ''); d.innerHTML = html;
       $('#toasts').appendChild(d);
@@ -298,7 +301,7 @@
       snd('click');
       const st = Object.assign({ tab: tab || (bid === 'barracks' && G.s.b.barracks ? 'train' : bid === 'tavern' && G.s.b.tavern ? 'heroes' : bid === 'market' && G.s.b.market ? 'trade' : bid === 'forge' && G.s.b.forge ? 'fuse' : 'up'), troop: 'infantry', n: 0, hero: 'aldric', from: 'wood', to: 'food', amt: 0 }, extra || {});
       UI.open(() => UI.buildingHtml(bid, st));
-      UI.cur.bind = p => UI.bindBuilding(p, bid, st);
+      UI.cur.bind = p => UI.bindBuilding(p, bid, st); UI.cur.bid = bid;
       UI.rerender();
     },
     effectLine(bid, L, to) {
@@ -397,6 +400,7 @@
       const rsp = p.querySelector('#btn-rspeed'); if (rsp) rsp.onclick = () => { const r = G.speedResearch(); if (!r.ok) UI.toast(r.msg, true); else UI.rerender(); };
       // anh hùng
       p.querySelectorAll('[data-hero]').forEach(c => c.onclick = () => { snd('click'); st.hero = c.dataset.hero; UI.rerender(); });
+      { const su = p.querySelector('#star-up'); if (su) su.onclick = () => { const r = G.starUp(st.hero); if (!r.ok) UI.toast(r.msg, true); }; }
       p.querySelectorAll('[data-equip]').forEach(c => c.onclick = e => { if (e.target.dataset.salv) return; snd('click'); G.equip(st.hero, c.dataset.equip); UI.rerender(); });
       p.querySelectorAll('[data-unequip]').forEach(c => c.onclick = () => { if (!c.dataset.unequip) return; snd('click'); G.unequip(st.hero, c.dataset.unequip); UI.rerender(); });
       p.querySelectorAll('[data-salv]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = G.salvage(b.dataset.salv); if (g) { snd('coin'); UI.toast(`Phân giải được 🪙 ${fmt(g)}`); } UI.rerender(); });
@@ -548,10 +552,11 @@
       if (el._h !== html) { el._h = html; el.innerHTML = html; }
     },
     // ---------- sự kiện ngày / tuần ----------
-    gotHtml(got) { const p = [resHtml(got)]; if (got.tok) { const h = G.holInfo && G.holInfo(); p.push(`${h ? h.h.icon : '🎁'} +${got.tok}`); } if (got.frame) p.push('🖼️ ' + (D.frames.find(f => f.id === got.frame) || {}).name); if (got.perk === 'builder') p.push('🔨 +1 thợ xây'); if (got.bag && got.bag.length) { const c = {}; got.bag.forEach(b => { c[b] = (c[b] || 0) + 1; }); p.push(Object.keys(c).map(b => UI.itemImg(b, 22) + (c[b] > 1 ? '×' + c[b] : '')).join(' ')); } if (got.item) p.push('🎁 ' + esc(got.item.name)); if (got.vip) p.push(`👑 +${got.vip} VIP`); if (got.gems) p.push(`💎 ${got.gems}`); return p.filter(Boolean).join(' + '); },
+    gotHtml(got) { const p = [resHtml(got)]; if (got.tok) { const h = G.holInfo && G.holInfo(); p.push(`${h ? h.h.icon : '🎁'} +${got.tok}`); } if (got.medal) p.push(`🎖️ +${got.medal}`); if (got.frame) p.push('🖼️ ' + (D.frames.find(f => f.id === got.frame) || {}).name); if (got.perk === 'builder') p.push('🔨 +1 thợ xây'); if (got.bag && got.bag.length) { const c = {}; got.bag.forEach(b => { c[b] = (c[b] || 0) + 1; }); p.push(Object.keys(c).map(b => UI.itemImg(b, 22) + (c[b] > 1 ? '×' + c[b] : '')).join(' ')); } if (got.item) p.push('🎁 ' + esc(got.item.name)); if (got.vip) p.push(`👑 +${got.vip} VIP`); if (got.gems) p.push(`💎 ${got.gems}`); return p.filter(Boolean).join(' + '); },
     // thưởng dạng hình: ô vật phẩm + số lượng, dùng cho mọi sự kiện và gói
     rewIcons(spec, mult = 1, sz = 40) {
       const o = [], c = {}; if (spec.gems) o.push(`<span class="ric gem"><i style="font-size:${sz * .62}px">💎</i><b>${fmt(spec.gems)}</b></span>`);
+      if (spec.medal) o.push(`<span class="ric med" title="Huân Chương"><img src="${IMG('i_medal')}" style="width:${sz}px;height:${sz}px"><b>${spec.medal}</b></span>`);
       (spec.bag || []).forEach(b => { c[b] = (c[b] || 0) + 1; }); for (const b in c) o.push(`<span class="ric" title="${esc(D.consumables[b].name)}">${UI.itemImg(b, sz)}<b>×${c[b]}</b></span>`);
       if (spec.gear) o.push(`<span class="ric epic"><i style="font-size:${sz * .62}px">🗡️</i><b>Sử thi</b></span>`); if (spec.frame) { const f = D.frames.find(x => x.id === spec.frame); o.push(`<span class="ric"><i class="fr-sw" style="width:${sz * .7}px;height:${sz * .7}px;background:${f.css}"></i><b>Khung</b></span>`); }
       if (spec.tok) { const h = G.holInfo(); if (h) o.push(`<span class="ric"><img src="${IMG(h.h.tok)}" style="width:${sz}px;height:${sz}px"><b>${spec.tok}</b></span>`); }
@@ -563,6 +568,7 @@
       return `<span class="cost" style="font-size:12px">${resHtml(r)}</span>${(spec.bag || []).map(b => UI.itemImg(b, 24)).join('')}${spec.gear ? ' 🎁' : ''}`;
     },
     openEvents(tab) {
+      UI.tipDone(tab === 'holiday' ? 'hol' : 'ev');
       const st = { tab: tab || (window.LiveUI && G.liveOn() ? 'hub' : G.loginReady() ? 'login' : 'daily') }; UI._evst = st;
       UI.open(() => {
         const s = G.s; if (!s.ev || !s.ev.daily) return '<h3>Sự kiện</h3><div class="sub">Mở sau khi hoàn thành 2 nhiệm vụ đầu.</div>';
@@ -740,15 +746,14 @@
       const ri = G.recruitInfo(st.hero);
       const busy = own && G.heroBusy(st.hero);
       return `<div class="cards heroes">${cards}</div>
-        <div class="row stage" style="margin-top:12px"><div class="stg ${own ? '' : 'dim'}"><div class="rays"></div>${Rig.html(h.img, '', 3000)}<span class="hbt-lv">${own ? lv : '🔒'}</span></div><div style="flex:1;min-width:0">
-          <b style="font-size:17px">${h.name}</b> <span class="tag">${h.title}</span>
+        <div class="row stage" style="margin-top:12px"><div class="stg ${own ? '' : 'dim'}"><div class="rays"></div>${Rig.html(h.img, '', 3000)}<span class="hbt-lv">${own ? lv : '🔒'}</span>${own && G.starOf(st.hero) ? `<span class="stg-st">${'★'.repeat(G.starOf(st.hero))}</span>` : ''}${own ? '' : `<div class="stg-b"><button class="btn ${ri.reason ? 'off' : 'pulse'}" id="btn-recruit">Chiêu mộ 🪙 ${fmt(h.cost.gold)}</button>${ri.reason ? `<span class="warn">${ri.reason}</span>` : ''}</div>`}</div><div style="flex:1;min-width:0">
+          <b style="font-size:17px">${h.name}</b> <span class="tag">${h.title}</span>${own ? Glory.starHtml(st.hero) : ''}
           <div class="sub" style="margin:4px 0">${h.lore}</div>
           <div class="kv"><span>Kỹ năng</span><span><b>${h.skill.name}</b>: ${h.skill.desc.replace('{a}', a).replace('{b}', bb)}</span>
           ${h.active ? `<span>Tuyệt kỹ</span><span><b style="color:#ffb35a">${h.active.name}</b>: ${h.active.desc.replace('{v}', h.active.type === 'shield' ? Math.round(Math.min(D.combat.shieldCap, h.active.base + h.active.per * (lv - 1)) * 100) : fmt(h.active.base + h.active.per * (lv - 1)))}</span>` : ''}
           <span>Sức chứa</span><span>+${D.heroXp.marchPerLevel * lv} quân khi dẫn đầu</span>
           ${own ? `<span>Kinh nghiệm</span><span>${lv >= D.heroXp.max ? 'Tối đa' : `${fmt(own.xp)} / ${fmt(F.xpNeed(lv))}`}${lv >= F.heroCap() && lv < D.heroXp.max ? ' · <span class="warn">nâng Sảnh để lên cấp</span>' : ''}<div class="xp"><i style="width:${lv >= D.heroXp.max ? 100 : Math.min(100, own.xp / F.xpNeed(lv) * 100)}%"></i></div></span>
           <span>Trạng thái</span><span>${busy ? '🚩 Đang xuất chinh' : '🏰 Trong thành'}</span>` : ''}</div>
-          ${own ? '' : `<div class="actions"><button class="btn ${ri.reason ? 'off' : ''}" id="btn-recruit">Chiêu mộ 🪙 ${fmt(h.cost.gold)}</button>${ri.reason ? `<span class="warn">${ri.reason}</span>` : ''}</div>`}
         </div></div>${own ? UI.gearHtml(st.hero) : ''}`;
     },
 
@@ -1071,7 +1076,7 @@
     sideInfo(rep, side) {
       if (side === 'A') {
         const h = rep.hero && D.heroes[rep.hero];
-        return { name: rep.kind === 'raid' ? 'Quân thủ Emberhold' : 'Quân Emberhold', sub: h ? `${h.name} · Cấp ${rep.heroLv}` : 'Không anh hùng', img: h ? h.img : D.troops[Object.keys(rep.army)[0]]?.img };
+        return { name: rep.kind === 'raid' ? 'Quân thủ thành' : 'Emberhold', sub: h ? `${h.name} · Cấp ${rep.heroLv}` : 'Không anh hùng', img: h ? h.img : D.troops[Object.keys(rep.army)[0]]?.img };
       }
       const ids = Object.keys(rep.enemy), boss = ids.find(k => D.enemies[k].cls === 'boss'), top = boss || ids.sort((a, b) => rep.enemy[b] - rep.enemy[a])[0];
       return { name: rep.name.replace('Đột kích: ', ''), sub: rep.level ? `Cấp ${rep.level}` : (boss ? D.enemies[boss].name : ''), img: D.enemies[top].img };
@@ -1167,7 +1172,7 @@
         <div class="kv"><span>Âm thanh</span><span><button class="btn sm" id="m-mute">${G.s.muted ? 'Bật âm thanh' : 'Tắt âm thanh'}</button></span>
         <span>Nhạc nền</span><span class="slider" style="margin:0"><input id="v-music" type="range" min="0" max="100" value="${Math.round(Snd.vol().music * 100)}"><span class="n" id="v-music-n">${Math.round(Snd.vol().music * 100)}%</span></span>
         <span>Hiệu ứng</span><span class="slider" style="margin:0"><input id="v-sfx" type="range" min="0" max="100" value="${Math.round(Snd.vol().sfx * 100)}"><span class="n" id="v-sfx-n">${Math.round(Snd.vol().sfx * 100)}%</span></span>
-        <span>Hình ảnh</span><span class="tabs" style="margin:0">${[['high', 'Nét nhất'], ['mid', 'Vừa'], ['low', 'Tiết kiệm pin']].map(([k, n]) => `<button class="tab ${(localStorage.getItem('ec_gfx') || 'high') === k ? 'on' : ''}" data-gfx="${k}">${n}</button>`).join('')}</span>
+        <span>Hình ảnh</span><span class="tabs" style="margin:0">${[['high', 'Nét nhất'], ['mid', 'Vừa'], ['low', 'Tiết kiệm']].map(([k, n]) => `<button class="tab ${(localStorage.getItem('ec_gfx') || 'high') === k ? 'on' : ''}" data-gfx="${k}">${n}</button>`).join('')}</span>
         <span>Rung màn hình</span><span><button class="btn sm ghost" id="m-shake">${G.s.lessShake ? 'Nhẹ' : 'Đầy đủ'}</button></span>
         ${window.EC_NATIVE && EC_NATIVE.on ? `<span>Nhắc việc xong</span><span><button class="btn sm ghost" id="m-noti">${G.s.notify ? 'Bật' : 'Tắt'}</button></span>` : ''}
         ${Acct.current() ? `<span>Tài khoản</span><span><button class="btn sm red" id="m-del">Xóa tài khoản ${esc(Acct.display())}</button></span>` : ''}
@@ -1218,16 +1223,29 @@
       if (tg.startsWith('map:') && UI.mode === 'world' && Scenes.world) return Scenes.world.screenRectOfCamp1();
       return null;
     },
+    // mẹo hiện một lần khi tính năng vừa mở; mở đúng bảng hoặc bấm "ẩn" là xong
+    TIPS: [
+      { id: 'ev', el: '#btn-ev', say: 'Trung Tâm Sự Kiện đã mở! Cứ 4 giờ có một cuộc đua mới, làm việc thường ngày cũng có rương.', when: () => G.liveOn && G.liveOn() },
+      { id: 'exp', el: '#lbar [data-l="exp"]', say: 'Đội anh hùng có thể tự viễn chinh. Rương quà đầy dần cả khi Điện hạ nghỉ ngơi.', when: () => G.expOpen && G.expOpen() },
+      { id: 'hol', el: '#lbar [data-l="hol"]', say: 'Lễ hội đang diễn ra! Đổi vật phẩm lễ lấy quà và khung độc quyền trước khi khép lại.', when: () => G.liveOn && G.liveOn() && G.holInfo() && G.s.live.hol.cur >= 40 },
+    ],
+    tipDone(id) { G.s.tips = G.s.tips || {}; if (!G.s.tips[id]) { G.s.tips[id] = 1; G.save(); } },
     updateTut() {
       const el = $('#tut'), q = G.questDef();
-      let say, rect = null;
+      let say, rect = null, tip = null;
       // mẹo thu hoạch (một lần)
       const hv = !G.s.tipHarvest && UI.mode === 'city' && !UI.isOpen() && Scenes.city && G.prodIds().find(b => Scenes.city.bubbleRect(b));
       if (hv) { say = 'Tài nguyên đã tích trên công trình! Chạm vào bong bóng để thu hoạch về kho.'; rect = Scenes.city.bubbleRect(hv); }
-      else if (!q || !q.tutorial || UI.mode === 'battle' || UI.tutHidden[q.id]) { el.classList.add('hidden'); return; }
-      else if (G.s.questClaim) { say = 'Làm tốt lắm, thưa Điện hạ! Hãy nhận thưởng nhiệm vụ ở góc trái.'; rect = UI.targetRect('btn:claim'); }
+      else if (!q || !q.tutorial || UI.mode === 'battle' || UI.tutHidden[q.id]) {
+        const tp = UI.mode !== 'battle' && !UI.isOpen() && !document.querySelector('#reveal') && UI.TIPS.find(t => !(G.s.tips || {})[t.id] && t.when()), e = tp && document.querySelector(tp.el);
+        if (!e || !e.offsetParent) { el.classList.add('hidden'); UI._tk = null; return; }
+        tip = tp; say = tp.say; const z = e.getBoundingClientRect(); rect = { x: z.left, y: z.top, w: z.width, h: z.height };
+      }
+      else if (G.s.questClaim) { say = 'Làm tốt lắm, thưa Điện hạ! Hãy nhận thưởng nhiệm vụ ở góc trái.'; rect = UI.targetRect('btn:claim');
+        if (UI.isOpen()) { const x = $('#modal .panel > .x'), z = x && x.getBoundingClientRect(); if (z) { say = 'Làm tốt lắm! Đóng bảng này rồi nhận thưởng nhiệm vụ.'; rect = { x: z.left, y: z.top, w: z.width, h: z.height }; } } }
       else {
         const steps = q.tutorial.slice();
+        if (q.goal.type === 'hero' && !G.s.b.tavern) steps.push({ target: 'btn:upgrade', say: 'Nhấn Xây dựng.' });
         if (q.goal.type === 'hero') steps.push({ target: 'btn:recruit', say: 'Chọn Hiệp Sĩ Aldric rồi nhấn Chiêu mộ.' });
         if (q.goal.type === 'building' || q.goal.type === 'hero') steps.push({ target: 'btn:speed', say: 'Còn dưới 15 giây, Điện hạ được hoàn thành ngay miễn phí!' });
         if (q.goal.type === 'camp') steps.push({ target: 'btn:act', say: 'Nhấn Tấn công.' }, { target: 'btn:go', say: 'Chọn quân và anh hùng rồi nhấn Hành quân!' });
@@ -1235,28 +1253,39 @@
         for (const st of steps) { const r = UI.targetRect(st.target); if (r) { pick = st; rect = r; } }
         if (q.goal.type === 'camp' && G.s.marches.some(m => m.kind === 'camp')) { pick = { say: 'Quân ta đang hành quân. Trận đánh sẽ tự bắt đầu khi tới nơi!' }; rect = null; }
         if (q.goal.type === 'building' && G.s.queue.some(x => x.id === q.goal.id) && !rect) { pick = { say: 'Thợ đang thi công. Khi còn dưới 15 giây, nút "Miễn phí" sẽ hiện ở góc dưới bên trái.' }; }
-        if (q.goal.type === 'train' && G.s.train && !rect) { pick = { say: 'Binh sĩ đang được huấn luyện. Chờ một chút nhé!' }; }
+        if (q.goal.type === 'train' && G.s.train) {   // đang luyện: chỉ vào nút hoàn thành miễn phí nếu có, không thì bảo chờ
+          const f = [...document.querySelectorAll('#btn-tspeed.green,#status [data-st]')].find(e => e.offsetParent && (!UI.isOpen() || e.closest('#modal'))), z = f && f.getBoundingClientRect();
+          pick = { say: z ? 'Còn dưới 15 giây, Điện hạ được hoàn thành ngay miễn phí!' : 'Binh sĩ đang được huấn luyện. Chờ một chút nhé!' }; rect = z ? { x: z.left, y: z.top, w: z.width, h: z.height } : null;
+        }
         say = pick.say;
       }
+      // mục tiêu nằm dưới mép bảng → cuộn bảng tới
+      if (rect && UI.isOpen()) { const p = $('#modal .panel'), z = p && p.getBoundingClientRect(); if (z && p.scrollHeight > p.clientHeight) { const d = rect.y + rect.h + 14 - z.bottom, up = z.top + 60 - rect.y; const s0 = p.scrollTop; if (d > 0) p.scrollTop += d; else if (up > 0 && p.scrollTop > 0) p.scrollTop -= up; rect = Object.assign({}, rect, { y: rect.y - (p.scrollTop - s0) }); } }
       // mục tiêu nằm ngoài màn hình -> đưa camera tới
       if (rect && !UI.isOpen() && (rect.x < 0 || rect.y < 60 || rect.x + rect.w > innerWidth || rect.y + rect.h > innerHeight - 150)) {
         const fk = (q ? q.id : '') + (G.s.questClaim ? 'c' : '') + say;
-        if (UI._focusKey !== fk) {
-          UI._focusKey = fk;
+        if (UI._focusKey !== fk || Date.now() - UI._focusAt > 2200) {   // chưa vào tầm nhìn thì lia lại
+          UI._focusKey = fk; UI._focusAt = Date.now();
           const st = ((q && q.tutorial) || []).find(x => x.say === say);
           if (st && st.target.startsWith('plot:') && Scenes.city) Scenes.city.focus(st.target.slice(5));
           if (st && st.target.startsWith('map:') && Scenes.world) Scenes.world.focusCamp1();
         }
       }
+      // mục tiêu còn ngoài màn hoặc nằm dưới thanh trên cùng: chưa vẽ khung, tránh chỉ nhầm chỗ
+      if (rect && !UI.isOpen() && !(G.s.questClaim && !hv)) { const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2; if (cx < 8 || cx > innerWidth - 8 || cy < 52 || cy > innerHeight - 8) rect = null; }
       const key = say + (rect ? Math.round(rect.x) + ',' + Math.round(rect.y) + ',' + Math.round(rect.w) : '');
       el.classList.remove('hidden');
       if (UI._tk === key) return; UI._tk = key;
       el.innerHTML = `<div class="bubble">${Rig.html('h_maren', 'mrn')}<div class="say"><button class="skip" id="tut-skip">ẩn</button><b>Cố vấn Maren</b>${esc(say)}</div></div>
         ${rect ? `<div class="ring" style="left:${rect.x - 6}px;top:${rect.y - 6}px;width:${rect.w + 12}px;height:${rect.h + 12}px"></div>
         <svg class="arrow" viewBox="0 0 54 54" style="left:${rect.x + rect.w / 2}px;top:${rect.y - 4}px"><path d="M27 52 L6 26 H18 V3 H36 V26 H48 Z" fill="#ffd06a" stroke="#7a3e0a" stroke-width="3" stroke-linejoin="round"/></svg>` : ''}`;
-      const sk = $('#tut-skip'); if (sk) sk.onclick = () => { if (hv) G.s.tipHarvest = 1; else UI.tutHidden[q.id] = true; UI.updateTut(); };
+      const sk = $('#tut-skip'); if (sk) sk.onclick = () => { if (hv) G.s.tipHarvest = 1; else if (tip) UI.tipDone(tip.id); else UI.tutHidden[q.id] = true; UI.updateTut(); };
       // khi modal mở, bong bóng thoại không che nút ở cuối bảng
       const b = el.querySelector('.bubble'); if (b && UI.isOpen()) { b.style.bottom = 'auto'; b.style.top = 'calc(env(safe-area-inset-top) + 8px)'; b.style.opacity = '.96'; }
+      else if (b && rect) {   // lời thoại đè lên chỗ cần bấm → dời lên trên hoặc xuống dưới khung sáng
+        const z = b.getBoundingClientRect(), hit = z.left < rect.x + rect.w + 6 && z.right > rect.x - 6 && z.top < rect.y + rect.h + 6 && z.bottom > rect.y - 62;
+        if (hit) { const up = rect.y - 66 - z.height; if (up > 60) { b.style.bottom = 'auto'; b.style.top = up + 'px'; } else { b.style.bottom = 'auto'; b.style.top = Math.min(innerHeight - z.height - 6, rect.y + rect.h + 14) + 'px'; } }
+      }
     },
   };
 })();

@@ -20,6 +20,7 @@ python3 tools/qa/ui_audit.py dt giua ev_hub       # một bảng; thêm SHOT=1 �
 python3 tools/qa_live.py desktop|mobile           # sự kiện, cửa hàng, viễn chinh
 python3 tools/qa/monkey.py dt giua 120 7          # 120 giây, hạt giống 7 → dựng lại được
 TZ=Asia/Ho_Chi_Minh node tools/qa/live_year.js    # tua 3 năm lịch + 400 ngày chơi giả
+python3 tools/qa/tutorial.py dt|ngang             # người mới chỉ bấm theo mũi tên
 python3 tools/qa/perf.py                          # hiệu năng + rò bộ nhớ
 python3 tools/qa/play.py dt giua "JS" WAIT:500 SHOT:/tmp/a.jpg   # soi nhanh một tình huống
 ```
@@ -49,3 +50,8 @@ Không số âm, NaN, lẻ ở tài nguyên/quân/túi/kim cương · hàng xây
 | V4-12 | Minor | UI | Khung lễ hiện "undefined" trong hồ sơ | Nhãn nguồn nhận |
 | V4-13 | Minor | UX | Chớp trắng toàn màn khi tung tuyệt kỹ | Trần 45%, 15% khi bật giảm rung |
 | V4-14 | Minor | UI | Số thợ rảnh chiếm nhiều ô, chìm dưới nút nhanh | Gộp một ô |
+| V4-15 | Major | UX | Hướng dẫn chỉ mãi vào nút "Luyện quân" đã khóa; không chỉ nút Xây Sảnh; nút Chiêu mộ nằm ngoài màn | Chỉ đúng nút đang bấm được, tự cuộn bảng, nút Chiêu mộ đặt trên sân khấu |
+| V4-16 | Major | UX | Màn ngang: khung sáng chỉ vào chỗ bị thanh trên che | Lia camera lại tới khi thấy mục tiêu |
+| V4-17 | Minor | UI | Ảnh công trình bị cắt chân trong bảng (điện thoại) | Ô lưới 100% |
+| V4-18 | Minor | UX | Thông báo che quân trong trận | Gom lại, hết trận mới hiện |
+| V4-19 | Minor | UI | Băng "GIAO CHIẾN!" bị cắt hai bên trên điện thoại | Thu cỡ chữ |

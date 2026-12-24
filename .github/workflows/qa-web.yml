@@ -21,6 +21,7 @@ jobs:
           - { name: Quét giao diện, cmd: 'python3 tools/qa/ui_audit.py nho,dt,ngang giua,cuoi' }
           - { name: Sự kiện và cửa hàng (máy tính), cmd: 'python3 tools/qa_live.py desktop' }
           - { name: Sự kiện và cửa hàng (điện thoại), cmd: 'python3 tools/qa_live.py mobile' }
+          - { name: Hướng dẫn người mới, cmd: 'python3 tools/qa/tutorial.py dt && python3 tools/qa/tutorial.py ngang' }
           - { name: Test khỉ, cmd: 'python3 tools/qa/monkey.py dt giua 90 11 && python3 tools/qa/monkey.py pc cuoi 90 12' }
           - { name: Rò bộ nhớ, cmd: 'python3 tools/qa/perf.py' }
     steps:

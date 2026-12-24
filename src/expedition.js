@@ -20,7 +20,7 @@
       const x = this.expState(); if (!this.expOpen() || x.st >= E.stages) return { ok: false, msg: 'Đã phá đảo Viễn Chinh' }; const t = this.expTeam(); if (!t.n) return { ok: false, msg: 'Cần có quân trong thành' };
       const g = this.expStage(x.st + 1), r = Combat.battle(D, { army: t.army, heroId: t.hero, heroLevel: this.s.heroes[t.hero].lv, enemyArmy: g.army, enemyMult: g.mult, research: this.s.research, extraBuffs: this.battleBuffs(t.hero) });
       const hp = S => S.reduce((a, q) => a + Math.max(0, q.count) * q.hp, 0) / Math.max(1, S.reduce((a, q) => a + q.start * q.hp, 0)), out = { ok: true, win: r.win, stage: g, a: hp(r.A), b: hp(r.B), hero: t.hero };
-      if (r.win) { this.expAccrue(); x.st = g.n; const bag = []; if (g.n % 10 === 0) bag.push(E.winBag[10]); else if (g.n % 5 === 0) bag.push(E.winBag[5]); else if (g.n % 3 === 0) bag.push(E.winBag[3]); out.got = this.give({ res: E.win.res, gems: g.boss ? E.bossGems : E.win.gems, bag }); this.expXp(g.xp); this.s.stats.expMax = x.st; this.save(); }
+      if (r.win) { this.expAccrue(); x.st = g.n; const bag = []; if (g.n % 10 === 0) bag.push(E.winBag[10]); else if (g.n % 5 === 0) bag.push(E.winBag[5]); else if (g.n % 3 === 0) bag.push(E.winBag[3]); out.got = this.give({ res: E.win.res, gems: g.boss ? E.bossGems : E.win.gems, medal: g.boss ? E.bossMedal : 0, bag }); this.expXp(g.xp); this.s.stats.expMax = x.st; this.save(); }
       return out;
     },
     expXp(v) { const hs = Object.keys(this.s.heroes); hs.forEach(h => this.addXp(h, Math.round(v / hs.length))); return v; },
@@ -52,10 +52,10 @@
   function strike(el) { el.querySelectorAll('.dh canvas').forEach((c, i) => { if (c._rs) setTimeout(() => { c._rs.a0 = performance.now(); }, i * 110); }); }
   function coin(el, n) { for (let i = 0; i < n; i++) { const c = document.createElement('i'); c.className = 'dcoin'; c.textContent = ['🪙', '🌾', '🪵', '💎'][i % 4]; c.style.setProperty('--x', (Math.random() * 90 - 45) + 'px'); c.style.animationDelay = i * 70 + 'ms'; el.appendChild(c); setTimeout(() => c.remove(), 1500); } }
   UI.openExp = function () {
-    if (!G.expOpen()) return UI.toast('Viễn Chinh mở sau nhiệm vụ 8', true); snd('click'); stop(); const st = { auto: false };
+    if (!G.expOpen()) return UI.toast('Viễn Chinh mở sau nhiệm vụ 8', true); snd('click'); UI.tipDone('exp'); stop(); const st = { auto: false };
     UI.open(() => {
       const x = G.expState(), done = x.st >= D.expedition.stages, g = G.expStage(Math.min(D.expedition.stages, x.st + 1)), h = G.expHours(), cap = G.expCap(), l = G.expLoot(h), qc = G.expQuickCost(), ch0 = g.ch * 10;
-      return `<h3>Viễn Chinh</h3><div class="dio" data-keep="dio${g.ch}" style="--h:${g.ch * 36}deg"><div class="dbg"></div><div class="dteam">${heroes().map((k, i) => `<div class="dh d${i}">${Rig.html(D.heroes[k].img)}</div>`).join('')}</div><div class="dfoe"></div><div class="dhp a"><i></i></div><div class="dhp b"><i></i></div><div class="dmsg"></div></div>
+      return `<h3>Chinh Chiến</h3>${window.Glory ? Glory.tabs('exp') : ''}<div class="dio" data-keep="dio${g.ch}" style="--h:${g.ch * 36}deg"><div class="dbg"></div><div class="dteam">${heroes().map((k, i) => `<div class="dh d${i}">${Rig.html(D.heroes[k].img)}</div>`).join('')}</div><div class="dfoe"></div><div class="dhp a"><i></i></div><div class="dhp b"><i></i></div><div class="dmsg"></div></div>
         <div class="estg"><b>${g.name}</b>${Array.from({ length: 10 }, (_, i) => { const n = ch0 + i + 1; return `<i class="${n <= x.st ? 'ok' : n === x.st + 1 ? 'cur' : ''} ${n % 10 === 0 ? 'bs' : ''}">${n % 10 === 0 ? '👹' : n <= x.st ? '✓' : n}</i>`; }).join('')}</div>
         <div class="actions" style="justify-content:center;margin:8px 0">${done ? '<span class="tag">🏆 Đã phá đảo 100 ải</span>' : `<button class="btn red big" id="ex-f">⚔️ Ải ${x.st + 1}${g.boss ? ' · TRÙM' : ''}</button><button class="btn ghost" id="ex-a">⏩ Đánh liên tục</button>`}</div>
         <div class="echest"><div class="ring" style="--p:${h / cap * 360}deg"><img src="${IMG(h >= cap ? 'i_chest2' : 'i_chest')}"></div><div style="flex:1;min-width:0"><div class="xpb gold"><i style="width:${h / cap * 100}%"></i><span>${h >= cap ? 'Đầy!' : `${Math.floor(h)}g ${String(Math.floor(h % 1 * 60)).padStart(2, '0')}p / ${Math.round(cap * 10) / 10}g`}</span></div>${UI.rewIcons({ gems: l.gems, bag: l.bag, res: l.res }, 1, 30)}${l.hx ? `<span class="tag" style="margin-left:6px;white-space:nowrap">⭐ ${fmt(l.hx)} XP</span>` : ''}</div><div class="ebtn"><button class="btn green ${h >= 4 ? 'pulse' : ''}" id="ex-c">Nhận</button><button class="btn sm ghost" id="ex-q">⏱ +2g ${qc == null ? '—' : qc ? '💎' + qc : 'miễn phí'}</button></div></div>`;
@@ -69,7 +69,7 @@
         setTimeout(() => { delete el.dataset.busy; if (UI.cur) UI.cur.live = true; el.classList.remove('fight'); msg.className = 'dmsg'; UI.refresh(); if (!UI.cur || !$('.dio')) return; UI.rerender(); if (!r.win) UI.toast('Đội hình chưa đủ mạnh: nâng quân, nghiên cứu, anh hùng rồi quay lại', true); else if (st.auto) setTimeout(fight, 250); }, (r.win ? 900 : 1300) * k); }, (700 + 5 * 520) * k);
     };
     UI.cur.bind = p => {
-      const f = p.querySelector('#ex-f'), a = p.querySelector('#ex-a'); if (f) f.onclick = () => { st.auto = false; fight(); }; if (a) { a.classList.toggle('on', st.auto); a.onclick = () => { st.auto = !st.auto; a.classList.toggle('on', st.auto); if (st.auto) fight(); }; }
+      if (window.Glory) Glory.bindTabs(p); const f = p.querySelector('#ex-f'), a = p.querySelector('#ex-a'); if (f) f.onclick = () => { st.auto = false; fight(); }; if (a) { a.classList.toggle('on', st.auto); a.onclick = () => { st.auto = !st.auto; a.classList.toggle('on', st.auto); if (st.auto) fight(); }; }
       p.querySelector('#ex-c').onclick = () => { const r = G.claimExp(); if (r.ok && r.h >= 4) { UI.refresh(); UI.rerender(); StoreUI.reveal('Chiến lợi phẩm', r.got); } else after(r); }; p.querySelector('#ex-q').onclick = () => after(G.expQuick()); const d = p.querySelector('.dio'); if (d && !d._go) { d._go = 1; stop(); idle(d); }
     };
     UI.rerender();

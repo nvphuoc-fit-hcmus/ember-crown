@@ -49,23 +49,23 @@ themes = {
 }
 race = {  # Đua Lửa: 6 pha × 4 giờ mỗi ngày
     "hours": 4, "order": ["build", "train", "hunt", "gather", "raid", "tech"], "goals": [0.15, 0.45, 1.0], "double": 2,
-    "rewards": [{"res": 0.4, "bag": ["sp5"], "xp": 8}, {"res": 0.7, "bag": ["speed"], "xp": 12}, {"res": 1.0, "bag": ["sp60"], "gems": 10, "xp": 20}],
-    "day": [{"n": 3, "reward": {"res": 0.8, "bag": ["chest"], "xp": 15}}, {"n": 6, "reward": {"res": 1.2, "bag": ["atk", "def"], "gems": 15, "xp": 20}}, {"n": 9, "reward": {"res": 2.0, "bag": ["chest2"], "gems": 25, "xp": 30}}],
+    "rewards": [{"res": 0.4, "bag": ["sp5"], "xp": 8}, {"res": 0.7, "bag": ["speed"], "xp": 12}, {"res": 1.0, "bag": ["sp60"], "gems": 10, "medal": 2, "xp": 20}],
+    "day": [{"n": 3, "reward": {"res": 0.8, "bag": ["chest"], "xp": 15}}, {"n": 6, "reward": {"res": 1.2, "bag": ["atk", "def"], "gems": 15, "xp": 20}}, {"n": 9, "reward": {"res": 2.0, "bag": ["chest2"], "gems": 25, "medal": 5, "xp": 30}}],
 }
 duel = {  # Đấu Gia Tộc: 7 ngày, mỗi ngày một chủ đề, đối thủ là máy
     "days": ["gather", "build", "tech", "hunt", "train", "raid", "all"], "worth": [1, 2, 2, 2, 2, 3, 4], "goal": 2.0, "allGoal": 0.8,
     "houses": [{"name": "Gia Tộc Sói Bạc", "icon": "🐺", "img": "e_wolf", "k": 0.7}, {"name": "Gia Tộc Quạ Đen", "icon": "🐦‍⬛", "img": "h_sylra", "k": 0.85}, {"name": "Gia Tộc Búa Sắt", "icon": "🔨", "img": "u_infantry2", "k": 1.0},
                {"name": "Gia Tộc Hồng Liên", "icon": "🪷", "img": "u_mage4", "k": 1.1}, {"name": "Gia Tộc Hải Long", "icon": "🌊", "img": "x_hydra", "k": 1.25}],
     "chests": [0.35, 1.0], "chestReward": [{"res": 0.6, "bag": ["sp5", "speed"], "xp": 10}, {"res": 1.2, "bag": ["chest"], "gems": 10, "xp": 20}],
-    "win": {"res": 4.0, "bag": ["chest2", "sp60", "sp60"], "gems": 100, "gear": True, "xp": 80}, "lose": {"res": 1.5, "bag": ["chest", "sp60"], "gems": 30, "xp": 40},
+    "win": {"res": 4.0, "bag": ["chest2", "sp60", "sp60"], "gems": 100, "medal": 20, "gear": True, "xp": 80}, "lose": {"res": 1.5, "medal": 8, "bag": ["chest", "sp60"], "gems": 30, "xp": 40},
 }
 weeklyK = {"of": {"w_hunt": "raid", "w_build": "build", "w_train": "train", "w_beast": "hunt"}, "k": [1, 3, 6, 11, 18]}   # mốc tuần = bội số mốc pha
 rank = {  # bảng xếp hạng sự kiện tuần: 29 lãnh chúa máy
     "n": 30, "top": 1.35, "low": 0.02,
     "names": ["Ravenna", "Bá Tước Orlan", "Thiết Kỵ Dorn", "Nữ Hầu Tước Ysolde", "Lão Tướng Bram", "Kael Mắt Đỏ", "Vua Biển Tharos", "Lyra Gió Bấc", "Garrick Rìu Đôi", "Công Nương Elowen", "Mục Sư Aldous", "Thợ Săn Finn", "Ông Trùm Magnus", "Sera Lửa Lam", "Hiệp Sĩ Cedric",
               "Bá Tước Vane", "Hắc Thương Rurik", "Nữ Tu Isolde", "Tù Trưởng Goran", "Thám Tử Mira", "Lãnh Chúa Hale", "Nhạc Sĩ Rowan", "Kiếm Khách Joren", "Bà Đồng Nyx", "Thuyền Trưởng Petra", "Thợ Rèn Ulf", "Học Giả Quill", "Tập Sự Tobin", "Nông Dân Perrin"],
-    "tiers": [{"to": 1, "reward": {"res": 6, "bag": ["chest2", "chest2", "chest2"], "gems": 300, "gear": True, "xp": 60}}, {"to": 3, "reward": {"res": 4.5, "bag": ["chest2", "chest2"], "gems": 200, "xp": 50}},
-              {"to": 10, "reward": {"res": 3, "bag": ["chest2", "sp60"], "gems": 100, "xp": 40}}, {"to": 20, "reward": {"res": 2, "bag": ["chest", "sp60"], "gems": 50, "xp": 25}}, {"to": 30, "reward": {"res": 1, "bag": ["chest"], "gems": 20, "xp": 15}}],
+    "tiers": [{"to": 1, "reward": {"res": 6, "bag": ["chest2", "chest2", "chest2"], "gems": 300, "medal": 40, "gear": True, "xp": 60}}, {"to": 3, "reward": {"res": 4.5, "bag": ["chest2", "chest2"], "gems": 200, "medal": 28, "xp": 50}},
+              {"to": 10, "reward": {"res": 3, "bag": ["chest2", "sp60"], "gems": 100, "medal": 16, "xp": 40}}, {"to": 20, "reward": {"res": 2, "bag": ["chest", "sp60"], "gems": 50, "xp": 25}}, {"to": 30, "reward": {"res": 1, "bag": ["chest"], "gems": 20, "xp": 15}}],
 }
 weekend = [  # cuối tuần (T7–CN) xoay vòng
     {"id": "we_gold", "name": "Mưa Vàng", "icon": "🌧️", "img": "b_mine", "desc": "Sản lượng +50%", "buff": {"prod": 0.5}, "color": "#ffd34a"},
@@ -97,9 +97,9 @@ holiday = {
     "drop": {"harvests": [1, 40], "campWins": [3, 60], "beasts": [8, 120], "upgrades": [3, 45], "gathers": [6, 36], "researchDone": [5, 25], "trainPts": [0.02, 40]},
     "daily": 20,   # quà ghé thăm mỗi ngày
     "steps": [{"n": 40, "reward": {"res": 0.8, "bag": ["sp5", "speed"], "xp": 10}}, {"n": 120, "reward": {"res": 1.2, "bag": ["chest"], "gems": 20, "xp": 15}}, {"n": 260, "reward": {"res": 1.6, "bag": ["sp60", "atk"], "gems": 30, "xp": 20}},
-              {"n": 450, "reward": {"res": 2.2, "bag": ["chest2"], "gems": 50, "xp": 25}}, {"n": 700, "reward": {"res": 3.0, "bag": ["chest2"], "gems": 80, "gear": True, "xp": 40}}],
+              {"n": 450, "reward": {"res": 2.2, "bag": ["chest2"], "gems": 50, "xp": 25}}, {"n": 700, "reward": {"res": 3.0, "bag": ["chest2"], "gems": 80, "medal": 20, "gear": True, "xp": 40}}],
     "shop": [{"id": "frame", "cost": 300, "max": 1, "frame": True, "name": "Khung lễ hội"}, {"id": "gems", "cost": 60, "max": 5, "reward": {"res": 0, "gems": 25}, "name": "Kim cương ×25"}, {"id": "chest2", "cost": 90, "max": 3, "reward": {"res": 0, "bag": ["chest2"]}, "name": "Rương Hoàng Gia"},
-             {"id": "sp60", "cost": 30, "max": 8, "reward": {"res": 0, "bag": ["sp60"]}, "name": "Đồng Hồ 60 phút"}, {"id": "stam", "cost": 35, "max": 4, "reward": {"res": 0, "bag": ["stam"]}, "name": "Bình Thể Lực"}, {"id": "res", "cost": 25, "max": 10, "reward": {"res": 1.0}, "name": "Xe Tài Nguyên"}],
+             {"id": "medal", "cost": 40, "max": 6, "reward": {"res": 0, "medal": 5}, "name": "Huân Chương ×5"}, {"id": "sp60", "cost": 30, "max": 8, "reward": {"res": 0, "bag": ["sp60"]}, "name": "Đồng Hồ 60 phút"}, {"id": "stam", "cost": 35, "max": 4, "reward": {"res": 0, "bag": ["stam"]}, "name": "Bình Thể Lực"}, {"id": "res", "cost": 25, "max": 10, "reward": {"res": 1.0}, "name": "Xe Tài Nguyên"}],
 }
 
 # ---------- Sổ Mùa theo tháng ----------
@@ -108,7 +108,7 @@ def pass_rewards():
     free, prem, cyc = [], [], ["sp5", "speed", "atk", "chest", "def", "sp60", "hp", "harvest", "stam", "chest"]
     for i in range(1, 31):
         f = {"res": 0.4 + i * 0.03, "bag": [cyc[(i - 1) % 10]]}; p = {"res": 0.8 + i * 0.05, "bag": ["sp60" if i % 2 else "chest"]}
-        if i % 5 == 0: f["gems"] = 20 + i; p["gems"] = 60 + i * 2; p["bag"] = ["chest2"]
+        if i % 5 == 0: f["medal"] = 5; p["medal"] = 12; f["gems"] = 20 + i; p["gems"] = 60 + i * 2; p["bag"] = ["chest2"]
         if i == 15: p["gear"] = True
         if i == 30: f["bag"] = ["chest2"]; f["gear"] = True; p["bag"] = ["chest2", "chest2", "chest2"]; p["gear"] = True; p["frame"] = "f_season"
         for d in (f, p): d["res"] = round(d["res"], 2)
@@ -116,7 +116,7 @@ def pass_rewards():
     return free, prem
 _f, _p = pass_rewards()
 season = {"levels": 30, "xpPer": 100, "names": passNames, "free": _f, "prem": _p, "login": 20, "actXp": 1}
-month = [{"n": 7, "reward": {"res": 1, "bag": ["chest"], "gems": 30}}, {"n": 14, "reward": {"res": 2, "bag": ["chest2"], "gems": 50}}, {"n": 21, "reward": {"res": 3, "bag": ["chest2", "sp60"], "gems": 80}}, {"n": 28, "reward": {"res": 5, "bag": ["chest2", "chest2"], "gems": 150, "gear": True}}]
+month = [{"n": 7, "reward": {"res": 1, "bag": ["chest"], "gems": 30}}, {"n": 14, "reward": {"res": 2, "bag": ["chest2"], "gems": 50}}, {"n": 21, "reward": {"res": 3, "bag": ["chest2", "sp60"], "gems": 80}}, {"n": 28, "reward": {"res": 5, "bag": ["chest2", "chest2"], "gems": 150, "medal": 40, "gear": True}}]
 
 live = {"themes": themes, "weeklyK": weeklyK, "race": race, "duel": duel, "rank": rank, "weekend": weekend, "holidays": holidays, "holiday": holiday, "lunar": {"tet": tet, "midautumn": midautumn}, "season": season, "month": month, "minQuest": 6}
 
@@ -141,16 +141,16 @@ frames = [
 # ---------- Cửa hàng ----------
 # vnd: giá mô phỏng (đồng). reward: phần thưởng nhận ngay. Giá trị % hiển thị được tính từ worth(), không gõ tay.
 WORTH = {"sp5": 5, "sp60": 50, "atk": 40, "def": 40, "hp": 40, "speed": 30, "harvest": 40, "chest": 40, "chest2": 300, "stam": 50}
-RES_GEM = 25; GEAR_GEM = 400; GEM_VND = 22000 / 60
+MEDAL_GEM = 12; RES_GEM = 25; GEAR_GEM = 400; GEM_VND = 22000 / 60
 def worth(r, extra=0):
-    return r.get("gems", 0) + sum(WORTH[b] for b in r.get("bag", [])) + r.get("res", 0) * RES_GEM + (GEAR_GEM if r.get("gear") else 0) + extra
+    return r.get("gems", 0) + sum(WORTH[b] for b in r.get("bag", [])) + r.get("res", 0) * RES_GEM + (GEAR_GEM if r.get("gear") else 0) + r.get("medal", 0) * MEDAL_GEM + extra
 def P(id, name, vnd, img, reward, limit, extra=0, **k):
     w = worth(reward, extra); return dict(id=id, name=name, vnd=vnd, img=img, reward=reward, limit=limit, vip=max(1, round(vnd / GEM_VND)), value=int(round(w * GEM_VND / vnd * 100 / 10) * 10), **k)
 packs = [
     # một lần, dẫn vào
-    P("first", "Gói Khởi Đầu", 22000, "h_aldric", {"res": 3, "gems": 120, "bag": ["chest2", "sp60", "sp60"], "gear": True}, "once", slot="hero", tag="Một lần duy nhất"),
+    P("first", "Gói Khởi Đầu", 22000, "h_aldric", {"res": 3, "gems": 120, "bag": ["chest2", "sp60", "sp60"], "medal": 20, "gear": True}, "once", slot="hero", tag="Một lần duy nhất"),
     P("builder", "Khế Ước Thợ Cả", 109000, "b_castle3", {"res": 2, "gems": 200, "bag": ["sp60"] * 5}, "once", 600, perk="builder", desc="+1 thợ xây vĩnh viễn", slot="hero"),
-    P("founder", "Gói Khai Quốc", 349000, "u_cavalry4", {"res": 6, "gems": 980, "bag": ["chest2"] * 4 + ["sp60"] * 8, "gear": True}, "once", 300, frame="f_founder", desc="Kèm Khung Khai Quốc", slot="hero"),
+    P("founder", "Gói Khai Quốc", 349000, "u_cavalry4", {"res": 6, "gems": 980, "bag": ["chest2"] * 4 + ["sp60"] * 8, "medal": 80, "gear": True}, "once", 300, frame="f_founder", desc="Kèm Khung Khai Quốc", slot="hero"),
     # thẻ & quỹ
     P("week", "Thẻ Tuần", 49000, "i_hourglass", {"gems": 80, "bag": []}, "timed", 350, days=7, daily={"gems": 50, "bag": ["sp60"]}, desc="7 ngày, mỗi ngày 💎50 + đồng hồ", slot="card"),
     P("month", "Thẻ Tháng", 109000, "i_chest2", {"gems": 300, "bag": []}, "timed", 3000, days=30, daily={"gems": 100}, desc="30 ngày, mỗi ngày 💎100", slot="card"),
@@ -159,10 +159,10 @@ packs = [
     # ưu đãi ngày
     P("d1", "Quà Sáng", 22000, "i_chest", {"res": 1.5, "gems": 60, "bag": ["sp60", "stam"]}, "day", slot="day"),
     P("d2", "Quà Trưa", 49000, "i_atk", {"res": 2.5, "gems": 150, "bag": ["sp60", "sp60", "atk", "def"]}, "day", slot="day"),
-    P("d3", "Quà Tối", 109000, "i_chest2", {"res": 4, "gems": 360, "bag": ["chest2", "sp60", "sp60", "stam"]}, "day", slot="day"),
+    P("d3", "Quà Tối", 109000, "i_chest2", {"res": 4, "gems": 360, "bag": ["chest2", "sp60", "sp60", "stam"], "medal": 15}, "day", slot="day"),
     # lễ
     P("hol1", "Túi Quà Lễ", 49000, "i_chest", {"res": 2, "gems": 150, "bag": ["sp60", "sp60"], "tok": 80}, "holiday", 60, slot="hol"),
-    P("hol2", "Rương Đại Lễ", 219000, "i_chest2", {"res": 5, "gems": 780, "bag": ["chest2", "chest2", "sp60", "sp60", "sp60"], "tok": 320, "gear": True}, "holiday", 240, slot="hol"),
+    P("hol2", "Rương Đại Lễ", 219000, "i_chest2", {"res": 5, "gems": 780, "bag": ["chest2", "chest2", "sp60", "sp60", "sp60"], "tok": 320, "medal": 30, "gear": True}, "holiday", 240, slot="hol"),
 ]
 fund = [[5, 100], [8, 150], [10, 200], [15, 350], [20, 500], [25, 700], [30, 900], [35, 1100], [40, 1400]]
 chain = [  # chuỗi: làm lần lượt, có bước miễn phí xen kẽ, mới mỗi tuần
@@ -183,7 +183,18 @@ expedition = {
     "chapters": ["Đồng Cỏ Tro", "Rừng Thì Thầm", "Hẻm Bọ Cạp", "Đầm Lầy Xanh", "Đỉnh Gió Hú", "Cổng Băng", "Thành Hoang", "Hồ Dung Nham", "Ngai Xương", "Tim Rồng"],
     "boss_img": ["e_wolf", "x_treant", "x_scorpion", "x_hydra", "x_griffin", "x_frost", "e_shaman", "x_golem", "e_gorthak", "e_dragon"],
     "mob_img": ["e_orc", "e_skeleton", "e_wolf", "e_shaman"],
-    "win": {"res": 0.12, "gems": 4}, "winBag": {"3": "sp5", "5": "sp60", "10": "chest2"}, "bossGems": 40,
+    "bossMedal": 5, "win": {"res": 0.12, "gems": 4}, "winBag": {"3": "sp5", "5": "sp60", "10": "chest2"}, "bossGems": 40,
+}
+
+# ---------- Thăng Sao anh hùng + Đấu Trường ----------
+star = {"cost": [20, 40, 80, 140, 220], "skill": 0.12, "atk": 0.03, "name": "Huân Chương"}   # mỗi sao: kỹ năng anh hùng +12%, toàn quân +3% công
+arena = {
+    "minQuest": 10, "start": 1000, "fights": 5, "buy": [30, 30, 60, 60, 90], "spread": [-60, 30, 130], "win": [18, 26, 38], "lose": 12, "floor": 800,
+    "mult": [0.72, 0.0005], "decay": 0.5,       # sức đối thủ = 0,62 + 0,00042 × (điểm − 800), quân số theo đội hình của bạn
+    "tiers": [{"at": 0, "name": "Đồng", "c": "#c98a5a", "reward": {"res": 1, "gems": 20, "medal": 5, "bag": ["chest"]}}, {"at": 1150, "name": "Bạc", "c": "#c8d4e4", "reward": {"res": 1.5, "gems": 40, "medal": 10, "bag": ["chest", "sp60"]}},
+              {"at": 1300, "name": "Vàng", "c": "#ffcf4a", "reward": {"res": 2, "gems": 70, "medal": 16, "bag": ["chest2"]}}, {"at": 1500, "name": "Bạch Kim", "c": "#7affe0", "reward": {"res": 3, "gems": 110, "medal": 24, "bag": ["chest2", "sp60"]}},
+              {"at": 1700, "name": "Kim Cương", "c": "#6ac8ff", "reward": {"res": 4, "gems": 160, "medal": 34, "bag": ["chest2", "chest2"]}}, {"at": 1950, "name": "Huyền Thoại", "c": "#ff7a3a", "reward": {"res": 5, "gems": 240, "medal": 50, "bag": ["chest2", "chest2"], "gear": True}}],
+    "daily": {"win": {"res": 0.12, "medal": 1}},
 }
 
 if __name__ == "__main__":

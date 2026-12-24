@@ -52,3 +52,7 @@ Runtime và dữ liệu xương **tự viết**, không phải Spine của Esote
 
 ## 6. Tối ưu
 Bản đồ thế giới: JS mỗi khung 23 ms → 2,4 ms (đường mòn vẽ bằng chấm dựng sẵn).
+
+## 7. Thăng Sao và Đấu Trường (v4.1)
+- **Huân Chương**: khoảng 15–20 mỗi ngày với người chơi chăm; đủ 5 sao một anh hùng cần 500. Mỗi sao: kỹ năng +12%, toàn quân +3% công. Áp vào mọi trận qua `battleBuffs`.
+- **Đấu Trường**: sức đối thủ = 0,72 + 0,0005 × (điểm − 800), quân số theo đội hình của người chơi, nên lên hạng là nhờ nghiên cứu, trang bị, sao và VIP chứ không chỉ nhờ quân đông. Đầu tuần điểm co về 1000 một nửa, quà hạng gửi hòm thư.

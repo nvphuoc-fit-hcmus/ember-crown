@@ -33,6 +33,10 @@ async function schedule() {
   if (s.train) add(s.train.end, 'Quân đã sẵn sàng', `${s.train.n} ${D.troops[s.train.id].name} chờ lệnh xuất chinh.`);
   if (s.rq) add(s.rq.end, 'Nghiên cứu xong', D.research[s.rq.id].name);
   if (G.huntOpen()) { const mx = G.stamMax(), v = G.stam(); if (v < mx) add(t + (mx - v) * D.hunt.stam.regenSec * 1000, 'Thể lực đã đầy', 'Quái thú đang lảng vảng quanh Emberhold.'); }
+  if (G.expOpen && G.expOpen() && G.expHours() < G.expCap()) add(t + (G.expCap() - G.expHours()) * 36e5, 'Rương viễn chinh đã đầy', 'Vào nhận chiến lợi phẩm để đội tiếp tục lên đường.');
+  const h = G.liveOn && G.liveOn() && G.holInfo(); if (h) add(h.end - 5 * 36e5, `${h.h.name} sắp khép lại`, `Còn ${h.v.cur} ${h.h.tokName} chưa đổi quà.`);
+  // giờ yên tĩnh 22:00–07:30: dời sang sáng hôm sau
+  out.forEach(n => { const d = n.schedule.at, m = d.getHours() * 60 + d.getMinutes(); if (m >= 1320 || m < 450) { if (m >= 1320) d.setDate(d.getDate() + 1); d.setHours(7, 30 + n.id, 0, 0); } });
   if (out.length) await LocalNotifications.schedule({ notifications: out.sort((a, b) => a.schedule.at - b.schedule.at).slice(0, 5) });
 }
 
@@ -47,6 +51,7 @@ if (on) {
   // nút Back của Android: đóng bảng → về thành → hỏi lại rồi mới thoát
   let last = 0;
   App.addListener('backButton', () => {
+    const rv = document.querySelector('#reveal'); if (rv) return rv.click();
     if (window.UI && UI.isOpen && UI.isOpen()) return UI.close();
     if (window.UI && UI.mode === 'battle') return;
     if (window.UI && UI.mode === 'world') return Scenes.go('City');

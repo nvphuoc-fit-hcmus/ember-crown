@@ -1,5 +1,13 @@
 # CHANGELOG — Ember Crown
 
+## v4.1.0 — Sao và Đấu Trường (24/12/2026)
+- **Thăng Sao anh hùng:** 5 sao mỗi người, dùng Huân Chương nhận từ sự kiện, trùm viễn chinh, đấu trường.
+- **Đấu Trường:** 6 hạng từ Đồng tới Huyền Thoại, 5 lượt mỗi ngày, xem trận thật, quân không hao. Đối thủ do máy điều khiển.
+- **Âm nhạc:** bản nhạc mùa tuyết và bản nhạc hội tự soạn, tiếng mở rương, thăng sao.
+- **Người mới:** hướng dẫn luôn chỉ đúng nút bấm được, cả khi cầm ngang; mẹo một lần khi mở tính năng mới.
+- **Cửa hàng ứng dụng:** 12 ảnh giới thiệu và ảnh bìa chụp từ game thật.
+- App: nhắc khi rương viễn chinh đầy và khi lễ sắp hết, không nhắc từ 22:00 tới 7:30.
+
 ## v4.0.0 — Vương Quốc Bốn Mùa (24/12/2026)
 - **Sự kiện nối đuôi:** Đua Lửa 6 pha mỗi ngày, Đấu Gia Tộc theo tuần, 4 sự kiện tuần có xếp hạng, 4 sự kiện cuối tuần, Sổ Mùa theo tháng, 13 dịp lễ. Giáng Sinh mở ngay: thành phủ tuyết, đổi quà, khung độc quyền.
 - **Viễn Chinh:** 100 ải treo máy, rương đầy dần kể cả khi tắt game.
