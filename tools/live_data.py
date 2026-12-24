@@ -230,6 +230,22 @@ mid = {
          "lap": R(0.3, 10), "laps": [{"n": 1, "reward": R(0.5, 20, "sp60", xp=10)}, {"n": 2, "reward": R(0.8, 30, "sp60", "stam", xp=10)}, {"n": 4, "reward": R(1.2, 60, "chest2", xp=20, medal=8)}, {"n": 6, "reward": R(1.6, 90, "chest2", "sp60", xp=20, medal=12)}, {"n": 8, "reward": R(2, 140, "chest2", "chest2", xp=30, medal=16, gear=True)}]}],
 }
 
+# ---------- Tân Vương 7 Ngày: sự kiện một lần cho người chơi mới, mỗi ngày mở 5 việc (mốc ≈ 40% nhịp của máy chơi thử 25 phút/ngày) ----------
+newking = {
+    "maxCastle": 20, "days": 8,      # 7 ngày mở việc + 1 ngày để nhận nốt
+    "list": [
+        {"name": "Dựng Thành", "img": "b_castle2", "tasks": [["castle", 6], ["upgrades", 20], ["harvests", 10], ["trainedAll", 200], ["campWins", 5]]},
+        {"name": "Luyện Binh", "img": "u_cavalry2", "tasks": [["castle", 10], ["trainedAll", 1200], ["heroes", 2], ["campWins", 15], ["blevels", 60]]},
+        {"name": "Săn Quái", "img": "x_treant", "tasks": [["castle", 13], ["beasts", 10], ["campMax", 8], ["trainedAll", 3000], ["heroMax", 5]]},
+        {"name": "Học Viện", "img": "h_maren", "tasks": [["castle", 15], ["researchDone", 12], ["gathers", 6], ["blevels", 85], ["beasts", 20]]},
+        {"name": "Viễn Chinh", "img": "m_ruin", "tasks": [["castle", 17], ["exp", 10], ["campWins", 40], ["upgrades", 100], ["campMax", 12]]},
+        {"name": "Tướng Quân", "img": "h_sylra", "tasks": [["castle", 19], ["heroes", 3], ["researchDone", 20], ["beasts", 35], ["trainedAll", 12000]]},
+        {"name": "Đăng Quang", "img": "h_aldric", "tasks": [["castle", 20], ["campMax", 16], ["blevels", 140], ["wins", 80], ["exp", 20]]}],
+    "task": {"res": [0.25, 0.08], "gems": [8, 2], "bag": ["sp5", "sp5", "stam", "sp60", "sp60", "sp60", "sp60"]},
+    "steps": [{"n": 6, "reward": R(1, 40, "chest", "sp60", xp=10)}, {"n": 13, "reward": R(1.5, 60, "chest2", xp=15)}, {"n": 20, "reward": R(2, 90, "chest2", "sp60", "sp60", xp=20, medal=15)}, {"n": 27, "reward": R(3, 140, "chest2", "chest2", xp=25, medal=25)}, {"n": 33, "reward": R(5, 300, "chest2", "chest2", "chest2", xp=40, medal=40, gear=True, frame="f_king")}],
+}
+frames.append({"id": "f_king", "name": "Khung Tân Vương", "need": {"own": "Tân Vương 7 Ngày"}, "css": "conic-gradient(#fff6c8,#e0a020,#fff6c8,#c8401a,#fff6c8,#e0a020,#fff6c8)"})
+
 if __name__ == "__main__":
     print("Tết", tet); print("Trung Thu", midautumn)
     for p in packs + list(boost.values()): print(p["id"], p["vnd"], p["value"], "%", p["vip"])

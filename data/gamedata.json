@@ -2817,6 +2817,14 @@
     "own": "Tri Ân Sư Phụ"
    },
    "css": "conic-gradient(#ffd9a0,#2a5a8a,#fff,#2a5a8a,#ffd9a0)"
+  },
+  {
+   "id": "f_king",
+   "name": "Khung Tân Vương",
+   "need": {
+    "own": "Tân Vương 7 Ngày"
+   },
+   "css": "conic-gradient(#fff6c8,#e0a020,#fff6c8,#c8401a,#fff6c8,#e0a020,#fff6c8)"
   }
  ],
  "badges": [
@@ -6849,6 +6857,281 @@
       }
      }
     ]
+   }
+  ]
+ },
+ "newking": {
+  "maxCastle": 20,
+  "days": 8,
+  "list": [
+   {
+    "name": "Dựng Thành",
+    "img": "b_castle2",
+    "tasks": [
+     [
+      "castle",
+      6
+     ],
+     [
+      "upgrades",
+      20
+     ],
+     [
+      "harvests",
+      10
+     ],
+     [
+      "trainedAll",
+      200
+     ],
+     [
+      "campWins",
+      5
+     ]
+    ]
+   },
+   {
+    "name": "Luyện Binh",
+    "img": "u_cavalry2",
+    "tasks": [
+     [
+      "castle",
+      10
+     ],
+     [
+      "trainedAll",
+      1200
+     ],
+     [
+      "heroes",
+      2
+     ],
+     [
+      "campWins",
+      15
+     ],
+     [
+      "blevels",
+      60
+     ]
+    ]
+   },
+   {
+    "name": "Săn Quái",
+    "img": "x_treant",
+    "tasks": [
+     [
+      "castle",
+      13
+     ],
+     [
+      "beasts",
+      10
+     ],
+     [
+      "campMax",
+      8
+     ],
+     [
+      "trainedAll",
+      3000
+     ],
+     [
+      "heroMax",
+      5
+     ]
+    ]
+   },
+   {
+    "name": "Học Viện",
+    "img": "h_maren",
+    "tasks": [
+     [
+      "castle",
+      15
+     ],
+     [
+      "researchDone",
+      12
+     ],
+     [
+      "gathers",
+      6
+     ],
+     [
+      "blevels",
+      85
+     ],
+     [
+      "beasts",
+      20
+     ]
+    ]
+   },
+   {
+    "name": "Viễn Chinh",
+    "img": "m_ruin",
+    "tasks": [
+     [
+      "castle",
+      17
+     ],
+     [
+      "exp",
+      10
+     ],
+     [
+      "campWins",
+      40
+     ],
+     [
+      "upgrades",
+      100
+     ],
+     [
+      "campMax",
+      12
+     ]
+    ]
+   },
+   {
+    "name": "Tướng Quân",
+    "img": "h_sylra",
+    "tasks": [
+     [
+      "castle",
+      19
+     ],
+     [
+      "heroes",
+      3
+     ],
+     [
+      "researchDone",
+      20
+     ],
+     [
+      "beasts",
+      35
+     ],
+     [
+      "trainedAll",
+      12000
+     ]
+    ]
+   },
+   {
+    "name": "Đăng Quang",
+    "img": "h_aldric",
+    "tasks": [
+     [
+      "castle",
+      20
+     ],
+     [
+      "campMax",
+      16
+     ],
+     [
+      "blevels",
+      140
+     ],
+     [
+      "wins",
+      80
+     ],
+     [
+      "exp",
+      20
+     ]
+    ]
+   }
+  ],
+  "task": {
+   "res": [
+    0.25,
+    0.08
+   ],
+   "gems": [
+    8,
+    2
+   ],
+   "bag": [
+    "sp5",
+    "sp5",
+    "stam",
+    "sp60",
+    "sp60",
+    "sp60",
+    "sp60"
+   ]
+  },
+  "steps": [
+   {
+    "n": 6,
+    "reward": {
+     "res": 1,
+     "gems": 40,
+     "bag": [
+      "chest",
+      "sp60"
+     ],
+     "xp": 10
+    }
+   },
+   {
+    "n": 13,
+    "reward": {
+     "res": 1.5,
+     "gems": 60,
+     "bag": [
+      "chest2"
+     ],
+     "xp": 15
+    }
+   },
+   {
+    "n": 20,
+    "reward": {
+     "res": 2,
+     "gems": 90,
+     "bag": [
+      "chest2",
+      "sp60",
+      "sp60"
+     ],
+     "xp": 20,
+     "medal": 15
+    }
+   },
+   {
+    "n": 27,
+    "reward": {
+     "res": 3,
+     "gems": 140,
+     "bag": [
+      "chest2",
+      "chest2"
+     ],
+     "xp": 25,
+     "medal": 25
+    }
+   },
+   {
+    "n": 33,
+    "reward": {
+     "res": 5,
+     "gems": 300,
+     "bag": [
+      "chest2",
+      "chest2",
+      "chest2"
+     ],
+     "xp": 40,
+     "medal": 40,
+     "gear": true,
+     "frame": "f_king"
+    }
    }
   ]
  },

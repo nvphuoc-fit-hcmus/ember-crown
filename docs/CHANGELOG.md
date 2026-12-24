@@ -1,5 +1,10 @@
 # CHANGELOG — Ember Crown
 
+## v4.4.0 — Tân Vương 7 Ngày (25/12/2026)
+- **Tân Vương 7 Ngày:** sự kiện một lần cho người chơi mới. Mỗi ngày mở 5 việc, gom 33 trong 35 ấn để nhận Khung Tân Vương, trang bị Sử thi và 300 kim cương.
+- Người đang chơi có lâu đài từ cấp 20 trở xuống cũng được tham gia. Quà quên nhận gửi về Hòm thư.
+- Sửa: rương mở quà bị cắt đầu ở màn ngang.
+
 ## v4.3.0 — Giữa tuần cũng có hội (25/12/2026)
 - **Khai Quật Cổ Vật và Cờ Phiêu Lưu:** hai trò chơi nhỏ xoay vòng từng tuần, mở Thứ Ba đến Thứ Năm. Cuốc và xúc xắc nhặt được từ việc chơi hằng ngày.
 - **Bản đồ mùa đông:** cỏ và rừng phủ tuyết trong dịp lễ mùa đông, không tải thêm ảnh.
