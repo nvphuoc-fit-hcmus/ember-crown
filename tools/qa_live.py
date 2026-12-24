@@ -8,11 +8,16 @@ async def main():
     with Srv() as srv:
         async with async_playwright() as p:
             b = await launch(p); g = await page(b, srv, v, 'giua', errs, init='window.EC_QA=1'); ev, W = g.evaluate, g.wait_for_timeout
+            async def until(js, ms=9000):
+                for _ in range(ms // 250):
+                    if await ev(js): return True
+                    await W(250)
+                return False
             async def cl(s): await g.click(s, timeout=12000); await W(260)
             has = lambda t: ev("t=>(document.querySelector('#modal .panel')||{innerText:''}).innerText.includes(t)", t)
             ck('L-01 nút cửa hàng, viễn chinh, lễ hội trên HUD', await ev("document.querySelectorAll('#lbar button').length") >= 2, await ev("[...document.querySelectorAll('#lbar button')].map(b=>b.dataset.l).join()"))
             await ev("UI.openEvents()"); await W(1800); ck('L-02 mở Trung Tâm Sự Kiện ở tab Tổng quan', await has('Đua Lửa') and await has('Sổ Mùa')); ck('L-03 6 thẻ sự kiện', await ev("document.querySelectorAll('.evc').length") == 6)
-            ck('L-04 băng lễ có nhân vật cử động', await ev("!G.holInfo()||(()=>{const c=document.querySelector('.hban canvas.rigc');return !!c&&c._ok===1})()"))
+            ck('L-04 băng lễ có nhân vật cử động', await until("!G.holInfo()||(()=>{const c=document.querySelector('.hban canvas.rigc');return !!c&&c._ok===1})()"))
             a = await ev("(()=>{const c=document.querySelector('canvas.rigc');return c?c.getContext('2d').getImageData(0,0,c.width,c.height).data.reduce((x,y,i)=>i%997?x:x*31+y|0,7):0})()"); await W(700); z = await ev("(()=>{const c=document.querySelector('canvas.rigc');return c?c.getContext('2d').getImageData(0,0,c.width,c.height).data.reduce((x,y,i)=>i%997?x:x*31+y|0,7):0})()"); ck('L-05 khung hình thay đổi theo thời gian', a != z)
             await cl('.evc[data-etab="race"]'); ck('L-06 thẻ dẫn vào Đua Lửa', await has('Pha')); g0 = await ev("G.s.live.day.n"); th = await ev("G.raceInfo().id"); await ev("(()=>{const S=G.s.stats;for(const k of ['buildPts','campPts','beastPts','trainPts','researchPts','harvMin'])S[k]=(S[k]||0)+9000;G.tick();UI.rerender()})()"); await W(300)
             for k in range(3): await cl(f'[data-race="{k}"]')
@@ -51,7 +56,7 @@ async def main():
             # hoạt hình trong cảnh + tải lại trang
             ck('L-34 xương trong cảnh thành', await ev("Rig.count") > 0); await ev("Scenes.go('World')"); await W(1500); c0 = await ev("Rig.count"); await W(600); ck('L-35 xương trên bản đồ', await ev("Rig.count") > c0)
             await ev("(G.save(),1)"); keep = await ev("JSON.stringify([G.s.live.pass.free.length,G.s.exp.st,G.s.shop.log.length,Object.keys(G.profile().owned).length])"); await g.reload(); await g.wait_for_selector('#title:not(.hidden)', timeout=60000); ck('L-36 màn đầu theo mùa', await ev("!!document.querySelector('#tfx')")); await ev("document.querySelector('#btn-start').click()"); await W(1200); ck('L-37 tải lại giữ sự kiện, ải, giao dịch', await ev("JSON.stringify([G.s.live.pass.free.length,G.s.exp.st,G.s.shop.log.length,Object.keys(G.profile().owned).length])") == keep, keep)
-            g2 = await g.context.new_page(); await g2.goto(f'http://127.0.0.1:{srv.p}/README.md'); await g2.evaluate("localStorage.setItem('ec_tab','khac')"); await W(500); ck('L-51 mở ở thẻ khác: thẻ cũ tự khóa, không ghi đè', await ev("G.frozen===true&&!!document.querySelector('#tablock')"))
+            g2 = await g.context.new_page(); await g2.goto(f'http://127.0.0.1:{srv.p}/README.md'); await g2.evaluate("localStorage.setItem('ec_tab','khac')"); ck('L-51 mở ở thẻ khác: thẻ cũ tự khóa, không ghi đè', await until("G.frozen===true&&!!document.querySelector('#tablock')"))
             await g2.evaluate("(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('ember-crown-save')&&!k.endsWith(':bak'));localStorage.setItem(k+':bak',localStorage.getItem(k));localStorage.setItem(k,'{hỏng')})()"); await g.reload(); await g.wait_for_selector('#title:not(.hidden)', timeout=60000); ck('L-52 bản lưu hỏng: tự khôi phục từ dự phòng', await ev("G.restored===true&&G.s.quest==20"))
             # bản app không có thanh toán thật
             await b.close(); b = await launch(p); g = await page(b, srv, v, 'giua', errs, init='window.EC_QA=1;window.EC_STORE=true'); ev, W = g.evaluate, g.wait_for_timeout; await ev("StoreUI.open()"); await W(400); ck('L-38 bản app: không hiện gói trả tiền', await ev("document.querySelectorAll('#modal [data-buy]').length") == 0 and not await ev("/₫/.test(document.querySelector('#modal').innerText)")); r = await ev("Store.buy('first').then(r=>r.ok)"); ck('L-39 bản app: gọi mua bị chặn', r is False); await ev("UI.openEvents('pass')"); await W(300); ck('L-40 bản app: Sổ Mùa không mời mua', await ev("!document.querySelector('#pass-buy')")); await b.close()

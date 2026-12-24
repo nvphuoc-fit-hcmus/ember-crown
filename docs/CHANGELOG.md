@@ -1,5 +1,12 @@
 # CHANGELOG — Ember Crown
 
+## v4.3.0 — Giữa tuần cũng có hội (25/12/2026)
+- **Khai Quật Cổ Vật và Cờ Phiêu Lưu:** hai trò chơi nhỏ xoay vòng từng tuần, mở Thứ Ba đến Thứ Năm. Cuốc và xúc xắc nhặt được từ việc chơi hằng ngày.
+- **Bản đồ mùa đông:** cỏ và rừng phủ tuyết trong dịp lễ mùa đông, không tải thêm ảnh.
+- **Thẻ nhiệm vụ gọn hơn** trên điện thoại dọc, chừa chỗ cho lâu đài.
+- **Chế độ Tiết kiệm** nhẹ hơn cho máy yếu: nhân vật đứng yên.
+- Sửa: hiệu ứng lễ báo lỗi khi chuyển từ lễ này sang lễ khác; bảng Viễn Chinh lỗi khi đổi tab nhanh; bảng anh hùng lỗi khi chưa chọn ai; máy màn nhỏ bị kẹt hướng dẫn vì nút che ô xây; nhiều thư đến cùng lúc gộp thành một thông báo.
+
 ## v4.2.0 — Trùm Thế Giới (25/12/2026)
 - **Trùm Thế Giới:** mỗi Thứ Bảy và Chủ Nhật, 4 trùm xoay vòng, 3 lượt mỗi ngày. Trận thời gian thực, thanh máu nhiều lớp, tính tổng sát thương, xếp hạng với 29 lãnh chúa do máy điều khiển. Quân không hao.
 - **Vào game nhanh gấp 3:** trên 4G từ khoảng 15 giây còn 5 giây; phần còn lại tải ngầm.

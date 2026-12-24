@@ -734,7 +734,7 @@
         ${job}`;
     },
     heroesHtml(st) {
-      const s = G.s;
+      const s = G.s; if (!D.heroes[st.hero]) st.hero = Object.keys(s.heroes)[0] || Object.keys(D.heroes)[0];
       const cards = Object.entries(D.heroes).map(([id, h]) => {
         const own = s.heroes[id];
         return `<div class="card ${st.hero === id ? 'sel' : ''} ${!own && (s.b.tavern || 0) < h.unlock ? 'lock' : ''}" data-hero="${id}">
@@ -1262,7 +1262,9 @@
       // mục tiêu nằm dưới mép bảng → cuộn bảng tới
       if (rect && UI.isOpen()) { const p = $('#modal .panel'), z = p && p.getBoundingClientRect(); if (z && p.scrollHeight > p.clientHeight) { const d = rect.y + rect.h + 14 - z.bottom, up = z.top + 60 - rect.y; const s0 = p.scrollTop; if (d > 0) p.scrollTop += d; else if (up > 0 && p.scrollTop > 0) p.scrollTop -= up; rect = Object.assign({}, rect, { y: rect.y - (p.scrollTop - s0) }); } }
       // mục tiêu nằm ngoài màn hình -> đưa camera tới
-      if (rect && !UI.isOpen() && (rect.x < 0 || rect.y < 60 || rect.x + rect.w > innerWidth || rect.y + rect.h > innerHeight - 150)) {
+      // bị nút HUD che (màn nhỏ): bấm vào sẽ trúng nút khác → cũng lia lại
+      const cv_ = rect && !UI.isOpen() && document.elementFromPoint(rect.x + rect.w / 2, rect.y + rect.h / 2), under = cv_ && cv_.closest && cv_.closest('#nav,#quickbar,#lbar,#quest,#status') && !(G.s.questClaim || hv);
+      if (rect && !UI.isOpen() && (under || rect.x < 0 || rect.y < 60 || rect.x + rect.w > innerWidth || rect.y + rect.h > innerHeight - 150)) {
         const fk = (q ? q.id : '') + (G.s.questClaim ? 'c' : '') + say;
         if (UI._focusKey !== fk || Date.now() - UI._focusAt > 2200) {   // chưa vào tầm nhìn thì lia lại
           UI._focusKey = fk; UI._focusAt = Date.now();

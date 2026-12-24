@@ -46,6 +46,7 @@
   // vòng lặp treo máy: quái chạy vào, bị hạ, rơi vàng
   function idle(el) {
     if (!el || !el.isConnected) return stop(); const foe = el.querySelector('.dfoe'), g = G.expStage(Math.min(D.expedition.stages, G.expState().st + 1)), mob = D.expedition.mob_img[Math.random() * 4 | 0];
+    if (!foe) return stop();   // bảng đã đổi sang tab khác nhưng khung còn dùng lại
     if (!el.dataset.busy) { foe.innerHTML = Rig.html(mob, '', 0); foe.className = 'dfoe in'; setTimeout(() => { if (!el.dataset.busy && el.isConnected) { strike(el); foe.classList.add('die'); coin(el, 5); } }, 1700); }
     T = setTimeout(() => idle(el), 3400);
   }
