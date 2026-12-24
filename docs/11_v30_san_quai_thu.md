@@ -20,6 +20,8 @@ Tìm quái (🔍) → xuất quân (tốn thể lực) → **Chạm trán** → 
 - **Mở khóa:** săn ở Lâu Đài 3, hang ổ ở Lâu Đài 8. Phải hạ lần lượt từng cấp, 30 cấp.
 - **Hang ổ:** 3 hang, hội quân 40 giây với 3 lãnh chúa **do máy điều khiển** (giao diện ghi rõ), 4 giờ quay lại.
 - **Trại quái:** đánh liên hoàn ×3/×5.
+- **Thú Đồng Hành (v3.1):** Dấu Ấn của một loài đủ 2 bậc (4 dấu) thì thuần hóa được trong Sổ Tay. Mỗi lúc theo một con: đi cùng đoàn quân, ra đòn mỗi 15 giây khi săn, +3% công cho mọi trận.
+- **Đội hình (v3.1):** 3 ô lưu nhanh, nút 25% / 50% / Tối đa.
 
 ## Cân bằng (tools/hunt_sim.js, 40 trận mỗi loài)
 | Tình huống | Tỉ lệ thắng | Mục tiêu |
@@ -32,7 +34,12 @@ Tìm quái (🔍) → xuất quân (tốn thể lực) → **Chạm trán** → 
 ## Hình ảnh
 - Sprite: thay nguồn 256px bằng ảnh gốc ~800px. Riêng Long Kỵ Sĩ, mỏ lúa và mỏ vàng vẫn dùng bản làm nét cũ (chưa lấy được ảnh gốc trọn khung).
 - Canvas vẽ theo mật độ điểm ảnh của máy (tối đa 2×); đổi được trong Tùy chọn → Hình ảnh.
-- Bản đồ: 12 ô vẽ 1:1; vùng xanh dựng lại bằng cỏ sạch + ~1.800 cây rời.
+- Bản đồ: 12 ô vẽ 1:1; vùng xanh dựng lại bằng cỏ sạch + khoảng 1.660 cây rời; mây và chim bay.
 
 ## App
 `mobile/` (Capacitor 8). Xem `docs/store/LEN_STORE.md`.
+
+## Kiểm thử
+- QA tổng 98/98 trên máy tính và 98/98 trên điện thoại; săn quái 27/27.
+- Bản app chơi thử trên máy Android 16 ảo, tắt mạng: mở game, vào thành, bản đồ, trận săn, nút Back, tắt rồi mở lại còn bản lưu.
+- **Chưa làm:** thử trên điện thoại thật, đo pin/nhiệt/RAM trên máy yếu, chạy bản iOS trên iPhone.

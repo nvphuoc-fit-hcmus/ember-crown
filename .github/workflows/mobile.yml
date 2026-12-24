@@ -36,7 +36,7 @@ jobs:
       - run: npm ci && npm run sync
         working-directory: mobile
       - name: Bản thử (APK cài thẳng lên máy)
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        run: chmod +x gradlew && for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "Thử lại lần $i (Maven chập chờn)"; sleep 30; done; exit 1
         working-directory: mobile/android
       - name: Bản phát hành (AAB, ký nếu có khóa trong Secrets)
         run: |

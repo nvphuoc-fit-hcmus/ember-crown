@@ -1,5 +1,10 @@
 # CHANGELOG — Ember Crown
 
+## v3.1 — Thú Đồng Hành (24/12/2026)
+- Thuần hóa quái thú: đi theo quân, ra đòn khi săn, +3% công.
+- 3 ô lưu đội hình, nút 25% / 50%; mây và chim trên bản đồ.
+- QA: 98/98 ×2, săn quái 27/27 ×2.
+
 ## v3.0 — Săn Quái Thú (24/12/2026)
 - **Mới:** 6 quái thú khổng lồ đi lại trên bản đồ, trận đánh thời gian thực tự tay điều khiển, hạng S/A/B, săn tiếp không về thành, 3 hang ổ hội quân, Sổ Tay + Dấu Ấn, thể lực, kính lúp tìm quái, đánh trại liên hoàn ×3/×5, 3 thành tựu, 4 nhiệm vụ phụ, tuần Quái Thú.
 - **Hình ảnh:** bản đồ thế giới dựng lại; nền thành, chiến trường, màn tiêu đề bản nét; sprite từ ảnh gốc; vẽ theo mật độ điểm ảnh; mipmap.

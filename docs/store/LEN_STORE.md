@@ -8,7 +8,7 @@ Cập nhật 24/12/2026. Quy định của hai store hay đổi: kiểm lại tr
 |---|---|
 | Dự án Android + iOS (Capacitor 8, `mobile/`) | Có. Android nhắm API 36 |
 | Chạy không cần mạng | Có. Phaser, phông chữ, hình, âm thanh đều nằm trong app |
-| Nút Back, rung, nhắc việc xong, dừng nhạc khi rời app | Có. **Chưa thử trên máy thật** |
+| Nút Back, rung, nhắc việc xong, dừng nhạc khi rời app | Có. Nút Back đã thử trên máy Android 16 ảo; rung, thông báo **chưa thử trên máy thật** |
 | Icon, màn chờ, ảnh bìa Play 1024×500 | Có (`mobile/resources/`) |
 | Build tự động | GitHub → Actions → "App Android & iOS" |
 | Ẩn nạp mô phỏng, xóa tài khoản trong app, công bố tỉ lệ vòng quay | Có |

@@ -610,6 +610,7 @@ hunt = {
     "lair": {"power": 1.6, "rallySec": 40, "allies": 3, "allyPow": 0.3, "cooldownSec": 14400, "reward": 4, "gems": 40, "spots": [["Hang Sọ Trắng", [1690, 1760], 0], ["Hang Sọ Đỏ", [3560, 1080], 2], ["Hang Vua Thú", [5180, 1720], 4]],
              "lords": [["Lãnh chúa Brannoc", "u_cavalry2"], ["Nữ tước Ysolde", "u_archer3"], ["Hầu tước Dorn", "u_infantry3"], ["Tu viện trưởng Elwin", "u_mage2"], ["Đội trưởng Karsa", "u_infantry2"], ["Kỵ sĩ Tamsin", "u_cavalry3"]]},
     "chain": [1, 3, 5],
+    "pet": {"rank": 2, "cd": 15, "dmg": 1.5, "poise": 14, "atk": 0.03},
 }
 consumables["stam"] = {"name": "Bình Tinh Lực", "icon": "i_stam", "kind": "stam", "v": 50, "price": 500, "desc": "Hồi ngay 50 thể lực săn quái"}
 bag["start"]["stam"] = 1; bag["buffPool"].append("stam")
