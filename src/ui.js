@@ -929,7 +929,7 @@
         return `<h3>Báo cáo chiến trận</h3><div class="sub">${r.length ? 'Chạm "Xem lại" để xem lại trận đánh' : 'Chưa có trận nào.'}</div>
           <div class="list">${r.map(x => `<div class="rep ${x.win ? 'win' : 'lose'}"><span class="ri">${x.win ? '🏆' : '💀'}</span>
           <div class="rt"><b>${x.name}</b><div class="sub" style="margin:0">${x.win ? 'Chiến thắng' : 'Thất bại'} · mất ${fmt(Object.values(x.losses).reduce((a, b) => a + b, 0))} quân${x.reward ? ' · ' + resHtml(x.reward) : ''}</div></div>
-          <button class="btn sm" data-rep="${x.id}">Xem lại</button></div>`).join('')}</div>`;
+          ${x.hunt ? `<img src="${IMG(D.hunt.species[x.sp].img)}" style="width:52px;height:52px;object-fit:contain">` : `<button class="btn sm" data-rep="${x.id}">Xem lại</button>`}</div>`).join('')}</div>`;
       });
       UI.cur.bind = p => p.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const rep = G.s.reports.find(x => x.id === b.dataset.rep); UI.close(); Scenes.playBattle(rep, UI.mode === 'world' ? 'World' : 'City'); });
       UI.rerender();

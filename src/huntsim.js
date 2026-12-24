@@ -37,7 +37,7 @@
     get enraged() { return this.b < this.bMax * this.C.enrageAt; }
     emit(type, d) { this.ev.push(Object.assign({ type, t: this.t }, d)); }
     hit(dmg, src) { const v = dmg * (this.broken > 0 ? this.C.breakMult : 1) * (this.buff > 0 ? 1.35 : 1); this.b = Math.max(0, this.b - v); if (src) this.emit('dmg', { v, src, crit: this.broken > 0 }); return v; }
-    hurtPoise(v) { if (this.broken > 0) return; this.poise -= v; if (this.poise <= 0) { this.poiseMax *= 1.2; this.poise = this.poiseMax; this.broken = this.C.breakSec; this.cast = null; this.nextSp = this.C.breakSec + 2.4; this.stat.breaks++; this.weak = [0, 1, 2].map(i => ({ id: i, x: 0.25 + 0.5 * this.rnd(), y: 0.18 + 0.2 * i + 0.1 * this.rnd() })); this.emit('break'); } }
+    hurtPoise(v) { if (this.over || this.broken > 0) return; this.poise -= v; if (this.poise <= 0) { this.poiseMax *= 1.2; this.poise = this.poiseMax; this.broken = this.C.breakSec; this.cast = null; this.nextSp = this.C.breakSec + 2.4; this.stat.breaks++; this.weak = [0, 1, 2].map(i => ({ id: i, x: 0.34 + 0.32 * this.rnd(), y: 0.18 + 0.2 * i + 0.1 * this.rnd() })); this.emit('break'); } }
     // người chơi bấm kỹ năng
     use(k) {
       if (this.over || !this.has(k)) return false;
@@ -58,7 +58,7 @@
       this.emit('skill', { k }); this.rage = Math.min(100, this.rage + 6); return true;
     }
     interrupt() { this.cast = null; this.stat.interrupts++; this.recover = 2; this.nextSp = this.gap(); this.rage = Math.min(100, this.rage + 18); this.emit('interrupt'); this.hurtPoise(45); }
-    tap(id) { const w = this.weak.find(x => x.id === id && !x.hit); if (!w || this.broken <= 0) return false; w.hit = true; this.stat.taps++; this.hit(this.st.off * this.C.tapDmg, 'tap'); this.emit('tap', { id }); return true; }
+    tap(id) { const w = this.weak.find(x => x.id === id && !x.hit); if (!w || this.over || this.broken <= 0) return false; w.hit = true; this.stat.taps++; this.hit(this.st.off * this.C.tapDmg, 'tap'); this.emit('tap', { id }); return true; }
     gap() { return (5.4 + this.rnd() * 1.6) * (this.enraged ? 0.8 : 1) * (this.slow > 0 ? 1.15 : 1); }
     land() {
       const C = this.C, c = this.cast; this.cast = null; this.recover = 2.2; this.nextSp = this.gap();

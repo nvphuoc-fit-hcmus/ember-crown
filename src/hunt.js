@@ -70,7 +70,6 @@
       const dead = r.lost * (r.win ? H.loss.win : H.loss.lose) * (1 - this.wounded()), losses = {}, sent = Object.assign({}, m.army);
       for (const k in m.army) { losses[k] = Math.min(m.army[k], Math.floor(m.army[k] * dead)); m.army[k] -= losses[k]; }
       const rep = { win: r.win, why: r.why, grade: r.grade, stat: r.stat, time: r.time, lost: r.lost, kind: m.kind, sp: tg.sp, level: tg.level, name: tg.name, army: sent, losses, hero: m.hero, reward: null, first: false, allies: m.allies || null };
-      s.unread = s.unread || 0;
       if (r.win) {
         const g = H.reward.grade[r.grade] || 1, rw = {}; for (const k in tg.reward) rw[k] = Math.round(tg.reward[k] * g);
         rep.reward = rw; rep.xp = rw.xp; this.keepLoot(m, rw, rw.xp);
@@ -86,6 +85,7 @@
           rep.gems = H.lair.gems; s.gems += rep.gems; rep.bag = 'chest2'; this.addBag('chest2'); rep.item = this.dropItem('hold', tg.level);
         }
       } else { m.xp = (m.xp || 0) + Math.round((tg.reward.xp || 0) * 0.2); }
+      s.reports.unshift({ id: 'r' + s.seq++, at: t, hunt: true, sp: tg.sp, name: `${H.species[tg.sp].name} · cấp ${tg.level}`, kind: m.kind, tid: m.tid, level: tg.level, win: r.win, grade: r.grade, hero: m.hero, army: sent, enemy: {}, losses, reward: rep.reward, xp: rep.xp || 0, seen: !offline }); s.reports = s.reports.slice(0, 15); if (offline) s.unread++;
       m.allies = null; if (r.win && !offline && m.kind === 'beast' && total(m.army) > 0) { m.phase = 'camp'; m.holdUntil = t + H.campSec * 1000; } else this.goHome(m);
       this.save(); this.emit('huntEnd', rep, m, offline); this.emit('world'); return rep;
     },
@@ -244,7 +244,7 @@
     constructor() { super('Hunt'); }
     init(d) { this.mid = d.mid; this.back = d.back || 'World'; this.spd = 1; this.trauma = 0; this.stop = 0; this.ended = false; this.weakObj = {}; this.acc = 0; this._last = performance.now(); this.ringT = null; }
     create() {
-      Scenes.cur = 'Hunt'; UI.show('battle'); $('#bhud').classList.add('hidden'); Snd.music('music_battle'); Snd.ambience(null);
+      Scenes.cur = 'Hunt'; UI.show('battle'); document.body.classList.add('hunting'); $('#bhud').classList.add('hidden'); Snd.music('music_battle'); Snd.ambience(null);
       const m = this.m = G.s.marches.find(x => x.id === this.mid); if (!m) { G._fight = null; return Scenes.go(this.back); }
       const S = this.sim = G.huntSim(m, G.s.huntAuto), sp = S.sp, R = GFX.R, W = this.W = this.scale.width / R, HH = this.HH = this.scale.height / R, port = this.port = HH > W;
       SceneKit.logicCam(this); this.cam0 = [this.cameras.main.scrollX, this.cameras.main.scrollY];
@@ -265,7 +265,7 @@
       this.sparks = this.add.particles(0, 0, 'spark', { lifespan: 600, speed: { min: 120, max: 420 }, scale: { start: 1.3, end: 0 }, tint: [0xffe08a, 0xff8a20, 0xffffff], blendMode: 'ADD', emitting: false }).setDepth(9000);
       this.ring = this.add.graphics().setDepth(8800); this.shieldG = this.add.graphics().setDepth(8700);
       this.hud(); const hk = e => { const k = { q: 'infantry', w: 'archer', e: 'cavalry', r: 'mage', ' ': 'ult' }[e.key.toLowerCase()]; if (k) { e.preventDefault(); this.use(k); } }; window.addEventListener('keydown', hk);
-      this.events.once('shutdown', () => { window.removeEventListener('keydown', hk); const e = $('#hhud'); if (e) e.remove(); if (G._fight === this.mid) G._fight = null; });
+      this.events.once('shutdown', () => { window.removeEventListener('keydown', hk); document.body.classList.remove('hunting'); const e = $('#hhud'); if (e) e.remove(); if (G._fight === this.mid) G._fight = null; });
       if (!G.s.huntTut) { G.s.huntTut = 1; this.tut(); }
     }
     hud() {
@@ -320,7 +320,7 @@
       const now = performance.now(), raw = Math.min(0.1, (now - this._last) / 1000); this._last = now; const S = this.sim; if (!S || this.paused) return;
       if (this.stop > 0) this.stop -= raw;
       else if (!this.ended) { this.acc += raw * this.spd; while (this.acc >= 0.05) { this.acc -= 0.05; S.step(0.05); } }
-      if (S.ev.length) { const ev = S.ev.splice(0); for (const e of ev) { try { this.handle(e); } catch (x) { console.error(x); } if (this.ended) break; } }
+      if (S.ev.length) { const ev = S.ev.splice(0); for (const e of ev) { if (this.ended) break; try { this.handle(e); } catch (x) { console.error(x); } if (this.ended) break; } }
       // rung theo mức chấn thương (bình phương), tắt được trong Cài đặt
       this.trauma = Math.max(0, this.trauma - 1.4 * raw); const k = (G.s.lessShake ? 0.2 : 1) * this.trauma ** 2, t = now / 1000, c = this.cameras.main; c.setScroll(this.cam0[0] + 12 * k * Math.sin(t * 51), this.cam0[1] + 9 * k * Math.sin(t * 69)); c.setRotation(0.02 * k * Math.sin(t * 33));
       if (this.ended) return;

@@ -21,7 +21,7 @@ def one(n, W, q=86):
     im = cv2.imread(R + f'/hd_{n}.png'); im = cv2.resize(im, (W, round(im.shape[0] * W / im.shape[1])), interpolation=cv2.INTER_AREA); print('bg_' + n, im.shape, webp(im, 'bg_' + n, q), 'KB')
 def world():
     NW, NH = 6600, 3900; W0, H0 = 4600, 2700; fe = 300; rs = lambda n, w, h: cv2.resize(cv2.imread(R + f'/hd_{n}.png'), (w, h), interpolation=cv2.INTER_AREA)
-    C = np.zeros((NH, NW, 3), np.uint8); C[:H0, :W0] = rs('world', W0, H0)
+    C = np.zeros((NH, NW, 3), np.uint8); C[:H0, :W0] = cv2.imread(R + ('/hd_green.png' if os.path.exists(R + '/hd_green.png') else '/hd_world.png'))  # vùng xanh đã trồng cây (plant_world.py)
     def blend(im, x, y, ax, ay):
         h, w = im.shape[:2]; A = np.ones((h, w), np.float32)
         if ax: A[:, :fe] *= np.linspace(0, 1, fe)[None]

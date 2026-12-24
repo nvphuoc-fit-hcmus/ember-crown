@@ -576,7 +576,7 @@
           shadow.setInteractive({ useHandCursor: true }); clickable(this, shadow, () => UI.openMarchMenu && UI.openMarchMenu(m.id));
         }
         if (Math.abs(tx - x) > 2) tk.body.scaleX = tx < x ? -1 : 1;
-        tk.setPosition(x, y); tk.ring.setStrokeStyle(3, col, 0.9);
+        const by = m.phase === 'engage' || m.phase === 'camp' ? 1 : 0; tk.setPosition(x - 125 * by, y + 60 * by); tk.ring.setStrokeStyle(3, col, 0.9);
         const now = G.now();
         tk.t.setText(m.phase === 'go' ? G.fmtT((m.arrive - now) / 1000) : m.phase === 'gather' ? '⛏ ' + G.fmtT((m.gatherEnd - now) / 1000) : m.phase === 'rally' ? '🚩 ' + G.fmtT((m.rallyEnd - now) / 1000) : m.phase === 'engage' ? '⚔️' : m.phase === 'camp' ? '⛺ ' + G.fmtT((m.holdUntil - now) / 1000) : '↩ ' + G.fmtT((m.home - now) / 1000));
       }
