@@ -27,7 +27,7 @@ async def main():
                                     args=['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
         vp = {'width': 1280, 'height': 760} if VIEW == 'desktop' else {'width': 390, 'height': 844}
         ctx = await b.new_context(viewport=vp, device_scale_factor=1, is_mobile=VIEW != 'desktop', has_touch=VIEW != 'desktop')
-        page = await ctx.new_page()
+        page = await ctx.new_page(); await page.add_init_script("window.EC_QA=1")
         page.on('console', lambda m: (errors if m.type == 'error' else logs).append(m.text))
         page.on('pageerror', lambda e: errors.append('PAGEERROR ' + str(e)))
         async def cdn(route):

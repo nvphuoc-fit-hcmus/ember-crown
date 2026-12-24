@@ -4,7 +4,7 @@
   G.load();
   Snd.muted = !!G.s.muted;
   UI.init(); UI.huntInit();
-  setInterval(() => { G.tick(); }, 250);
+  setInterval(() => { G.tick(); if (!document.hidden && G.s && UI.mode) G.s.stats.play = (G.s.stats.play || 0) + 0.25; }, 250);
   setInterval(() => G.save(), 5000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(); else G.tick(); });
   window.addEventListener('pagehide', () => G.save());
@@ -17,6 +17,7 @@
       const t = $('#title');
       t.style.backgroundImage = 'url(assets/img/bg_title.webp)';
       t.classList.remove('hidden');
+      { const h = LiveCal.holiday(G.now()), c = document.createElement('canvas'); c.id = 'tfx'; c.dataset.fx = h ? h.h.fx : 'firefly'; t.prepend(c); if (h) { const b = document.createElement('p'); b.className = 'tseason'; b.innerHTML = `<img src="assets/img/${h.h.tok}.webp">${h.h.name}`; $('#title h2').after(b); } }
       if (G.hasSave() && G.s.quest > 0) { $('#btn-new').classList.remove('hidden'); $('#btn-start').textContent = 'Tiếp tục'; }
       // khung tài khoản
       const acct = $('#acct'), st = { tab: 'login' };

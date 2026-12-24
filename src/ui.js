@@ -16,8 +16,12 @@
   const tierOf = id => (D.troops[id] && D.troops[id].tier) || 1;
   const tierTag = id => tierOf(id) > 1 ? `<span class="ttag t${tierOf(id)}">T${tierOf(id)}</span>` : '';
 
+  // hàng tab chuẩn: biểu tượng trên, nhãn ngắn dưới, chấm đỏ ở góc
+  const tabRow = (list, cur, attr) => `<div class="tabs">${list.map(([k, ic, n, dot]) => `<button class="tab ${cur === k ? 'on' : ''}" data-${attr}="${k}"><span class="ti">${ic}</span>${n}${dot ? `<span class="pill">${dot}</span>` : ''}</button>`).join('')}</div>`;
+  const fmtK = n => n >= 1e4 ? fmt(n) : String(n);
   const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : String(n);
   const UI = window.UI = {
+    tabRow, IMG, esc, resHtml, snd,
     mode: 'city', cur: null, dragging: false, tutHidden: {},
 
     init() {
@@ -163,14 +167,15 @@
       $('#res-gem b').textContent = fmt(s.gems || 0);
       const mc = $('#me-chip'), mh = UI.avaHtml(36) + `<div class="nm"><b>${esc(UI.myName())}</b><small>${(D.badges.find(b => b.id === G.profile().badge) || {}).icon || ''} VIP ${F.vipLv()}</small></div>`;
       if (mc._h !== mh) { mc._h = mh; mc.innerHTML = mh; mc.onclick = () => { snd('click'); UI.openProfile(); }; }
-      $('#res-gem').onclick = () => { snd('click'); window.EC_STORE ? UI.toast('💎 Nhận miễn phí từ săn quái thú, sự kiện và quà VIP') : UI.openProfile('topup'); };
+      $('#res-gem').onclick = () => { snd('click'); StoreUI.open('gem'); };
       UI.renderBuffs(); UI.renderQuickBar();
       const evb = $('#btn-ev'); if (evb) { evb.classList.toggle('hidden', !(s.ev && s.ev.daily)); const n = G.eventsReady(), ed = $('#evdot'); ed.textContent = n; ed.classList.toggle('hidden', !n); }
       const bd = $('#bagdot'); if (bd) { const n = Object.values(s.bag || {}).reduce((a, b) => a + b, 0); bd.textContent = n; bd.classList.toggle('hidden', !UI._bagNew || !n); }
       $('#btn-mute').textContent = s.muted ? '🔇' : '🔊';
       const chd = $('#chdot'), nr = G.choresReady() + G.sideReady(); if (chd) { chd.textContent = nr; chd.classList.toggle('hidden', !nr); }
       const chb = $('#btn-chores'); if (chb) chb.classList.toggle('hidden', !(G.s.chores && G.s.chores.length) && (G.s.b.castle || 1) < 2);
-      const ur = $('#unread'); if (ur) { ur.textContent = s.unread; ur.classList.toggle('hidden', !s.unread); }
+      const ur = $('#unread'); if (ur) { const n = s.unread + G.mailNew(); ur.textContent = n; ur.classList.toggle('hidden', !n); }
+      if (window.LiveUI) LiveUI.hud();
       UI.renderStatus();
       let rb = document.getElementById('raidbar');
       if (s.raid && s.raid.at && UI.mode !== 'battle') {
@@ -194,7 +199,7 @@
       const [a, b] = G.questProgress(q), ready = G.s.questClaim;
       el.classList.toggle('ready', ready);
       const ch2 = q.chapter === 2, c1 = D.quests.filter(x => !x.chapter).length;
-      const html = `<div class="qh">${ch2 ? `Chương 2 · Đế Chế Trỗi Dậy ${G.s.quest + 1 - c1}/${D.quests.length - c1}` : `Nhiệm vụ chính ${G.s.quest + 1}/${c1}`}</div>
+      const html = `<div class="qh">${ch2 ? `Chương 2 · ${G.s.quest + 1 - c1}/${D.quests.length - c1}` : `Chương 1 · ${G.s.quest + 1}/${c1}`}</div>
         <div class="qt">${esc(q.title)}</div><div class="qd">${esc(q.text)}</div>
         <div class="qp"><i style="width:${Math.round(a / b * 100)}%"></i></div>
         <div class="qr">${ready ? `<button class="btn sm green pulse" id="btn-claim">Nhận thưởng</button>` : `<button class="btn sm" id="btn-qgo">Đi ➜</button><span>${a}/${b}</span>`}<span>${resHtml(q.reward)}${(q.reward.bag || []).map(x => UI.itemImg(x, 18)).join('')}</span></div>`;
@@ -204,7 +209,7 @@
     },
 
     renderStatus() {
-      const s = G.s, t = G.now(), rows = [];
+      const s = G.s, t = G.now(), rows = []; let idle = 0;
       for (let i = 0; i < F.builders(); i++) {
         const q = s.queue[i];
         if (q) {
@@ -212,8 +217,9 @@
           const bi = q.id === 'castle' ? F.look(q.to).img : D.buildings[q.id].img;
           rows.push(`<div class="job ${free ? 'free' : ''}" title="${D.buildings[q.id].name} → cấp ${q.to}"><img class="jimg" src="${IMG(bi)}"><div class="jt"><div><b class="jlv">${q.to}</b> ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
             ${free ? `<button class="btn sm green" data-sb="${q.id}">Miễn phí</button>` : `<button class="btn sm ghost gemb" data-gb="${q.id}" title="Xong ngay bằng kim cương">💎${F.gemCost(rem)}</button>`}</div>`);
-        } else rows.push(`<div class="job idle" title="Thợ xây ${i + 1} đang rảnh"><span class="ji">🔨</span><div class="jt"><div style="color:var(--mute)">💤</div></div></div>`);
+        } else idle++;
       }
+      if (idle) rows.push(`<div class="job idle" title="${idle} thợ xây đang rảnh — bấm để nâng nhanh" data-idle="1"><span class="ji">🔨</span>💤<b>×${idle}</b></div>`);
       if (s.train) {
         const q = s.train, rem = (q.end - t) / 1000, p = (t - q.start) / (q.end - q.start), free = F.speedCost(rem) === 0;
         rows.push(`<div class="job ${free ? 'free' : ''}" title="${q.n} ${D.troops[q.id].name}"><img class="jimg" src="${IMG(D.troops[q.id].img)}"><div class="jt"><div><b class="jlv">×${fmt(q.n)}</b> ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
@@ -232,6 +238,7 @@
       if (html !== UI._st) {
         UI._st = html; $('#status').innerHTML = html;
         $('#status').querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const r = G.speedBuild(b.dataset.sb); if (r.ok) snd('complete'); });
+        $('#status').querySelectorAll('[data-idle]').forEach(b => b.onclick = () => { snd('click'); if (G.s.quest >= 2) G.quickUpgrade(); });
         $('#status').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { G.speedTrain(); });
         $('#status').querySelectorAll('[data-gb]').forEach(b => b.onclick = () => { const r = G.gemSpeed('build', b.dataset.gb); if (r.ok) snd('complete'); else UI.toast(r.msg || 'Không thể', true); });
         $('#status').querySelectorAll('[data-mm]').forEach(b => b.onclick = () => UI.openMarchMenu(b.dataset.mm));
@@ -256,7 +263,6 @@
         p.innerHTML = html;
       } else {                                       // các lần sau: vá tại chỗ, giữ khung, ảnh, cuộn
         const tmp = document.createElement('div'); tmp.innerHTML = html;
-        const x0 = p.querySelector(':scope > button.x'); if (x0) x0.remove();
         UI.morph(p, tmp);
       }
       p._html = html;
@@ -266,13 +272,16 @@
     },
     // vá DOM tối giản: chỉ đổi node/thuộc tính/chữ thực sự khác
     morph(a, b) {
-      const an = Array.from(a.childNodes), bn = Array.from(b.childNodes);
+      // nút ✕ của bảng đứng ngoài việc vá: không bao giờ bị gỡ giữa lúc người chơi đang bấm
+      const xb = a.classList && a.classList.contains('panel') ? a.querySelector(':scope > button.x') : null, an = Array.from(a.childNodes).filter(n => n !== xb), bn = Array.from(b.childNodes);
       for (let i = 0; i < bn.length; i++) {
         const x = an[i], y = bn[i];
-        if (!x) { a.appendChild(y.cloneNode(true)); continue; }
+        if (!x) { a.insertBefore(y.cloneNode(true), xb); continue; }
         if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y.cloneNode(true), x); continue; }
         if (x.nodeType === 3) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
         if (x.nodeType !== 1) continue;
+        if (x.dataset.keep && x.dataset.keep === y.dataset.keep) continue;   // khối tự điều khiển (sân khấu viễn chinh)
+        if (x.tagName === 'CANVAS') { if (x.dataset.rig !== y.dataset.rig || x.dataset.fx !== y.dataset.fx || x.className !== y.className) a.replaceChild(y.cloneNode(true), x); continue; }   // canvas tự vẽ: không đụng kích thước
         for (const at of Array.from(x.attributes)) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
         for (const at of Array.from(y.attributes)) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
         if (x.tagName === 'INPUT') { if (document.activeElement !== x && x.value !== y.getAttribute('value')) x.value = y.getAttribute('value') || ''; continue; }
@@ -468,8 +477,8 @@
       const st = { tab: tab || 'me' };
       UI.open(() => {
         const s = G.s, p = G.profile(), V = D.vip, L = F.vipLv(), vs = G.vipState();
-        const T = [['me', '👤 Hồ sơ'], ['power', '⚔️ Chiến lực'], ['vip', '👑 VIP']].concat(window.EC_STORE ? [] : [['topup', '💎 Nạp']]);
-        const tabs = `<div class="tabs">${T.map(([k, n]) => `<button class="tab ${st.tab === k ? 'on' : ''}" data-pt="${k}">${n}</button>`).join('')}</div>`;
+        const T = [['me', '👤', 'Hồ sơ'], ['power', '⚔️', 'Chiến lực'], ['vip', '👑', 'VIP']].concat(window.EC_STORE ? [] : [['topup', '💎', 'Nạp']]);
+        const tabs = tabRow(T, st.tab, 'pt');
         let body = '';
         if (st.tab === 'me') {
           const bd = D.badges.find(b => b.id === p.badge) || D.badges[0];
@@ -478,7 +487,7 @@
               ${window.Acct && Acct.current() ? '<button class="btn ghost sm" id="pf-logout">Đăng xuất</button>' : '<span class="tag">Đang chơi khách — đăng ký ở màn hình đầu để giữ tiến trình</span>'}</div></div>
             <div class="r2-h">Ảnh đại diện</div><div class="grid-pick">${D.avatars.map(a => `<button class="${p.avatar === a ? 'on' : ''}" data-av="${a}"><img src="${IMG(a)}"></button>`).join('')}</div>
             <div class="r2-h">Khung</div><div class="grid-pick">${D.frames.map(f => { const ok = G.unlocked('frame', f), buy = f.need && f.need.gems && !ok;
-              return `<button class="${p.frame === f.id ? 'on' : ''} ${ok ? '' : 'lk'}" data-fr="${f.id}" title="${f.name}"><div class="fr-sw" style="background:${f.css}"></div>${ok ? f.name.replace('Khung ', '') : buy ? '💎' + f.need.gems : f.need.vip ? 'VIP ' + f.need.vip : '🏯 ' + f.need.castle}</button>`; }).join('')}</div>
+              return `<button class="${p.frame === f.id ? 'on' : ''} ${ok ? '' : 'lk'}" data-fr="${f.id}" title="${f.name}"><div class="fr-sw" style="background:${f.css}"></div>${ok ? f.name.replace('Khung ', '') : buy ? '💎' + f.need.gems : f.need.vip ? 'VIP ' + f.need.vip : f.need.own ? '🔒 ' + f.name.replace('Khung ', '') : '🏯 ' + f.need.castle}</button>`; }).join('')}</div>
             <div class="r2-h">Huy hiệu</div><div class="grid-pick">${D.badges.map(b => { const ok = G.unlocked('badge', b);
               return `<button class="${p.badge === b.id ? 'on' : ''} ${ok ? '' : 'lk'}" data-bd="${b.id}" title="${b.name}"><span class="bd-ic">${b.icon}</span>${b.name}</button>`; }).join('')}</div>`;
         } else if (st.tab === 'power') {
@@ -512,7 +521,7 @@
         p.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.pt; UI.rerender(); });
         p.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { G.setProfile('avatar', b.dataset.av); snd('click'); UI.refresh(); UI.rerender(); });
         p.querySelectorAll('[data-fr]').forEach(b => b.onclick = () => { const f = D.frames.find(x => x.id === b.dataset.fr);
-          if (G.unlocked('frame', f)) G.setProfile('frame', f.id); else if (f.need.gems) { const r = G.buyFrame(f.id); if (!r.ok) UI.toast(r.msg || 'Chưa mở', true); else snd('coin'); } else UI.toast(`🔒 ${f.name}: cần ${f.need.vip ? 'VIP ' + f.need.vip : 'Lâu Đài ' + f.need.castle}`, true);
+          if (G.unlocked('frame', f)) G.setProfile('frame', f.id); else if (f.need.gems) { const r = G.buyFrame(f.id); if (!r.ok) UI.toast(r.msg || 'Chưa mở', true); else snd('coin'); } else UI.toast(`🔒 ${f.name}: cần ${f.need.vip ? 'VIP ' + f.need.vip : f.need.own ? 'có từ ' + f.need.own : 'Lâu Đài ' + f.need.castle}`, true);
           UI.refresh(); UI.rerender(); });
         p.querySelectorAll('[data-bd]').forEach(b => b.onclick = () => { if (!G.setProfile('badge', b.dataset.bd)) UI.toast('🔒 Chưa đạt huy hiệu này', true); UI.refresh(); UI.rerender(); });
         p.querySelectorAll('[data-vg]').forEach(b => b.onclick = () => { const r = G.claimVipGift(+b.dataset.vg); if (r.ok) { snd('coin'); UI.toast(`👑 Quà VIP: 💎${r.got.gems} + ${UI.gotHtml(r.got)}`); } UI.refresh(); UI.rerender(); });
@@ -539,25 +548,31 @@
       if (el._h !== html) { el._h = html; el.innerHTML = html; }
     },
     // ---------- sự kiện ngày / tuần ----------
-    gotHtml(got) { const p = [resHtml(got)]; if (got.bag && got.bag.length) p.push(got.bag.map(b => D.consumables[b].name).join(', ')); if (got.item) p.push('🎁 ' + esc(got.item.name)); if (got.vip) p.push(`👑 +${got.vip} VIP`); if (got.gems) p.push(`💎 ${got.gems}`); return p.filter(Boolean).join(' + '); },
+    gotHtml(got) { const p = [resHtml(got)]; if (got.tok) { const h = G.holInfo && G.holInfo(); p.push(`${h ? h.h.icon : '🎁'} +${got.tok}`); } if (got.frame) p.push('🖼️ ' + (D.frames.find(f => f.id === got.frame) || {}).name); if (got.perk === 'builder') p.push('🔨 +1 thợ xây'); if (got.bag && got.bag.length) { const c = {}; got.bag.forEach(b => { c[b] = (c[b] || 0) + 1; }); p.push(Object.keys(c).map(b => UI.itemImg(b, 22) + (c[b] > 1 ? '×' + c[b] : '')).join(' ')); } if (got.item) p.push('🎁 ' + esc(got.item.name)); if (got.vip) p.push(`👑 +${got.vip} VIP`); if (got.gems) p.push(`💎 ${got.gems}`); return p.filter(Boolean).join(' + '); },
+    // thưởng dạng hình: ô vật phẩm + số lượng, dùng cho mọi sự kiện và gói
+    rewIcons(spec, mult = 1, sz = 40) {
+      const o = [], c = {}; if (spec.gems) o.push(`<span class="ric gem"><i style="font-size:${sz * .62}px">💎</i><b>${fmt(spec.gems)}</b></span>`);
+      (spec.bag || []).forEach(b => { c[b] = (c[b] || 0) + 1; }); for (const b in c) o.push(`<span class="ric" title="${esc(D.consumables[b].name)}">${UI.itemImg(b, sz)}<b>×${c[b]}</b></span>`);
+      if (spec.gear) o.push(`<span class="ric epic"><i style="font-size:${sz * .62}px">🗡️</i><b>Sử thi</b></span>`); if (spec.frame) { const f = D.frames.find(x => x.id === spec.frame); o.push(`<span class="ric"><i class="fr-sw" style="width:${sz * .7}px;height:${sz * .7}px;background:${f.css}"></i><b>Khung</b></span>`); }
+      if (spec.tok) { const h = G.holInfo(); if (h) o.push(`<span class="ric"><img src="${IMG(h.h.tok)}" style="width:${sz}px;height:${sz}px"><b>${spec.tok}</b></span>`); }
+      if (spec.res) { const b = F.castleReward(G.s.b.castle || 1); let n = 0; for (const k in b) n += b[k]; o.push(`<span class="ric"><img src="${IMG('i_chest')}" style="width:${sz}px;height:${sz}px;object-fit:contain"><b>${fmt(Math.round(n * spec.res * mult / 10) * 10)}</b></span>`); }
+      if (spec.xp) o.push(`<span class="ric sxp"><i style="font-size:${sz * .55}px">📖</i><b>+${spec.xp}</b></span>`); return `<span class="rics">${o.join('')}</span>`;
+    },
     rewardChips(spec, mult = 1) {
       const base = F.castleReward(G.s.b.castle || 1), r = {}; for (const k in base) r[k] = Math.round(base[k] * spec.res * mult / 10) * 10;
       return `<span class="cost" style="font-size:12px">${resHtml(r)}</span>${(spec.bag || []).map(b => UI.itemImg(b, 24)).join('')}${spec.gear ? ' 🎁' : ''}`;
     },
     openEvents(tab) {
-      const st = { tab: tab || (G.loginReady() ? 'login' : 'daily') };
+      const st = { tab: tab || (window.LiveUI && G.liveOn() ? 'hub' : G.loginReady() ? 'login' : 'daily') }; UI._evst = st;
       UI.open(() => {
         const s = G.s; if (!s.ev || !s.ev.daily) return '<h3>Sự kiện</h3><div class="sub">Mở sau khi hoàn thành 2 nhiệm vụ đầu.</div>';
         const E = D.events, nd = G.dailyInfo().filter(d => d.ready).length, wi = G.weekInfo();
         const nw = wi ? wi.goals.filter((g, k) => wi.pts >= g && !wi.claimed.includes(k)).length : 0;
-        const dot = n => n ? ` <span class="pill">${n}</span>` : '';
-        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'daily' ? 'on' : ''}" data-etab="daily">📋 Hằng ngày${dot(nd + E.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length)}</button>
-          <button class="tab ${st.tab === 'login' ? 'on' : ''}" data-etab="login">🗓️ Điểm danh${dot(G.loginReady() ? 1 : 0)}</button>
-          <button class="tab ${st.tab === 'week' ? 'on' : ''}" data-etab="week">${wi ? wi.w.icon : '🏆'} Sự kiện tuần${dot(nw)}</button>
-          <button class="tab ${st.tab === 'wheel' ? 'on' : ''}" data-etab="wheel">🎡 Vòng quay${dot(G.spinFree() ? 1 : 0)}</button></div>`;
+        const base = [['daily', '📋', 'Hằng ngày', nd + E.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length], ['login', '🗓️', 'Điểm danh', G.loginReady() ? 1 : 0], ['week', wi ? wi.w.icon : '🏆', 'Tuần', nw], ['wheel', '🎡', 'Vòng quay', G.spinFree() ? 1 : 0]], L_ = window.LiveUI && G.liveOn() ? LiveUI : null, tabs = tabRow(L_ ? L_.tabs(base) : base, st.tab, 'etab');
         const now = new Date(G.now()), midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
         let body = '';
-        if (st.tab === 'daily') {
+        if (L_ && L_.body[st.tab]) body = L_.body[st.tab](st);
+        else if (st.tab === 'daily') {
           const act = s.ev.act, maxP = E.activity[E.activity.length - 1].pts;
           const chests = E.activity.map((a, k) => { const got = s.ev.chest.includes(k), ok = act >= a.pts && !got;
             return `<button class="achest ${got ? 'got' : ok ? 'ready' : ''}" data-ach="${k}" style="left:${a.pts / maxP * 100}%" title="${a.pts} điểm"><img src="${IMG(k === E.activity.length - 1 ? 'i_chest2' : 'i_chest')}"><small>${a.pts}</small></button>`; }).join('');
@@ -570,7 +585,7 @@
           body = `<div class="sub">Mỗi ngày nhận một phần quà. Ngày 7 là Rương Hoàng Gia kèm trang bị Sử thi. Đã điểm danh ${s.ev.login.idx} ngày.</div>
             <div class="login">${E.login.map((l, k) => { const past = k < idx || (k === idx - 0 && false), today = k === idx && ready, got = k < idx;
               return `<div class="lday ${got ? 'got' : ''} ${today ? 'today' : ''} ${k === 6 ? 'big' : ''}"><b>Ngày ${k + 1}</b>${l.bag.map(b => UI.itemImg(b, k === 6 ? 54 : 36)).join('')}<small>${UI.rewardChips({ res: l.res })}</small>${got ? '<span class="ok">✓</span>' : ''}</div>`; }).join('')}</div>
-            <div class="actions" style="justify-content:center">${ready ? `<button class="btn green pulse" id="btn-login">Điểm danh ngày ${idx + 1}</button>` : `<span class="tag">Hôm nay đã điểm danh · quay lại sau ${fmtT((midnight - now) / 1000)}</span>`}</div>`;
+            <div class="actions" style="justify-content:center">${ready ? `<button class="btn green pulse" id="btn-login">Điểm danh ngày ${idx + 1}</button>` : `<span class="tag">Hôm nay đã điểm danh · quay lại sau ${fmtT((midnight - now) / 1000)}</span>`}</div>${L_ ? L_.monthBar() : ''}`;
         } else if (st.tab === 'wheel') {
           const W = E.wheel, n = W.segments.length, step = 360 / n, free = G.spinFree();
           const cols = ['#7a2a14', '#3a2a14', '#6a4a10', '#2a3a5a', '#7a2a14', '#3a2a14', '#6a4a10', '#4a1a6a'];
@@ -583,17 +598,18 @@
             <div class="actions" style="justify-content:center"><button class="btn ${free ? 'green pulse' : 'blue'} big" id="btn-spin">${free ? 'Quay miễn phí' : `Quay · 🪙 ${fmt(G.spinPrice())}`}</button></div>`;
         } else if (wi) {
           const maxG = wi.goals[wi.goals.length - 1];
-          body = `<div class="wkhead"><span class="wki">${wi.w.icon}</span><div><b>${wi.w.name}</b><div class="sub" style="margin:0">${wi.w.desc}</div><small>Kết thúc sau ${fmtT(wi.left)} · luân phiên: ${E.weekly.map(w => w.name).join(' → ')}</small></div></div>
+          body = `<div class="wkhead"><span class="wki">${wi.w.icon}</span><div><b>${wi.w.name}</b><div class="sub" style="margin:0">${wi.w.desc}</div><small>Kết thúc sau ${fmtT(wi.left)}</small></div></div>
             <div class="sub">Điểm tuần: <b style="color:#ffd06a">${fmt(wi.pts)}</b> ${wi.w.unit}</div>
             <div class="list">${wi.goals.map((g, k) => { const got = wi.claimed.includes(k), ok = wi.pts >= g && !got;
               return `<div class="dq ${got ? 'done' : ''}"><div class="dqt"><b>Mốc ${k + 1} · ${fmt(g)} điểm</b><div class="jb"><i style="width:${Math.min(100, wi.pts / g * 100)}%"></i></div><small>${UI.rewardChips(D.events.weeklyReward[k], 1 + k * 0.2)}</small></div>
-                ${got ? '<span class="tag">✓ Đã nhận</span>' : `<button class="btn sm ${ok ? 'green pulse' : 'off'}" data-wk="${k}">Nhận</button>`}</div>`; }).join('')}</div>`;
+                ${got ? '<span class="tag">✓ Đã nhận</span>' : `<button class="btn sm ${ok ? 'green pulse' : 'off'}" data-wk="${k}">Nhận</button>`}</div>`; }).join('')}</div>${L_ ? L_.rankHtml() : ''}`;
         }
-        return `<h3>📅 Sự kiện</h3>${tabs}${body}`;
+        return `<h3>${L_ ? 'Trung Tâm Sự Kiện' : '📅 Sự kiện'}</h3>${tabs}${body}`;
       });
-      const after = r => { if (r && r.ok) { snd('coin'); if (r.got) UI.toast(`🎁 ${UI.gotHtml(r.got)}`); else if (r.pts) UI.toast(`📋 +${r.pts} điểm hoạt động`); } UI.refresh(); UI.rerender(); };
+      const after = r => { if (r && r.ok) { snd('coin'); if (r.got) window.StoreUI ? StoreUI.burst(r.got) : UI.toast(`🎁 ${UI.gotHtml(r.got)}`); else if (r.pts) UI.toast(`📋 +${r.pts} điểm hoạt động`); } UI.refresh(); UI.rerender(); };
       UI.cur.bind = p => {
-        p.querySelectorAll('[data-etab]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.etab; UI.rerender(); });
+        p.querySelectorAll('[data-etab]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.etab; p.scrollTop = 0; UI.rerender(); });
+        if (window.LiveUI && G.liveOn()) LiveUI.bind(p, st, after);
         p.querySelectorAll('[data-dq]').forEach(b => b.onclick = () => after(G.claimDaily(+b.dataset.dq)));
         p.querySelectorAll('[data-ach]').forEach(b => b.onclick = () => after(G.claimActChest(+b.dataset.ach)));
         p.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => after(G.claimWeek(+b.dataset.wk)));
@@ -628,7 +644,7 @@
       const st = { tab: tab || 'bag' };
       UI.open(() => {
         const s = G.s, act = G.activeBuffs();
-        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'bag' ? 'on' : ''}" data-btab="bag">🎒 Túi đồ</button><button class="tab ${st.tab === 'shop' ? 'on' : ''}" data-btab="shop">🛒 Cửa hàng</button></div>`;
+        const tabs = tabRow([['bag', '🎒', 'Túi đồ'], ['shop', '🛒', 'Cửa hàng']], st.tab, 'btab');
         const buffs = act.length ? `<div class="kv" style="margin:6px 0"><span>Đang hiệu lực</span><span>${act.map(b => `<span class="trait">${D.consumables[b.id].name} · ${fmtT(b.left)}</span>`).join(' ')}</span></div>` : '';
         let body;
         if (st.tab === 'bag') {
@@ -665,7 +681,7 @@
     tierUp(tier) {
       const ids = ['infantry', 'archer', 'cavalry', 'mage'].map(c => c + tier);
       UI.open(() => `<div class="tierwrap"><h3 style="text-align:center;margin:0;letter-spacing:2px;color:#ffd06a">MỞ KHÓA QUÂN BẬC T${tier}</h3>
-        <div class="tierup">${ids.map(id => `<div><img src="${IMG(D.troops[id].img)}"><b>${D.troops[id].name}</b><small>⚔ ${D.troops[id].atk} · ❤ ${D.troops[id].hp}</small></div>`).join('')}</div>
+        <div class="tierup">${ids.map(id => `<div>${Rig.html(D.troops[id].img, '', 2200)}<b>${D.troops[id].name}</b><small>⚔ ${D.troops[id].atk} · ❤ ${D.troops[id].hp}</small></div>`).join('')}</div>
         <div class="sub" style="text-align:center">Chỉ số ×${D.troopTier.stat} so với bậc trước, kèm nội tại mới. ${D.troops[ids[0]].traits.sig ? 'Mỗi binh chủng T4 có tuyệt kỹ riêng.' : ''}</div>
         <div class="actions" style="justify-content:center"><button class="btn" id="btn-ok">Tới Doanh Trại</button></div></div>`, { live: false });
       UI.cur.bind = p => p.querySelector('#btn-ok').onclick = () => { UI.close(); UI.openBuilding('barracks', 'train', { troop: 'infantry' + tier }); };
@@ -701,10 +717,10 @@
           <button class="btn sm ${c ? 'blue' : 'green pulse'}" id="btn-tspeed">${c ? `🪙${fmt(c)}` : 'Miễn phí'}</button></div>`;
       }
       const vs = D.counter[u.cls] ? D.troops[D.counter[u.cls]].name : 'mọi đội hình (đánh lan)';
-      return `<div class="cards">${cards}</div>
+      return `<div class="cards troops">${cards}</div>
         <div class="tchips">${chips}</div>
-        <div style="margin-top:8px"><b>${u.name}</b> ${tierTag(st.troop)} <span class="counter">· Khắc chế: ${vs}</span>
-          <div class="sub" style="margin:2px 0 0">⚔ ${u.atk} · 🛡 ${u.def} · ❤ ${u.hp} · Sức mang ${u.load}/lính. ${u.tier > 1 ? `Mạnh gấp ${(u.atk / D.troops[curCls].atk).toFixed(1)}× bậc T1.` : ''}</div>${UI.traitHtml(u)}</div>
+        <div class="trow"><div class="stg sm">${Rig.html(u.img, '', 2600)}</div><div style="flex:1;min-width:0"><b>${u.name}</b> ${tierTag(st.troop)} <span class="counter">· Khắc chế: ${vs}</span>
+          <div class="sub" style="margin:2px 0 0">⚔ ${u.atk} · 🛡 ${u.def} · ❤ ${u.hp} · Sức mang ${u.load}/lính. ${u.tier > 1 ? `Mạnh gấp ${(u.atk / D.troops[curCls].atk).toFixed(1)}× bậc T1.` : ''}</div>${UI.traitHtml(u)}</div></div>
         ${lock ? `<div class="warn">Cần Doanh Trại cấp ${u.unlock} để luyện ${u.name}.</div>` : `
         <div class="slider">${TI(st.troop)}<input id="train-n" type="range" min="0" max="${F.batch()}" value="${st.n}"><span class="n" id="train-n-v">${st.n}</span></div>
         <div id="train-lab">${UI.trainLabel(st)}</div>
@@ -723,12 +739,12 @@
       const bf = h.skill.buffs, a = Math.round(Math.abs(bf[0].base + bf[0].per * (lv - 1)) * 100), b2 = bf[bf.length - 1], bb = Math.round(Math.abs(b2.base + b2.per * (lv - 1)) * 100);
       const ri = G.recruitInfo(st.hero);
       const busy = own && G.heroBusy(st.hero);
-      return `<div class="cards">${cards}</div>
-        <div class="row" style="margin-top:12px"><div style="flex:1">
+      return `<div class="cards heroes">${cards}</div>
+        <div class="row stage" style="margin-top:12px"><div class="stg ${own ? '' : 'dim'}"><div class="rays"></div>${Rig.html(h.img, '', 3000)}<span class="hbt-lv">${own ? lv : '🔒'}</span></div><div style="flex:1;min-width:0">
           <b style="font-size:17px">${h.name}</b> <span class="tag">${h.title}</span>
           <div class="sub" style="margin:4px 0">${h.lore}</div>
           <div class="kv"><span>Kỹ năng</span><span><b>${h.skill.name}</b>: ${h.skill.desc.replace('{a}', a).replace('{b}', bb)}</span>
-          ${h.active ? `<span>Tuyệt kỹ</span><span><b style="color:#ffb35a">${h.active.name}</b>: ${h.active.desc.replace('{v}', h.active.type === 'shield' ? Math.round((h.active.base + h.active.per * (lv - 1)) * 100) : fmt(h.active.base + h.active.per * (lv - 1)))}</span>` : ''}
+          ${h.active ? `<span>Tuyệt kỹ</span><span><b style="color:#ffb35a">${h.active.name}</b>: ${h.active.desc.replace('{v}', h.active.type === 'shield' ? Math.round(Math.min(D.combat.shieldCap, h.active.base + h.active.per * (lv - 1)) * 100) : fmt(h.active.base + h.active.per * (lv - 1)))}</span>` : ''}
           <span>Sức chứa</span><span>+${D.heroXp.marchPerLevel * lv} quân khi dẫn đầu</span>
           ${own ? `<span>Kinh nghiệm</span><span>${lv >= D.heroXp.max ? 'Tối đa' : `${fmt(own.xp)} / ${fmt(F.xpNeed(lv))}`}${lv >= F.heroCap() && lv < D.heroXp.max ? ' · <span class="warn">nâng Sảnh để lên cấp</span>' : ''}<div class="xp"><i style="width:${lv >= D.heroXp.max ? 100 : Math.min(100, own.xp / F.xpNeed(lv) * 100)}%"></i></div></span>
           <span>Trạng thái</span><span>${busy ? '🚩 Đang xuất chinh' : '🏰 Trong thành'}</span>` : ''}</div>
@@ -790,7 +806,7 @@
         const h = tg.hold, locked = kind === 'hold' && G.holdLocked(h), cleared = kind === 'hold' && G.s.cleared[h.id];
         const img = kind === 'camp' ? 'm_camp' : h.img;
         return `<h3>${tg.name}</h3><div class="sub">${kind === 'trial' ? `🔥 Thử Thách Tro Tàn · kỷ lục: đợt ${G.s.stats.bestWave || 0}${tg.wave % D.trial.bossEvery === 0 ? ' · <b style="color:#ff9a7a">Đợt trùm!</b>' : ''}` : tg.bounty ? `<span style="color:#ff9a7a">☠️ Mục tiêu truy nã cấp ${tg.level} · rời đi sau ${fmtT((tg.expires - G.now()) / 1000)} · thưởng ×${D.bounty.rewardMult}</span>` : kind === 'camp' ? `Trại quái cấp ${tg.level}` : `Thành trì · cấp ${tg.level}`}${cleared ? ' · ✅ Đã chinh phục' : ''}</div>
-          <div class="row"><div class="art"><img src="${IMG(img)}"></div><div style="flex:1;min-width:0">
+          <div class="row"><div class="art">${Rig.html(img, '', 3000)}</div><div style="flex:1;min-width:0">
           ${h ? `<div class="sub" style="color:#e8dcc0">${h.story}</div>` : ''}
           <div style="margin:6px 0"><span class="sub">Quân địch (trinh sát):</span><br>${UI.armyHtml(tg.army, D.enemies)}</div>
           <div class="kv"><span>Sức mạnh</span><span>⚔️ ${fmt(Combat.power(D, tg.army, D.enemies, tg.mult))}</span>
@@ -870,7 +886,7 @@
         const cap = F.marchCap(st.hero), tot = Object.values(st.army).reduce((a, b) => a + b, 0);
         const err = G.marchCheck(tg, st.army, st.hero);
         const sl = Object.entries(D.troops).filter(([k]) => (s.troops[k] || 0) > 0).map(([k, u]) =>
-          `<div class="slider">${TI(k)}<span style="width:92px;font-size:12.5px">${tierTag(k)} ${u.name}</span><input type="range" data-t="${k}" min="0" max="${s.troops[k]}" value="${st.army[k] || 0}"><span class="n" data-v="${k}">${st.army[k] || 0}/${s.troops[k]}</span></div>`).join('')
+          `<div class="slider">${TI(k)}<span class="tn">${tierTag(k)} ${u.name}</span><input type="range" data-t="${k}" min="0" max="${s.troops[k]}" value="${st.army[k] || 0}"><span class="n" data-v="${k}">${fmtK(st.army[k] || 0)}/${fmtK(s.troops[k])}</span></div>`).join('')
           || '<div class="warn">Bạn chưa có quân. Hãy luyện quân ở Doanh Trại.</div>';
         const hs = [null].concat(Object.keys(s.heroes)).map(h => {
           const busy = h && G.heroBusy(h);
@@ -893,7 +909,7 @@
         p.querySelectorAll('input[data-t]').forEach(r => {
           r.oninput = () => {
             st.army[r.dataset.t] = +r.value;
-            p.querySelector(`[data-v="${r.dataset.t}"]`).textContent = `${r.value}/${s.troops[r.dataset.t]}`;
+            p.querySelector(`[data-v="${r.dataset.t}"]`).textContent = `${fmtK(+r.value)}/${fmtK(s.troops[r.dataset.t])}`;
             const tot = Object.values(st.army).reduce((a, b) => a + b, 0), cap = F.marchCap(st.hero);
             const el = p.querySelector('#tot'); el.textContent = `${tot}/${cap}`; el.style.color = tot > cap ? '#ff7c62' : '';
           };
@@ -929,16 +945,18 @@
       return `🔎 Trinh sát: địch đông nhất là ${nm}${ctr ? ` → mang nhiều <b>${D.troops[ctr].name}</b> để khắc chế` : ' → dùng Pháp Sư đánh lan'}`;
     },
     // ---------- báo cáo ----------
-    openReports() {
-      G.s.unread = 0; G.save();
+    openReports(tab) {
+      const st = { tab: tab || (G.mailNew() ? 'mail' : 'rep') }; if (st.tab === 'rep') { G.s.unread = 0; G.save(); }
       UI.open(() => {
-        const r = G.s.reports;
-        return `<h3>Báo cáo chiến trận</h3><div class="sub">${r.length ? 'Chạm "Xem lại" để xem lại trận đánh' : 'Chưa có trận nào.'}</div>
+        const r = G.s.reports, tabs = tabRow([['rep', '⚔️', 'Chiến báo', G.s.unread], ['mail', '✉️', 'Hòm thư', G.mailNew()]], st.tab, 'rt');
+        if (st.tab === 'mail') return `<h3>Hòm thư</h3>${tabs}${LiveUI.mailHtml()}`;
+        return `<h3>Chiến báo</h3>${tabs}<div class="sub">${r.length ? 'Chạm "Xem lại" để xem lại trận đánh' : 'Chưa có trận nào.'}</div>
           <div class="list">${r.map(x => `<div class="rep ${x.win ? 'win' : 'lose'}"><span class="ri">${x.win ? '🏆' : '💀'}</span>
           <div class="rt"><b>${x.name}</b><div class="sub" style="margin:0">${x.win ? 'Chiến thắng' : 'Thất bại'} · mất ${fmt(Object.values(x.losses).reduce((a, b) => a + b, 0))} quân${x.reward ? ' · ' + resHtml(x.reward) : ''}</div></div>
           ${x.hunt ? `<img src="${IMG(D.hunt.species[x.sp].img)}" style="width:52px;height:52px;object-fit:contain">` : `<button class="btn sm" data-rep="${x.id}">Xem lại</button>`}</div>`).join('')}</div>`;
       });
-      UI.cur.bind = p => p.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const rep = G.s.reports.find(x => x.id === b.dataset.rep); UI.close(); Scenes.playBattle(rep, UI.mode === 'world' ? 'World' : 'City'); });
+      UI.cur.bind = p => { p.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.rt; if (st.tab === 'rep') G.s.unread = 0; UI.rerender(); }); LiveUI.bindMail(p);
+        p.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const rep = G.s.reports.find(x => x.id === b.dataset.rep); UI.close(); Scenes.playBattle(rep, UI.mode === 'world' ? 'World' : 'City'); }); };
       UI.rerender();
     },
 
@@ -998,7 +1016,7 @@
       UI.open(() => {
         const cs = G.s.chores || [], nS = G.sideReady(), nC = G.choresReady();
         const dot = n => n ? ` <span class="pill">${n}</span>` : '';
-        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'side' ? 'on' : ''}" data-qtab="side">🗺️ Phụ tuyến${dot(nS)}</button><button class="tab ${st.tab === 'chores' ? 'on' : ''}" data-qtab="chores">📋 Việc vặt${dot(nC)}</button></div>`;
+        const tabs = tabRow([['side', '🗺️', 'Phụ tuyến', nS], ['chores', '📋', 'Việc vặt', nC]], st.tab, 'qtab');
         if (st.tab === 'chores') return `<h3>Nhiệm vụ</h3>${tabs}<div class="sub">Việc nhỏ quanh Emberhold. Xong việc nào nhận rương việc đó (30% có trang bị), việc mới sẽ thay vào ngay.</div>
           <div class="list">${cs.length ? cs.map((c, i) => { const p = G.choreProg(c), ok = p >= c.need;
             return `<div class="rs ${ok ? 'done' : ''}"><span class="ri">${ok ? '🎁' : '📋'}</span><div class="rt"><b>${esc(c.text)}</b>
@@ -1233,7 +1251,7 @@
       const key = say + (rect ? Math.round(rect.x) + ',' + Math.round(rect.y) + ',' + Math.round(rect.w) : '');
       el.classList.remove('hidden');
       if (UI._tk === key) return; UI._tk = key;
-      el.innerHTML = `<div class="bubble"><img src="${IMG('h_maren')}"><div class="say"><button class="skip" id="tut-skip">ẩn</button><b>Cố vấn Maren</b>${esc(say)}</div></div>
+      el.innerHTML = `<div class="bubble">${Rig.html('h_maren', 'mrn')}<div class="say"><button class="skip" id="tut-skip">ẩn</button><b>Cố vấn Maren</b>${esc(say)}</div></div>
         ${rect ? `<div class="ring" style="left:${rect.x - 6}px;top:${rect.y - 6}px;width:${rect.w + 12}px;height:${rect.h + 12}px"></div>
         <svg class="arrow" viewBox="0 0 54 54" style="left:${rect.x + rect.w / 2}px;top:${rect.y - 4}px"><path d="M27 52 L6 26 H18 V3 H36 V26 H48 Z" fill="#ffd06a" stroke="#7a3e0a" stroke-width="3" stroke-linejoin="round"/></svg>` : ''}`;
       const sk = $('#tut-skip'); if (sk) sk.onclick = () => { if (hv) G.s.tipHarvest = 1; else UI.tutHidden[q.id] = true; UI.updateTut(); };

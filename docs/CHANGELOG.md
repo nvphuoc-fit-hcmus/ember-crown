@@ -1,5 +1,14 @@
 # CHANGELOG — Ember Crown
 
+## v4.0.0 — Vương Quốc Bốn Mùa (24/12/2026)
+- **Sự kiện nối đuôi:** Đua Lửa 6 pha mỗi ngày, Đấu Gia Tộc theo tuần, 4 sự kiện tuần có xếp hạng, 4 sự kiện cuối tuần, Sổ Mùa theo tháng, 13 dịp lễ. Giáng Sinh mở ngay: thành phủ tuyết, đổi quà, khung độc quyền.
+- **Viễn Chinh:** 100 ải treo máy, rương đầy dần kể cả khi tắt game.
+- **Hoạt hình xương:** 32 nhân vật, lính, quái cử động ở mọi nơi; ra đòn có lấy đà.
+- **Cửa hàng:** gói một lần, ưu đãi ngày, chuỗi quà, thẻ, quỹ, gói theo mốc thành; popup và rương mở có hoạt hình. Vẫn là mô phỏng, không thu tiền.
+- **Giao diện:** quét 50 bảng trên 6 cỡ màn, sửa mọi lỗi tìm được; điện thoại cầm ngang chơi được.
+- **Tối ưu:** bản đồ nhẹ hơn khoảng 10 lần mỗi khung.
+- Chi tiết: `13_v40_vuong_quoc_bon_mua.md`, `14_so_tay_qa.md`.
+
 ## v3.1.1 — Đánh bóng (24/12/2026)
 - Điện thoại: thông báo không che thẻ nhiệm vụ, thanh VS gọn, tránh tai thỏ trong bản app.
 - Báo và làm nổi nút khi mở khóa săn quái.

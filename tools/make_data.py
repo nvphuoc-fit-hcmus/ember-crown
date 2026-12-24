@@ -130,7 +130,7 @@ for cls in ["infantry", "archer", "cavalry", "mage"]:
         u["desc"] = t1["desc"] + f" Bậc T{t}."
         troops[cls + str(t)] = u
 counter = {"infantry": "cavalry", "cavalry": "archer", "archer": "infantry"}
-combat = {"counterMult": 1.6, "defK": 40, "rounds": 10, "ranged": ["archer", "mage"], "volleyMult": 0.6, "mageDefPierce": 0.5, "woundedReturn": 0.45,
+combat = {"counterMult": 1.6, "defK": 40, "rounds": 10, "ranged": ["archer", "mage"], "volleyMult": 0.6, "mageDefPierce": 0.5, "woundedReturn": 0.45, "shieldCap": 0.75,
           "frontBias": {"infantry": 1.6, "cavalry": 1.2, "archer": 0.7, "mage": 0.6, "boss": 1.0}}
 
 enemies = {
@@ -628,10 +628,13 @@ def hunt_need():
     return json.load(open(f)) if os.path.exists(f) else [100] * 30
 hunt["need"] = hunt_need()
 
+import live_data  # LiveOps + cửa hàng (v4.0)
+frames += live_data.frames
+
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
         "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "sidequests": sidequests, "cityZones": cityZones, "vip": vip, "gems": gems, "topup": topup, "gemShop": gemShop, "avatars": avatars, "frames": frames, "badges": badges, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
-        "hunt": hunt, "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
+        "live": live_data.live, "shop": live_data.shop, "expedition": live_data.expedition, "hunt": hunt, "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

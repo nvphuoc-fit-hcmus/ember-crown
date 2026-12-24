@@ -17,6 +17,7 @@
   const fmtT = s => {
     s = Math.max(0, Math.ceil(s));
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    if (h >= 48) return `${Math.floor(h / 24)} ngày ${h % 24}g`;
     if (h) return `${h}g ${m}p`;
     if (m) return `${m}p ${String(x).padStart(2, '0')}s`;
     return `${x}s`;
@@ -30,7 +31,9 @@
       for (const r in b.base) o[r] = Math.round(b.base[r] * m / 5) * 5;
       return o;
     },
-    time(bid, L) { const g = D.growth; return D.buildings[bid].baseTime * g.time ** (Math.min(L, g.knee) - 1) * g.time2 ** Math.max(0, L - g.knee) * Math.max(0.5, 1 - (G.s ? F.eco('build') + F.vipVal('build') : 0)); },
+    time(bid, L) { const g = D.growth; return D.buildings[bid].baseTime * g.time ** (Math.min(L, g.knee) - 1) * g.time2 ** Math.max(0, L - g.knee) * Math.max(0.4, 1 - (G.s ? F.eco('build') + F.vipVal('build') + F.live('build') : 0)); },
+    // hiệu ứng sự kiện đang mở (cuối tuần, dịp lễ) — live.js ghi đè
+    live() { return 0; },
     // hiệu ứng công trình: tuyến tính tới cấp 10, sau đó chậm lại và có trần
     eff(bid, L) { const e = D.buildings[bid].effect; if (L === undefined) L = (G.s && G.s.b[bid]) || 0; const v = e.per * Math.min(L, 10) + (e.per2 || e.per) * Math.max(0, L - 10); return e.cap != null ? Math.min(e.cap, v) : v; },
     vault() { return F.vaultAt((G.s && G.s.b.warehouse) || 0); },
@@ -38,12 +41,12 @@
       const e = D.buildings[bid].effect;
       if (e.type !== 'prod' || L <= 0) return 0;
       const g = D.growth;
-      return e.base * L * (1 + g.prodLevelBonus * Math.min(L - 1, g.knee - 1) + g.prodBonus2 * Math.max(0, L - g.knee)) * (1 + (G.s ? F.eco('prod') + F.buff('prod') : 0));
+      return e.base * L * (1 + g.prodLevelBonus * Math.min(L - 1, g.knee - 1) + g.prodBonus2 * Math.max(0, L - g.knee)) * (1 + (G.s ? F.eco('prod') + F.buff('prod') + F.live('prod') : 0));
     },
     rate(res) { let s = 0; for (const id in D.buildings) if (D.buildings[id].effect.res === res) s += F.prodOf(id, G.s.b[id] || 0); return s; },
     eco(k) { let v = 0; const R = G.s.research || {}; for (const id in R) { const e = D.research[id] && D.research[id].eco; if (e && e[k]) v += e[k] * R[id]; } return v; },
     rCost(id, L) { const c = D.researchCost, k = c.knee || 99, o = {}; for (const r in c.base) o[r] = Math.round(c.base[r] * c.growth ** (Math.min(L, k) - 1) * (c.growth2 || c.growth) ** Math.max(0, L - k) / 10) * 10; return o; },
-    rTime(id, L) { const c = D.researchCost, k = c.knee || 99; return c.time * c.timeGrowth ** (Math.min(L, k) - 1) * (c.timeGrowth2 || c.timeGrowth) ** Math.max(0, L - k); },
+    rTime(id, L) { const c = D.researchCost, k = c.knee || 99; return c.time * c.timeGrowth ** (Math.min(L, k) - 1) * (c.timeGrowth2 || c.timeGrowth) ** Math.max(0, L - k) * (1 - F.live('research')); },
     cap() { return F.capAt(G.s.b.warehouse || 1); },
     capAt(L) { const e = D.buildings.warehouse.effect, g = D.growth; L = Math.max(1, L); return Math.round(e.base * e.growth ** (Math.min(L, g.knee) - 1) * g.storage2 ** Math.max(0, L - g.knee)); },
     vaultAt(L) { const g = D.growth; return Math.round(F.capAt(L) * Math.min(g.vaultCap, g.vaultPer * L)); },
@@ -55,10 +58,10 @@
     },
     maxMarches() { const L = G.s.b.castle || 1; return Math.min(3, 1 + Math.floor(L / 4)) + (L >= 20 ? 1 : 0) + (L >= 30 ? 1 : 0) + D.vip.marchAt.filter(x => F.vipLv() >= x).length; },
     batch() { const e = D.buildings.barracks.effect, L = G.s.b.barracks || 0; return L ? e.batchBase + e.batchPer * L : 0; },
-    trainTime(tid, n) { const e = D.buildings.barracks.effect, L = G.s.b.barracks || 1; return D.troops[tid].time * n * (1 - e.speedPer * (L - 1)) * (1 - F.vipVal('train')); },
+    trainTime(tid, n) { const e = D.buildings.barracks.effect, L = G.s.b.barracks || 1; return D.troops[tid].time * n * (1 - e.speedPer * (L - 1)) * (1 - F.vipVal('train')) * (1 - F.live('train')); },
     heroCap() { return G.s.b.tavern || 0; },
     xpNeed(lv) { const h = D.heroXp; return Math.round(h.base * h.growth ** (Math.min(lv, 10) - 1) * h.growth2 ** Math.max(0, lv - 10)); },
-    builders() { return D.builders + D.builderUnlocks.filter(x => (G.s.b.castle || 1) >= x).length + D.vip.builderAt.filter(x => F.vipLv() >= x).length; },
+    builders() { return D.builders + D.builderUnlocks.filter(x => (G.s.b.castle || 1) >= x).length + D.vip.builderAt.filter(x => F.vipLv() >= x).length + ((G.s.perk && G.s.perk.builder) ? 1 : 0); },
     // ----- VIP (v2.3) -----
     vipLv(pts) { const P = D.vip.pts, v = pts != null ? pts : ((G.s && G.s.vip && G.s.vip.pts) || 0); let L = 0; while (L < D.vip.max && v >= P[L + 1]) L++; return L; },
     vipVal(k) { return G.s ? D.vip.perLevel[k] * F.vipLv() : 0; },
@@ -245,7 +248,7 @@
       }
       // nghiên cứu
       s.research = s.research || {};
-      if (s.rq && s.rq.end <= t) { const q = s.rq; s.rq = null; s.research[q.id] = q.to; s.stats.researchDone = (s.stats.researchDone || 0) + 1; this.emit('researched', q, offline); }
+      if (s.rq && s.rq.end <= t) { const q = s.rq; s.rq = null; s.research[q.id] = q.to; s.stats.researchDone = (s.stats.researchDone || 0) + 1; s.stats.researchPts = (s.stats.researchPts || 0) + q.to; this.emit('researched', q, offline); }
       // luyện quân
       if (s.train && s.train.end <= t) {
         const tr = s.train; s.train = null;
@@ -269,7 +272,7 @@
       if (s.quest >= 2) this.choresTick();
       if (!offline && !(typeof document !== 'undefined' && document.hidden)) this.raidTick(t);
       this.checkQuest();
-      this.eventsTick(t);
+      this.eventsTick(t); this.liveTick(t);
       if (!offline && s.autoBuild && (this._autoAt || 0) < t) { this._autoAt = t + 1500; this.autoStep(); }
       this.checkAch(offline);
       this.emit('tick', dt);
@@ -319,7 +322,7 @@
       const got = Math.floor(Math.min(amt, room));
       if (got <= 0) return { full: true, res: e.res, got: 0 };
       this.s.res[e.res] += got; this.s.pending[bid] = amt - got;
-      this.s.stats.harvested = (this.s.stats.harvested || 0) + got; this.s.stats.harvests = (this.s.stats.harvests || 0) + 1;
+      this.s.stats.harvested = (this.s.stats.harvested || 0) + got; this.s.stats.harvests = (this.s.stats.harvests || 0) + 1; this.s.stats.harvMin = +((this.s.stats.harvMin || 0) + got / Math.max(1, F.prodOf(bid, this.s.b[bid] || 0))).toFixed(3);
       this.emit('res'); this.emit('harvest', bid, e.res, got);
       return { res: e.res, got, full: amt - got > 1 };
     },
@@ -589,7 +592,7 @@
         s.stats.kills += killed;
         if (r.win) {
           s.stats.wins++;
-          rep.reward = Object.assign({}, tg.reward); delete rep.reward.xp;
+          rep.reward = Object.assign({}, tg.reward); delete rep.reward.xp; if (m.kind === 'camp' && F.live('camp')) for (const k in rep.reward) rep.reward[k] = Math.round(rep.reward[k] * (1 + F.live('camp')));
           rep.xp = tg.reward.xp || 0;
           this.keepLoot(m, rep.reward, rep.xp);
           if (m.kind === 'camp' && tg.bounty) {
@@ -717,7 +720,7 @@
     },
     // trang bị + vật phẩm buff đang chạy tại thời điểm giao chiến
     // các móc của Săn Quái Thú (src/hunt.js ghi đè)
-    huntTarget() { return null; }, huntCheck() { return null; }, huntDepart() { }, huntStep() { return false; }, huntTick() { }, sealBuffs() { return []; }, addStam() { },
+    weekGoals(w) { return w.goals.map(g => Math.round(g * (1 + D.events.weeklyScale * ((this.s.b.castle || 1) - 1)))); }, liveTick() { }, passXp() { }, huntTarget() { return null; }, huntCheck() { return null; }, huntDepart() { }, huntStep() { return false; }, huntTick() { }, sealBuffs() { return []; }, addStam() { },
     battleBuffs(hid, at) {
       const out = this.gearBuffs(hid).concat(this.sealBuffs());
       for (const st of ['atk', 'def', 'hp']) { const v = F.buff(st, at); if (v) out.push({ cls: 'all', stat: st, v, src: 'item' }); }
@@ -734,6 +737,11 @@
       if (s.quest < 2) return;   // mở sau 2 nhiệm vụ đầu (không làm rối tutorial)
       s.ev = s.ev || { login: { idx: 0, last: null } };
       const day = this.dayKey(t);
+      s.ev.hi = Math.max(s.ev.hi || 0, t);
+      if (t < s.ev.hi - 36e5) {                              // đồng hồ máy bị vặn lùi: không mở ngày cũ để nhận quà lần nữa
+        if (t > s.ev.hi - 3 * 864e5) return;
+        s.ev.hi = t; s.ev.login.last = day; s.ev.spinDay = day; if (s.vip) s.vip.daily = day;   // lệch hẳn nhiều ngày: coi là chỉnh giờ đúng, chạy lại từ hôm nay
+      }
       if (s.ev.day !== day) {
         const pool = E.daily.filter(d => !d.castle || L >= d.castle).sort(() => Math.random() - 0.5).slice(0, E.dailyCount);
         s.ev.day = day; s.ev.act = 0; s.ev.chest = [];
@@ -743,15 +751,21 @@
       const wk = this.weekKey(t);
       if (s.ev.week !== wk) {
         const w = E.weekly[((this.weekIndex(t) % E.weekly.length) + E.weekly.length) % E.weekly.length];
-        s.ev.week = wk; s.ev.wk = { id: w.id, base: this.achStat(w.stat), mult: 1 + E.weeklyScale * (L - 1), claimed: [] };
+        s.ev.week = wk; s.ev.wk = { id: w.id, base: this.achStat(w.stat), mult: 1 + E.weeklyScale * (L - 1), goals: this.weekGoals(w), claimed: [] };
       }
     },
     evReward(spec, mult = 1) {
       const base = F.castleReward(this.s.b.castle || 1), got = {};
       for (const r in base) got[r] = Math.round(base[r] * spec.res * mult / 10) * 10;
       this.gain(got); got.bag = (spec.bag || []).slice(); got.bag.forEach(b => this.addBag(b));
-      if (spec.gear) { const it = this.forceRar(this.rollItem(Math.max(5, this.s.b.castle || 1)), 'epic'); if (this.s.items.length < D.gear.invMax) { this.s.items.push(it); got.item = it; } }
+      if (spec.gear) { this.grantGear('epic', got); }
       return got;
+    },
+    // trang bị thưởng: kho đầy thì tự phân giải lấy vàng, không để mất quà
+    grantGear(rar, got) {
+      const it = this.forceRar(this.rollItem(Math.max(5, this.s.b.castle || 1)), rar);
+      if (this.s.items.length < D.gear.invMax) { this.s.items.push(it); got.item = it; return; }
+      const gold = Math.round(80 * D.gear.rarities.find(x => x.id === it.rar).mult); this.gain({ gold }); got.gold = (got.gold || 0) + gold; got.melted = it;
     },
     dailyInfo() {
       const s = this.s; if (!s.ev || !s.ev.daily) return [];
@@ -760,7 +774,7 @@
     },
     claimDaily(i) {
       const s = this.s, info = this.dailyInfo()[i]; if (!info || !info.ready) return { ok: false };
-      s.ev.daily[i].done = true; s.ev.act += info.def.pts; this.save(); this.emit('evClaim'); return { ok: true, pts: info.def.pts };
+      s.ev.daily[i].done = true; s.ev.act += info.def.pts; this.passXp(info.def.pts); this.save(); this.emit('evClaim'); return { ok: true, pts: info.def.pts };
     },
     claimActChest(k) {
       const s = this.s, A = D.events.activity[k]; if (!s.ev || s.ev.act < A.pts || s.ev.chest.includes(k)) return { ok: false };
@@ -770,12 +784,12 @@
     claimLogin() {
       const s = this.s; if (!this.loginReady()) return { ok: false };
       const k = s.ev.login.idx % 7, got = this.evReward(D.events.login[k]);
-      s.ev.login.idx++; s.ev.login.last = s.ev.day; const V = D.vip.free; got.vip = this.addVip(V.login + Math.min(V.streakMax, V.streakPer * (s.ev.login.idx - 1)), true); this.save(); this.emit('evClaim'); return { ok: true, got, day: k + 1 };
+      s.ev.login.idx++; s.ev.login.last = s.ev.day; this.passXp(D.live.season.login); this.monthLogin(); const V = D.vip.free; got.vip = this.addVip(V.login + Math.min(V.streakMax, V.streakPer * (s.ev.login.idx - 1)), true); this.save(); this.emit('evClaim'); return { ok: true, got, day: k + 1 };
     },
     weekInfo() {
       const s = this.s; if (!s.ev || !s.ev.wk) return null;
       const w = D.events.weekly.find(x => x.id === s.ev.wk.id), pts = this.achStat(w.stat) - s.ev.wk.base;
-      const goals = w.goals.map(g => Math.round(g * s.ev.wk.mult));
+      const goals = s.ev.wk.goals || w.goals.map(g => Math.round(g * s.ev.wk.mult));
       const end = new Date(this.weekKey() + 'T00:00:00').getTime() + 6048e5;
       return { w, pts, goals, claimed: s.ev.wk.claimed, left: (end - now()) / 1000 };
     },
@@ -834,7 +848,7 @@
       const n = it.need; if (!n) return true; const s = this.s;
       if (n.castle) return (s.b.castle || 1) >= n.castle;
       if (n.vip) return F.vipLv() >= n.vip;
-      if (n.gems) return !!this.profile().owned[it.id];
+      if (n.gems || n.own) return !!(this.profile().owned || {})[it.id];
       if (n.campMax) return (s.stats.campMax || 0) >= n.campMax;
       if (n.won) return !!s.won;
       return false;

@@ -108,7 +108,7 @@
   function heroActive(D, heroId, lv) {
     if (!heroId) return [];
     const a = D.heroes[heroId].active; if (!a) return [];
-    return [Object.assign({}, a, { v: a.base + a.per * (lv - 1), hero: heroId })];
+    return [Object.assign({}, a, { v: a.type === 'shield' ? Math.min(D.combat.shieldCap || 0.75, a.base + a.per * (lv - 1)) : a.base + a.per * (lv - 1), hero: heroId })];
   }
   function bossActives(D, army, mult) {
     const out = [];

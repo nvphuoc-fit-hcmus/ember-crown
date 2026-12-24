@@ -1040,6 +1040,7 @@
   "volleyMult": 0.6,
   "mageDefPierce": 0.5,
   "woundedReturn": 0.45,
+  "shieldCap": 0.75,
   "frontBias": {
    "infantry": 1.6,
    "cavalry": 1.2,
@@ -2696,6 +2697,126 @@
     "vip": 25
    },
    "css": "conic-gradient(#8a2cff,#ff3ad0,#ffd040,#3ac8ff,#8a2cff)"
+  },
+  {
+   "id": "f_season",
+   "name": "Khung Sổ Mùa",
+   "need": {
+    "own": "Sổ Mùa cao cấp cấp 30"
+   },
+   "css": "conic-gradient(#7affd0,#2a8aff,#ffe08a,#7affd0)"
+  },
+  {
+   "id": "f_founder",
+   "name": "Khung Khai Quốc",
+   "need": {
+    "own": "Gói Khai Quốc"
+   },
+   "css": "conic-gradient(#fff2b0,#c83a10,#fff2b0,#ff8a1a,#fff2b0)"
+  },
+  {
+   "id": "f_xmas",
+   "name": "Khung Tuyết",
+   "need": {
+    "own": "Đêm Tuyết Emberhold"
+   },
+   "css": "conic-gradient(#ffffff,#c8323a,#ffffff,#1a8a4a,#ffffff,#c8323a,#ffffff,#1a8a4a,#ffffff)"
+  },
+  {
+   "id": "f_newyear",
+   "name": "Khung Pháo Hoa",
+   "need": {
+    "own": "Lửa Giao Thừa"
+   },
+   "css": "conic-gradient(#ffb03a,#ff3a8a,#3ac8ff,#ffe45a,#8a3aff,#ffb03a)"
+  },
+  {
+   "id": "f_tet",
+   "name": "Khung Đào Xuân",
+   "need": {
+    "own": "Hội Xuân Đại Cát"
+   },
+   "css": "conic-gradient(#d8141c,#ffcf4a,#d8141c,#ff9ab8,#d8141c,#ffcf4a,#d8141c)"
+  },
+  {
+   "id": "f_rose",
+   "name": "Khung Hoa Hồng",
+   "need": {
+    "own": "Vũ Hội Hoa Hồng"
+   },
+   "css": "conic-gradient(#ff3a6a,#ffb0c8,#a00a3a,#ffb0c8,#ff3a6a)"
+  },
+  {
+   "id": "f_queen",
+   "name": "Khung Nữ Vương",
+   "need": {
+    "own": "Ngày Của Nữ Vương"
+   },
+   "css": "conic-gradient(#ffb0e0,#8a3aff,#ffe0f4,#8a3aff,#ffb0e0)"
+  },
+  {
+   "id": "f_spring",
+   "name": "Khung Trứng Rồng",
+   "need": {
+    "own": "Cuộc Săn Trứng Rồng"
+   },
+   "css": "conic-gradient(#a8e06a,#ffe08a,#5ac8a0,#ffe08a,#a8e06a)"
+  },
+  {
+   "id": "f_victory",
+   "name": "Khung Khải Hoàn",
+   "need": {
+    "own": "Đại Lễ Khải Hoàn"
+   },
+   "css": "conic-gradient(#c81410,#ffd04a,#c81410,#ffd04a,#c81410)"
+  },
+  {
+   "id": "f_cubs",
+   "name": "Khung Thú Con",
+   "need": {
+    "own": "Ngày Hội Thú Con"
+   },
+   "css": "conic-gradient(#ffd04a,#4ad0e0,#ffffff,#4ad0e0,#ffd04a)"
+  },
+  {
+   "id": "f_summer",
+   "name": "Khung Nắng Hè",
+   "need": {
+    "own": "Đại Hội Mùa Hè"
+   },
+   "css": "conic-gradient(#ffe45a,#ff8a3a,#3ac8ff,#ffe45a)"
+  },
+  {
+   "id": "f_nation",
+   "name": "Khung Cờ Hoa",
+   "need": {
+    "own": "Lễ Hội Cờ Hoa"
+   },
+   "css": "conic-gradient(#e0201a,#ffd83a,#e0201a,#e0201a,#ffd83a,#e0201a)"
+  },
+  {
+   "id": "f_moon",
+   "name": "Khung Trăng Rằm",
+   "need": {
+    "own": "Đêm Hội Trăng Rằm"
+   },
+   "css": "conic-gradient(#fff2b0,#ff8a1a,#5a2a9a,#ff8a1a,#fff2b0)"
+  },
+  {
+   "id": "f_halloween",
+   "name": "Khung Bí Ngô",
+   "need": {
+    "own": "Đêm Bí Ngô"
+   },
+   "css": "conic-gradient(#ff8a1a,#2a1440,#ff8a1a,#6aff3a,#2a1440,#ff8a1a)"
+  },
+  {
+   "id": "f_mentor",
+   "name": "Khung Tri Thức",
+   "need": {
+    "own": "Tri Ân Sư Phụ"
+   },
+   "css": "conic-gradient(#ffd9a0,#2a5a8a,#fff,#2a5a8a,#ffd9a0)"
   }
  ],
  "badges": [
@@ -3944,6 +4065,2084 @@
    "story": "Long mẫu của Vyrmax canh giữ ngai lửa cuối cùng. Hạ nó để Emberhold trở thành đế chế vĩnh cửu."
   }
  ],
+ "live": {
+  "themes": {
+   "build": {
+    "name": "Xây Dựng",
+    "icon": "🏗️",
+    "img": "b_castle5",
+    "how": "Nâng công trình",
+    "stats": {
+     "buildPts": 10
+    },
+    "n": 7,
+    "unit": 10,
+    "a": 1,
+    "b": 0.7,
+    "cap": 40,
+    "go": "castle"
+   },
+   "tech": {
+    "name": "Nghiên Cứu",
+    "icon": "📜",
+    "img": "h_maren",
+    "how": "Nghiên cứu và nâng công trình",
+    "stats": {
+     "researchPts": 40,
+     "buildPts": 4
+    },
+    "n": 3,
+    "unit": 40,
+    "a": 1.5,
+    "b": 0.42,
+    "cap": 40,
+    "go": "tech"
+   },
+   "train": {
+    "name": "Luyện Binh",
+    "icon": "⚔️",
+    "img": "u_infantry3",
+    "how": "Luyện quân, bậc cao điểm cao",
+    "stats": {
+     "trainPts": 1
+    },
+    "n": 6,
+    "unit": 1,
+    "train": true,
+    "go": "train"
+   },
+   "hunt": {
+    "name": "Săn Thú",
+    "icon": "🐾",
+    "img": "x_griffin",
+    "how": "Hạ quái thú và hang ổ",
+    "stats": {
+     "beastPts": 25
+    },
+    "n": 6,
+    "unit": 25,
+    "a": 1,
+    "b": 0.72,
+    "cap": 40,
+    "go": "hunt"
+   },
+   "raid": {
+    "name": "Chinh Phạt",
+    "icon": "💀",
+    "img": "m_camp",
+    "how": "Phá trại quái",
+    "stats": {
+     "campPts": 20
+    },
+    "n": 9,
+    "unit": 20,
+    "a": 1,
+    "b": 0.72,
+    "cap": 40,
+    "go": "camp"
+   },
+   "gather": {
+    "name": "Khai Thác",
+    "icon": "⛏️",
+    "img": "b_farm",
+    "how": "Thu hoạch, thu thập mỏ",
+    "stats": {
+     "harvMin": 1,
+     "gathers": 60
+    },
+    "n": 2,
+    "unit": 1,
+    "harvest": true,
+    "go": "gather"
+   }
+  },
+  "weeklyK": {
+   "of": {
+    "w_hunt": "raid",
+    "w_build": "build",
+    "w_train": "train",
+    "w_beast": "hunt"
+   },
+   "k": [
+    1,
+    3,
+    6,
+    11,
+    18
+   ]
+  },
+  "race": {
+   "hours": 4,
+   "order": [
+    "build",
+    "train",
+    "hunt",
+    "gather",
+    "raid",
+    "tech"
+   ],
+   "goals": [
+    0.15,
+    0.45,
+    1.0
+   ],
+   "double": 2,
+   "rewards": [
+    {
+     "res": 0.4,
+     "bag": [
+      "sp5"
+     ],
+     "xp": 8
+    },
+    {
+     "res": 0.7,
+     "bag": [
+      "speed"
+     ],
+     "xp": 12
+    },
+    {
+     "res": 1.0,
+     "bag": [
+      "sp60"
+     ],
+     "gems": 10,
+     "xp": 20
+    }
+   ],
+   "day": [
+    {
+     "n": 3,
+     "reward": {
+      "res": 0.8,
+      "bag": [
+       "chest"
+      ],
+      "xp": 15
+     }
+    },
+    {
+     "n": 6,
+     "reward": {
+      "res": 1.2,
+      "bag": [
+       "atk",
+       "def"
+      ],
+      "gems": 15,
+      "xp": 20
+     }
+    },
+    {
+     "n": 9,
+     "reward": {
+      "res": 2.0,
+      "bag": [
+       "chest2"
+      ],
+      "gems": 25,
+      "xp": 30
+     }
+    }
+   ]
+  },
+  "duel": {
+   "days": [
+    "gather",
+    "build",
+    "tech",
+    "hunt",
+    "train",
+    "raid",
+    "all"
+   ],
+   "worth": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    3,
+    4
+   ],
+   "goal": 2.0,
+   "allGoal": 0.8,
+   "houses": [
+    {
+     "name": "Gia Tộc Sói Bạc",
+     "icon": "🐺",
+     "img": "e_wolf",
+     "k": 0.7
+    },
+    {
+     "name": "Gia Tộc Quạ Đen",
+     "icon": "🐦‍⬛",
+     "img": "h_sylra",
+     "k": 0.85
+    },
+    {
+     "name": "Gia Tộc Búa Sắt",
+     "icon": "🔨",
+     "img": "u_infantry2",
+     "k": 1.0
+    },
+    {
+     "name": "Gia Tộc Hồng Liên",
+     "icon": "🪷",
+     "img": "u_mage4",
+     "k": 1.1
+    },
+    {
+     "name": "Gia Tộc Hải Long",
+     "icon": "🌊",
+     "img": "x_hydra",
+     "k": 1.25
+    }
+   ],
+   "chests": [
+    0.35,
+    1.0
+   ],
+   "chestReward": [
+    {
+     "res": 0.6,
+     "bag": [
+      "sp5",
+      "speed"
+     ],
+     "xp": 10
+    },
+    {
+     "res": 1.2,
+     "bag": [
+      "chest"
+     ],
+     "gems": 10,
+     "xp": 20
+    }
+   ],
+   "win": {
+    "res": 4.0,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "gems": 100,
+    "gear": true,
+    "xp": 80
+   },
+   "lose": {
+    "res": 1.5,
+    "bag": [
+     "chest",
+     "sp60"
+    ],
+    "gems": 30,
+    "xp": 40
+   }
+  },
+  "rank": {
+   "n": 30,
+   "top": 1.35,
+   "low": 0.02,
+   "names": [
+    "Ravenna",
+    "Bá Tước Orlan",
+    "Thiết Kỵ Dorn",
+    "Nữ Hầu Tước Ysolde",
+    "Lão Tướng Bram",
+    "Kael Mắt Đỏ",
+    "Vua Biển Tharos",
+    "Lyra Gió Bấc",
+    "Garrick Rìu Đôi",
+    "Công Nương Elowen",
+    "Mục Sư Aldous",
+    "Thợ Săn Finn",
+    "Ông Trùm Magnus",
+    "Sera Lửa Lam",
+    "Hiệp Sĩ Cedric",
+    "Bá Tước Vane",
+    "Hắc Thương Rurik",
+    "Nữ Tu Isolde",
+    "Tù Trưởng Goran",
+    "Thám Tử Mira",
+    "Lãnh Chúa Hale",
+    "Nhạc Sĩ Rowan",
+    "Kiếm Khách Joren",
+    "Bà Đồng Nyx",
+    "Thuyền Trưởng Petra",
+    "Thợ Rèn Ulf",
+    "Học Giả Quill",
+    "Tập Sự Tobin",
+    "Nông Dân Perrin"
+   ],
+   "tiers": [
+    {
+     "to": 1,
+     "reward": {
+      "res": 6,
+      "bag": [
+       "chest2",
+       "chest2",
+       "chest2"
+      ],
+      "gems": 300,
+      "gear": true,
+      "xp": 60
+     }
+    },
+    {
+     "to": 3,
+     "reward": {
+      "res": 4.5,
+      "bag": [
+       "chest2",
+       "chest2"
+      ],
+      "gems": 200,
+      "xp": 50
+     }
+    },
+    {
+     "to": 10,
+     "reward": {
+      "res": 3,
+      "bag": [
+       "chest2",
+       "sp60"
+      ],
+      "gems": 100,
+      "xp": 40
+     }
+    },
+    {
+     "to": 20,
+     "reward": {
+      "res": 2,
+      "bag": [
+       "chest",
+       "sp60"
+      ],
+      "gems": 50,
+      "xp": 25
+     }
+    },
+    {
+     "to": 30,
+     "reward": {
+      "res": 1,
+      "bag": [
+       "chest"
+      ],
+      "gems": 20,
+      "xp": 15
+     }
+    }
+   ]
+  },
+  "weekend": [
+   {
+    "id": "we_gold",
+    "name": "Mưa Vàng",
+    "icon": "🌧️",
+    "img": "b_mine",
+    "desc": "Sản lượng +50%",
+    "buff": {
+     "prod": 0.5
+    },
+    "color": "#ffd34a"
+   },
+   {
+    "id": "we_moon",
+    "name": "Trăng Máu",
+    "icon": "🌕",
+    "img": "x_hydra",
+    "desc": "Quái thú rơi quà ×2",
+    "buff": {
+     "beast": 1.0
+    },
+    "color": "#ff5a4a"
+   },
+   {
+    "id": "we_build",
+    "name": "Đại Công Trường",
+    "icon": "🏗️",
+    "img": "b_castle5",
+    "desc": "Xây & nghiên cứu nhanh hơn 25%",
+    "buff": {
+     "build": 0.25,
+     "research": 0.25
+    },
+    "color": "#7ac4ff"
+   },
+   {
+    "id": "we_war",
+    "name": "Trống Trận",
+    "icon": "🥁",
+    "img": "u_cavalry3",
+    "desc": "Luyện quân nhanh 30%, trại quái cho quà ×1,5",
+    "buff": {
+     "train": 0.3,
+     "camp": 0.5
+    },
+    "color": "#e8862a"
+   }
+  ],
+  "holidays": [
+   {
+    "id": "xmas",
+    "name": "Đêm Tuyết Emberhold",
+    "icon": "🎄",
+    "tok": "t_snow",
+    "tokName": "Bông Tuyết",
+    "color": "#0e3a52",
+    "color2": "#c8323a",
+    "fx": "snow",
+    "desc": "Tuyết phủ kinh thành. Mọi việc bạn làm đều rơi Bông Tuyết.",
+    "frame": "f_xmas",
+    "img": "u_infantry3",
+    "win": [
+     [
+      12,
+      18
+     ],
+     [
+      12,
+      30
+     ]
+    ],
+    "pri": 2,
+    "buff": {
+     "prod": 0.2
+    }
+   },
+   {
+    "id": "newyear",
+    "name": "Lửa Giao Thừa",
+    "icon": "🎆",
+    "tok": "t_spark",
+    "tokName": "Pháo Hoa",
+    "color": "#1a1440",
+    "color2": "#ffb03a",
+    "fx": "firework",
+    "desc": "Đốt pháo hoa mừng năm mới cùng Emberhold.",
+    "frame": "f_newyear",
+    "img": "h_morwen",
+    "win": [
+     [
+      12,
+      31
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "pri": 3,
+    "buff": {
+     "build": 0.15
+    }
+   },
+   {
+    "id": "tet",
+    "name": "Hội Xuân Đại Cát",
+    "icon": "🧧",
+    "tok": "t_lixi",
+    "tokName": "Bao Lì Xì",
+    "color": "#8a0f14",
+    "color2": "#ffcf4a",
+    "fx": "petal",
+    "desc": "Hoa đào nở khắp thành, lì xì rơi khắp nơi.",
+    "frame": "f_tet",
+    "img": "x_griffin",
+    "lunar": "tet",
+    "before": 7,
+    "after": 9,
+    "pri": 5,
+    "buff": {
+     "prod": 0.25
+    }
+   },
+   {
+    "id": "valentine",
+    "name": "Vũ Hội Hoa Hồng",
+    "icon": "🌹",
+    "tok": "t_rose",
+    "tokName": "Hoa Hồng",
+    "color": "#5a0f34",
+    "color2": "#ff7aa8",
+    "fx": "petal",
+    "desc": "Đêm vũ hội của Morwen và Aldric.",
+    "frame": "f_rose",
+    "img": "h_morwen",
+    "win": [
+     [
+      2,
+      12
+     ],
+     [
+      2,
+      16
+     ]
+    ],
+    "pri": 1,
+    "buff": {
+     "train": 0.15
+    }
+   },
+   {
+    "id": "queens",
+    "name": "Ngày Của Nữ Vương",
+    "icon": "👸",
+    "tok": "t_rose",
+    "tokName": "Hoa Hồng",
+    "color": "#4a1a6a",
+    "color2": "#ffb0e0",
+    "fx": "petal",
+    "desc": "Tôn vinh các nữ anh hùng Emberhold.",
+    "frame": "f_queen",
+    "img": "h_sylra",
+    "win": [
+     [
+      3,
+      6
+     ],
+     [
+      3,
+      10
+     ]
+    ],
+    "pri": 1,
+    "buff": {
+     "train": 0.15
+    }
+   },
+   {
+    "id": "spring",
+    "name": "Cuộc Săn Trứng Rồng",
+    "icon": "🥚",
+    "tok": "t_egg",
+    "tokName": "Trứng Rồng",
+    "color": "#1a4a2a",
+    "color2": "#ffe08a",
+    "fx": "petal",
+    "desc": "Trứng rồng giấu khắp bản đồ.",
+    "frame": "f_spring",
+    "img": "x_treant",
+    "win": [
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      9
+     ]
+    ],
+    "pri": 1,
+    "buff": {
+     "beast": 0.3
+    }
+   },
+   {
+    "id": "victory",
+    "name": "Đại Lễ Khải Hoàn",
+    "icon": "🎖️",
+    "tok": "t_star",
+    "tokName": "Sao Vinh Quang",
+    "color": "#7a1410",
+    "color2": "#ffd04a",
+    "fx": "firework",
+    "desc": "Diễu binh mừng ngày thắng trận.",
+    "frame": "f_victory",
+    "img": "u_cavalry3",
+    "win": [
+     [
+      4,
+      28
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "pri": 2,
+    "buff": {
+     "camp": 0.3
+    }
+   },
+   {
+    "id": "cubs",
+    "name": "Ngày Hội Thú Con",
+    "icon": "🐣",
+    "tok": "t_egg",
+    "tokName": "Trứng Rồng",
+    "color": "#0f4a5a",
+    "color2": "#ffd04a",
+    "fx": "firefly",
+    "desc": "Thú con ra đời, thú đồng hành vui đùa.",
+    "frame": "f_cubs",
+    "img": "x_scorpion",
+    "win": [
+     [
+      5,
+      30
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "pri": 1,
+    "buff": {
+     "beast": 0.3
+    }
+   },
+   {
+    "id": "summer",
+    "name": "Đại Hội Mùa Hè",
+    "icon": "🏖️",
+    "tok": "t_star",
+    "tokName": "Sao Vinh Quang",
+    "color": "#0f5a7a",
+    "color2": "#ffe45a",
+    "fx": "firefly",
+    "desc": "Nắng vàng, thi đấu, tiệc nướng quái thú.",
+    "frame": "f_summer",
+    "img": "x_hydra",
+    "win": [
+     [
+      7,
+      10
+     ],
+     [
+      7,
+      20
+     ]
+    ],
+    "pri": 1,
+    "buff": {
+     "prod": 0.2
+    }
+   },
+   {
+    "id": "nation",
+    "name": "Lễ Hội Cờ Hoa",
+    "icon": "🚩",
+    "tok": "t_star",
+    "tokName": "Sao Vinh Quang",
+    "color": "#8a1410",
+    "color2": "#ffd83a",
+    "fx": "firework",
+    "desc": "Cờ hoa rợp trời kinh thành.",
+    "frame": "f_nation",
+    "img": "u_infantry4",
+    "win": [
+     [
+      8,
+      31
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    "pri": 2,
+    "buff": {
+     "camp": 0.3
+    }
+   },
+   {
+    "id": "moon",
+    "name": "Đêm Hội Trăng Rằm",
+    "icon": "🏮",
+    "tok": "t_lantern",
+    "tokName": "Lồng Đèn",
+    "color": "#3a1a5a",
+    "color2": "#ffb03a",
+    "fx": "lantern",
+    "desc": "Rước đèn dưới trăng, phá cỗ cùng cả thành.",
+    "frame": "f_moon",
+    "img": "u_mage4",
+    "lunar": "midautumn",
+    "before": 6,
+    "after": 2,
+    "pri": 4,
+    "buff": {
+     "prod": 0.25
+    }
+   },
+   {
+    "id": "halloween",
+    "name": "Đêm Bí Ngô",
+    "icon": "🎃",
+    "tok": "t_pumpkin",
+    "tokName": "Bí Ngô",
+    "color": "#2a1440",
+    "color2": "#ff8a1a",
+    "fx": "bat",
+    "desc": "Cổng địa ngục hé mở, quái thú đông gấp bội.",
+    "frame": "f_halloween",
+    "img": "e_shaman",
+    "win": [
+     [
+      10,
+      25
+     ],
+     [
+      11,
+      1
+     ]
+    ],
+    "pri": 2,
+    "buff": {
+     "beast": 0.5
+    }
+   },
+   {
+    "id": "mentor",
+    "name": "Tri Ân Sư Phụ",
+    "icon": "📚",
+    "tok": "t_star",
+    "tokName": "Sao Vinh Quang",
+    "color": "#1a3a5a",
+    "color2": "#ffd9a0",
+    "fx": "firefly",
+    "desc": "Lão sư Maren mở kho sách cổ.",
+    "frame": "f_mentor",
+    "img": "h_maren",
+    "win": [
+     [
+      11,
+      18
+     ],
+     [
+      11,
+      22
+     ]
+    ],
+    "pri": 1,
+    "buff": {
+     "research": 0.3
+    }
+   }
+  ],
+  "holiday": {
+   "drop": {
+    "harvests": [
+     1,
+     40
+    ],
+    "campWins": [
+     3,
+     60
+    ],
+    "beasts": [
+     8,
+     120
+    ],
+    "upgrades": [
+     3,
+     45
+    ],
+    "gathers": [
+     6,
+     36
+    ],
+    "researchDone": [
+     5,
+     25
+    ],
+    "trainPts": [
+     0.02,
+     40
+    ]
+   },
+   "daily": 20,
+   "steps": [
+    {
+     "n": 40,
+     "reward": {
+      "res": 0.8,
+      "bag": [
+       "sp5",
+       "speed"
+      ],
+      "xp": 10
+     }
+    },
+    {
+     "n": 120,
+     "reward": {
+      "res": 1.2,
+      "bag": [
+       "chest"
+      ],
+      "gems": 20,
+      "xp": 15
+     }
+    },
+    {
+     "n": 260,
+     "reward": {
+      "res": 1.6,
+      "bag": [
+       "sp60",
+       "atk"
+      ],
+      "gems": 30,
+      "xp": 20
+     }
+    },
+    {
+     "n": 450,
+     "reward": {
+      "res": 2.2,
+      "bag": [
+       "chest2"
+      ],
+      "gems": 50,
+      "xp": 25
+     }
+    },
+    {
+     "n": 700,
+     "reward": {
+      "res": 3.0,
+      "bag": [
+       "chest2"
+      ],
+      "gems": 80,
+      "gear": true,
+      "xp": 40
+     }
+    }
+   ],
+   "shop": [
+    {
+     "id": "frame",
+     "cost": 300,
+     "max": 1,
+     "frame": true,
+     "name": "Khung lễ hội"
+    },
+    {
+     "id": "gems",
+     "cost": 60,
+     "max": 5,
+     "reward": {
+      "res": 0,
+      "gems": 25
+     },
+     "name": "Kim cương ×25"
+    },
+    {
+     "id": "chest2",
+     "cost": 90,
+     "max": 3,
+     "reward": {
+      "res": 0,
+      "bag": [
+       "chest2"
+      ]
+     },
+     "name": "Rương Hoàng Gia"
+    },
+    {
+     "id": "sp60",
+     "cost": 30,
+     "max": 8,
+     "reward": {
+      "res": 0,
+      "bag": [
+       "sp60"
+      ]
+     },
+     "name": "Đồng Hồ 60 phút"
+    },
+    {
+     "id": "stam",
+     "cost": 35,
+     "max": 4,
+     "reward": {
+      "res": 0,
+      "bag": [
+       "stam"
+      ]
+     },
+     "name": "Bình Thể Lực"
+    },
+    {
+     "id": "res",
+     "cost": 25,
+     "max": 10,
+     "reward": {
+      "res": 1.0
+     },
+     "name": "Xe Tài Nguyên"
+    }
+   ]
+  },
+  "lunar": {
+   "tet": {
+    "2026": "2026-02-17",
+    "2027": "2027-02-06",
+    "2028": "2028-01-26",
+    "2029": "2029-02-13",
+    "2030": "2030-02-02",
+    "2031": "2031-01-23",
+    "2032": "2032-02-11",
+    "2033": "2033-01-31",
+    "2034": "2034-02-19",
+    "2035": "2035-02-08",
+    "2036": "2036-01-28",
+    "2037": "2037-02-15",
+    "2038": "2038-02-04",
+    "2039": "2039-01-24",
+    "2040": "2040-02-12"
+   },
+   "midautumn": {
+    "2026": "2026-09-25",
+    "2027": "2027-09-15",
+    "2028": "2028-10-03",
+    "2029": "2029-09-22",
+    "2030": "2030-09-12",
+    "2031": "2031-10-01",
+    "2032": "2032-09-19",
+    "2033": "2033-09-08",
+    "2034": "2034-09-26",
+    "2035": "2035-09-16",
+    "2036": "2036-10-04",
+    "2037": "2037-09-24",
+    "2038": "2038-09-13",
+    "2039": "2039-10-02",
+    "2040": "2040-09-20"
+   }
+  },
+  "season": {
+   "levels": 30,
+   "xpPer": 100,
+   "names": [
+    "Tháng Băng Giá",
+    "Tháng Lửa Xuân",
+    "Tháng Rừng Thức",
+    "Tháng Trứng Rồng",
+    "Tháng Khải Hoàn",
+    "Tháng Thú Hoang",
+    "Tháng Biển Lửa",
+    "Tháng Bão Tố",
+    "Tháng Cờ Hoa",
+    "Tháng Trăng Rằm",
+    "Tháng Tro Tàn",
+    "Tháng Tuyết Rơi"
+   ],
+   "free": [
+    {
+     "res": 0.43,
+     "bag": [
+      "sp5"
+     ]
+    },
+    {
+     "res": 0.46,
+     "bag": [
+      "speed"
+     ]
+    },
+    {
+     "res": 0.49,
+     "bag": [
+      "atk"
+     ]
+    },
+    {
+     "res": 0.52,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 0.55,
+     "bag": [
+      "def"
+     ],
+     "gems": 25
+    },
+    {
+     "res": 0.58,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 0.61,
+     "bag": [
+      "hp"
+     ]
+    },
+    {
+     "res": 0.64,
+     "bag": [
+      "harvest"
+     ]
+    },
+    {
+     "res": 0.67,
+     "bag": [
+      "stam"
+     ]
+    },
+    {
+     "res": 0.7,
+     "bag": [
+      "chest"
+     ],
+     "gems": 30
+    },
+    {
+     "res": 0.73,
+     "bag": [
+      "sp5"
+     ]
+    },
+    {
+     "res": 0.76,
+     "bag": [
+      "speed"
+     ]
+    },
+    {
+     "res": 0.79,
+     "bag": [
+      "atk"
+     ]
+    },
+    {
+     "res": 0.82,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 0.85,
+     "bag": [
+      "def"
+     ],
+     "gems": 35
+    },
+    {
+     "res": 0.88,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 0.91,
+     "bag": [
+      "hp"
+     ]
+    },
+    {
+     "res": 0.94,
+     "bag": [
+      "harvest"
+     ]
+    },
+    {
+     "res": 0.97,
+     "bag": [
+      "stam"
+     ]
+    },
+    {
+     "res": 1.0,
+     "bag": [
+      "chest"
+     ],
+     "gems": 40
+    },
+    {
+     "res": 1.03,
+     "bag": [
+      "sp5"
+     ]
+    },
+    {
+     "res": 1.06,
+     "bag": [
+      "speed"
+     ]
+    },
+    {
+     "res": 1.09,
+     "bag": [
+      "atk"
+     ]
+    },
+    {
+     "res": 1.12,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.15,
+     "bag": [
+      "def"
+     ],
+     "gems": 45
+    },
+    {
+     "res": 1.18,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.21,
+     "bag": [
+      "hp"
+     ]
+    },
+    {
+     "res": 1.24,
+     "bag": [
+      "harvest"
+     ]
+    },
+    {
+     "res": 1.27,
+     "bag": [
+      "stam"
+     ]
+    },
+    {
+     "res": 1.3,
+     "bag": [
+      "chest2"
+     ],
+     "gems": 50,
+     "gear": true
+    }
+   ],
+   "prem": [
+    {
+     "res": 0.85,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 0.9,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 0.95,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.0,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.05,
+     "bag": [
+      "chest2"
+     ],
+     "gems": 70
+    },
+    {
+     "res": 1.1,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.15,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.2,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.25,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.3,
+     "bag": [
+      "chest2"
+     ],
+     "gems": 80
+    },
+    {
+     "res": 1.35,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.4,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.45,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.5,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.55,
+     "bag": [
+      "chest2"
+     ],
+     "gems": 90,
+     "gear": true
+    },
+    {
+     "res": 1.6,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.65,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.7,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.75,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.8,
+     "bag": [
+      "chest2"
+     ],
+     "gems": 100
+    },
+    {
+     "res": 1.85,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 1.9,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 1.95,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 2.0,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 2.05,
+     "bag": [
+      "chest2"
+     ],
+     "gems": 110
+    },
+    {
+     "res": 2.1,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 2.15,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 2.2,
+     "bag": [
+      "chest"
+     ]
+    },
+    {
+     "res": 2.25,
+     "bag": [
+      "sp60"
+     ]
+    },
+    {
+     "res": 2.3,
+     "bag": [
+      "chest2",
+      "chest2",
+      "chest2"
+     ],
+     "gems": 120,
+     "gear": true,
+     "frame": "f_season"
+    }
+   ],
+   "login": 20,
+   "actXp": 1
+  },
+  "month": [
+   {
+    "n": 7,
+    "reward": {
+     "res": 1,
+     "bag": [
+      "chest"
+     ],
+     "gems": 30
+    }
+   },
+   {
+    "n": 14,
+    "reward": {
+     "res": 2,
+     "bag": [
+      "chest2"
+     ],
+     "gems": 50
+    }
+   },
+   {
+    "n": 21,
+    "reward": {
+     "res": 3,
+     "bag": [
+      "chest2",
+      "sp60"
+     ],
+     "gems": 80
+    }
+   },
+   {
+    "n": 28,
+    "reward": {
+     "res": 5,
+     "bag": [
+      "chest2",
+      "chest2"
+     ],
+     "gems": 150,
+     "gear": true
+    }
+   }
+  ],
+  "minQuest": 6
+ },
+ "shop": {
+  "packs": [
+   {
+    "id": "first",
+    "name": "Gói Khởi Đầu",
+    "vnd": 22000,
+    "img": "h_aldric",
+    "reward": {
+     "res": 3,
+     "gems": 120,
+     "bag": [
+      "chest2",
+      "sp60",
+      "sp60"
+     ],
+     "gear": true
+    },
+    "limit": "once",
+    "vip": 60,
+    "value": 1660,
+    "slot": "hero",
+    "tag": "Một lần duy nhất"
+   },
+   {
+    "id": "builder",
+    "name": "Khế Ước Thợ Cả",
+    "vnd": 109000,
+    "img": "b_castle3",
+    "reward": {
+     "res": 2,
+     "gems": 200,
+     "bag": [
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60"
+     ]
+    },
+    "limit": "once",
+    "vip": 297,
+    "value": 370,
+    "perk": "builder",
+    "desc": "+1 thợ xây vĩnh viễn",
+    "slot": "hero"
+   },
+   {
+    "id": "founder",
+    "name": "Gói Khai Quốc",
+    "vnd": 349000,
+    "img": "u_cavalry4",
+    "reward": {
+     "res": 6,
+     "gems": 980,
+     "bag": [
+      "chest2",
+      "chest2",
+      "chest2",
+      "chest2",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60"
+     ],
+     "gear": true
+    },
+    "limit": "once",
+    "vip": 952,
+    "value": 360,
+    "frame": "f_founder",
+    "desc": "Kèm Khung Khai Quốc",
+    "slot": "hero"
+   },
+   {
+    "id": "week",
+    "name": "Thẻ Tuần",
+    "vnd": 49000,
+    "img": "i_hourglass",
+    "reward": {
+     "gems": 80,
+     "bag": []
+    },
+    "limit": "timed",
+    "vip": 134,
+    "value": 320,
+    "days": 7,
+    "daily": {
+     "gems": 50,
+     "bag": [
+      "sp60"
+     ]
+    },
+    "desc": "7 ngày, mỗi ngày 💎50 + đồng hồ",
+    "slot": "card"
+   },
+   {
+    "id": "month",
+    "name": "Thẻ Tháng",
+    "vnd": 109000,
+    "img": "i_chest2",
+    "reward": {
+     "gems": 300,
+     "bag": []
+    },
+    "limit": "timed",
+    "vip": 297,
+    "value": 1110,
+    "days": 30,
+    "daily": {
+     "gems": 100
+    },
+    "desc": "30 ngày, mỗi ngày 💎100",
+    "slot": "card"
+   },
+   {
+    "id": "fund",
+    "name": "Quỹ Trưởng Thành",
+    "vnd": 219000,
+    "img": "b_castle7",
+    "reward": {
+     "gems": 200,
+     "bag": []
+    },
+    "limit": "once",
+    "vip": 597,
+    "value": 800,
+    "perk": "fund",
+    "desc": "Nhận 💎 mỗi mốc Lâu Đài",
+    "slot": "card"
+   },
+   {
+    "id": "pass",
+    "name": "Sổ Mùa Cao Cấp",
+    "vnd": 109000,
+    "img": "h_maren",
+    "reward": {
+     "gems": 100,
+     "bag": []
+    },
+    "limit": "season",
+    "vip": 297,
+    "value": 1450,
+    "perk": "pass",
+    "desc": "Mở toàn bộ hàng quà vàng",
+    "slot": "card"
+   },
+   {
+    "id": "d1",
+    "name": "Quà Sáng",
+    "vnd": 22000,
+    "img": "i_chest",
+    "reward": {
+     "res": 1.5,
+     "gems": 60,
+     "bag": [
+      "sp60",
+      "stam"
+     ]
+    },
+    "limit": "day",
+    "vip": 60,
+    "value": 330,
+    "slot": "day"
+   },
+   {
+    "id": "d2",
+    "name": "Quà Trưa",
+    "vnd": 49000,
+    "img": "i_atk",
+    "reward": {
+     "res": 2.5,
+     "gems": 150,
+     "bag": [
+      "sp60",
+      "sp60",
+      "atk",
+      "def"
+     ]
+    },
+    "limit": "day",
+    "vip": 134,
+    "value": 290,
+    "slot": "day"
+   },
+   {
+    "id": "d3",
+    "name": "Quà Tối",
+    "vnd": 109000,
+    "img": "i_chest2",
+    "reward": {
+     "res": 4,
+     "gems": 360,
+     "bag": [
+      "chest2",
+      "sp60",
+      "sp60",
+      "stam"
+     ]
+    },
+    "limit": "day",
+    "vip": 297,
+    "value": 310,
+    "slot": "day"
+   },
+   {
+    "id": "hol1",
+    "name": "Túi Quà Lễ",
+    "vnd": 49000,
+    "img": "i_chest",
+    "reward": {
+     "res": 2,
+     "gems": 150,
+     "bag": [
+      "sp60",
+      "sp60"
+     ],
+     "tok": 80
+    },
+    "limit": "holiday",
+    "vip": 134,
+    "value": 270,
+    "slot": "hol"
+   },
+   {
+    "id": "hol2",
+    "name": "Rương Đại Lễ",
+    "vnd": 219000,
+    "img": "i_chest2",
+    "reward": {
+     "res": 5,
+     "gems": 780,
+     "bag": [
+      "chest2",
+      "chest2",
+      "sp60",
+      "sp60",
+      "sp60"
+     ],
+     "tok": 320,
+     "gear": true
+    },
+    "limit": "holiday",
+    "vip": 597,
+    "value": 380,
+    "slot": "hol"
+   }
+  ],
+  "boost": {
+   "5": {
+    "id": "boost5",
+    "name": "Gói Đột Phá 5",
+    "vnd": 22000,
+    "img": "b_castle2",
+    "reward": {
+     "res": 4,
+     "gems": 100,
+     "bag": [
+      "sp60",
+      "sp60",
+      "sp60"
+     ]
+    },
+    "limit": "once",
+    "vip": 60,
+    "value": 580,
+    "at": 5,
+    "hours": 24,
+    "slot": "boost"
+   },
+   "10": {
+    "id": "boost10",
+    "name": "Gói Đột Phá 10",
+    "vnd": 49000,
+    "img": "b_castle3",
+    "reward": {
+     "res": 5,
+     "gems": 220,
+     "bag": [
+      "chest2",
+      "sp60",
+      "sp60",
+      "sp60"
+     ]
+    },
+    "limit": "once",
+    "vip": 134,
+    "value": 590,
+    "at": 10,
+    "hours": 24,
+    "slot": "boost"
+   },
+   "15": {
+    "id": "boost15",
+    "name": "Gói Đột Phá 15",
+    "vnd": 109000,
+    "img": "b_castle4",
+    "reward": {
+     "res": 6,
+     "gems": 500,
+     "bag": [
+      "chest2",
+      "chest2",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60"
+     ]
+    },
+    "limit": "once",
+    "vip": 297,
+    "value": 500,
+    "at": 15,
+    "hours": 24,
+    "slot": "boost"
+   },
+   "20": {
+    "id": "boost20",
+    "name": "Gói Đột Phá 20",
+    "vnd": 109000,
+    "img": "b_castle5",
+    "reward": {
+     "res": 6,
+     "gems": 500,
+     "bag": [
+      "chest2",
+      "chest2",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60"
+     ],
+     "gear": true
+    },
+    "limit": "once",
+    "vip": 297,
+    "value": 660,
+    "at": 20,
+    "hours": 24,
+    "slot": "boost"
+   },
+   "25": {
+    "id": "boost25",
+    "name": "Gói Đột Phá 25",
+    "vnd": 219000,
+    "img": "b_castle6",
+    "reward": {
+     "res": 8,
+     "gems": 1000,
+     "bag": [
+      "chest2",
+      "chest2",
+      "chest2",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60"
+     ],
+     "gear": true
+    },
+    "limit": "once",
+    "vip": 597,
+    "value": 500,
+    "at": 25,
+    "hours": 24,
+    "slot": "boost"
+   },
+   "30": {
+    "id": "boost30",
+    "name": "Gói Đột Phá 30",
+    "vnd": 219000,
+    "img": "b_castle7",
+    "reward": {
+     "res": 9,
+     "gems": 1100,
+     "bag": [
+      "chest2",
+      "chest2",
+      "chest2",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60"
+     ],
+     "gear": true
+    },
+    "limit": "once",
+    "vip": 597,
+    "value": 540,
+    "at": 30,
+    "hours": 24,
+    "slot": "boost"
+   },
+   "35": {
+    "id": "boost35",
+    "name": "Gói Đột Phá 35",
+    "vnd": 349000,
+    "img": "b_castle8",
+    "reward": {
+     "res": 10,
+     "gems": 1800,
+     "bag": [
+      "chest2",
+      "chest2",
+      "chest2",
+      "chest2",
+      "chest2",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60",
+      "sp60"
+     ],
+     "gear": true
+    },
+    "limit": "once",
+    "vip": 952,
+    "value": 500,
+    "at": 35,
+    "hours": 24,
+    "slot": "boost"
+   }
+  },
+  "fund": [
+   [
+    5,
+    100
+   ],
+   [
+    8,
+    150
+   ],
+   [
+    10,
+    200
+   ],
+   [
+    15,
+    350
+   ],
+   [
+    20,
+    500
+   ],
+   [
+    25,
+    700
+   ],
+   [
+    30,
+    900
+   ],
+   [
+    35,
+    1100
+   ],
+   [
+    40,
+    1400
+   ]
+  ],
+  "chain": [
+   {
+    "free": true,
+    "reward": {
+     "res": 0.5,
+     "bag": [
+      "sp5",
+      "sp5"
+     ]
+    }
+   },
+   {
+    "vnd": 22000,
+    "reward": {
+     "res": 1,
+     "gems": 80,
+     "bag": [
+      "sp60"
+     ]
+    }
+   },
+   {
+    "free": true,
+    "reward": {
+     "res": 0.8,
+     "gems": 20,
+     "bag": [
+      "speed"
+     ]
+    }
+   },
+   {
+    "free": true,
+    "reward": {
+     "res": 1,
+     "bag": [
+      "chest"
+     ]
+    }
+   },
+   {
+    "vnd": 49000,
+    "reward": {
+     "res": 2,
+     "gems": 200,
+     "bag": [
+      "sp60",
+      "sp60"
+     ]
+    }
+   },
+   {
+    "free": true,
+    "reward": {
+     "res": 1,
+     "gems": 40,
+     "bag": [
+      "atk",
+      "def"
+     ]
+    }
+   },
+   {
+    "free": true,
+    "reward": {
+     "res": 1.5,
+     "bag": [
+      "sp60",
+      "stam"
+     ]
+    }
+   },
+   {
+    "vnd": 109000,
+    "reward": {
+     "res": 3,
+     "gems": 480,
+     "bag": [
+      "chest2"
+     ]
+    }
+   },
+   {
+    "free": true,
+    "reward": {
+     "res": 2,
+     "gems": 100,
+     "bag": [
+      "chest2"
+     ],
+     "gear": true
+    }
+   }
+  ],
+  "freeDaily": {
+   "res": 0.4,
+   "gems": 5,
+   "bag": [
+    "sp5"
+   ]
+  },
+  "limits": [
+   0,
+   200000,
+   500000,
+   1000000
+  ],
+  "builderMax": 1
+ },
+ "expedition": {
+  "stages": 100,
+  "minQuest": 8,
+  "maxHours": 12,
+  "vipHours": 0.4,
+  "res": 0.05,
+  "resPer": 0.0012,
+  "gems": 0.35,
+  "gemsPer": 0.012,
+  "xpCamp": 0.25,
+  "itemHours": [
+   [
+    "sp5",
+    1.5
+   ],
+   [
+    "sp60",
+    6
+   ],
+   [
+    "stam",
+    8
+   ]
+  ],
+  "quickHours": 2,
+  "quickGems": [
+   0,
+   30,
+   60
+  ],
+  "boss": 1.18,
+  "chapters": [
+   "Đồng Cỏ Tro",
+   "Rừng Thì Thầm",
+   "Hẻm Bọ Cạp",
+   "Đầm Lầy Xanh",
+   "Đỉnh Gió Hú",
+   "Cổng Băng",
+   "Thành Hoang",
+   "Hồ Dung Nham",
+   "Ngai Xương",
+   "Tim Rồng"
+  ],
+  "boss_img": [
+   "e_wolf",
+   "x_treant",
+   "x_scorpion",
+   "x_hydra",
+   "x_griffin",
+   "x_frost",
+   "e_shaman",
+   "x_golem",
+   "e_gorthak",
+   "e_dragon"
+  ],
+  "mob_img": [
+   "e_orc",
+   "e_skeleton",
+   "e_wolf",
+   "e_shaman"
+  ],
+  "win": {
+   "res": 0.12,
+   "gems": 4
+  },
+  "winBag": {
+   "3": "sp5",
+   "5": "sp60",
+   "10": "chest2"
+  },
+  "bossGems": 40
+ },
  "hunt": {
   "unlock": 3,
   "lairUnlock": 8,

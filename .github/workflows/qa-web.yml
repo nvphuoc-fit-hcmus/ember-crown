@@ -1,0 +1,33 @@
+name: QA web
+on:
+  push:
+    branches: [main, 'session/**']
+    paths: ['src/**', 'assets/**', 'data.js', 'index.html', 'tools/**', '.github/workflows/qa-web.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Quét giao diện, cmd: 'python3 tools/qa/ui_audit.py nho,dt,ngang giua,cuoi' }
+          - { name: Sự kiện và cửa hàng (máy tính), cmd: 'python3 tools/qa_live.py desktop' }
+          - { name: Sự kiện và cửa hàng (điện thoại), cmd: 'python3 tools/qa_live.py mobile' }
+          - { name: Test khỉ, cmd: 'python3 tools/qa/monkey.py dt giua 90 11 && python3 tools/qa/monkey.py pc cuoi 90 12' }
+          - { name: Rò bộ nhớ, cmd: 'python3 tools/qa/perf.py' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+        working-directory: mobile
+      - run: pip install --break-system-packages playwright==1.63.0 || pip install playwright
+      - run: ${{ matrix.cmd }}
