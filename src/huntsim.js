@@ -16,6 +16,7 @@
     }
     return o;
   }
+  const H_ = s => s.H;
   class HuntSim {
     // o: {army, hero, heroLv, buffs, sp, level, lair, allies:[{pow}], seed, auto}
     constructor(D, o) {
@@ -30,7 +31,7 @@
       this.poiseMax = C.poise; this.poise = this.poiseMax; this.t = 0; this.limit = o.lair ? C.limitLair : C.limit;
       this.rage = 0; this.cd = {}; CLS.concat('ult').forEach(k => { this.cd[k] = 0; });
       this.shield = 0; this.burn = 0; this.volley = 0; this.slow = 0; this.buff = 0; this.broken = 0; this.weak = []; this.recover = 0; this.chill = 0;
-      this.nextSp = 3.2; this.cast = null; this.over = null; this.ev = []; this.stat = { perfect: 0, breaks: 0, interrupts: 0, taps: 0, hits: 0 }; this.auto = !!o.auto; this.ai = {};
+      this.nextSp = 3.2; this.cast = null; this.over = null; this.ev = []; this.stat = { perfect: 0, breaks: 0, interrupts: 0, taps: 0, hits: 0 }; this.auto = !!o.auto; this.ai = {}; this.petCd = o.pet ? 6 : 0;
     }
     has(k) { return k === 'ult' ? !!this.o.hero : !!(this.st.cls[k] && this.st.cls[k].n > 0); }
     eff(k) { const c = this.st.cls[k]; return c ? this.st.off * (0.45 + 1.1 * Math.min(1, c.off / Math.max(1, this.st.off) * 1.6)) : 0; }
@@ -75,6 +76,7 @@
       ['shield', 'slow', 'buff', 'recover', 'chill'].forEach(k => { this[k] = Math.max(0, this[k] - dt); });
       const total = this.st.off + this.ally;
       this.hit(total * C.armyDps * dt);
+      if (this.o.pet && (this.petCd -= dt) <= 0) { this.petCd = H_(this).pet.cd; this.emit('pet', { sp: this.o.pet }); this.hit(this.st.off * H_(this).pet.dmg, 'pet'); this.hurtPoise(H_(this).pet.poise); }
       if (this.volley > 0) { this.volley -= dt; this.hit(this.eff('archer') * C.skills.archer.dmg / 2 * dt); this.hurtPoise(5 * dt); }
       if (this.burn > 0) { this.burn -= dt; this.hit(this.eff('mage') * C.skills.mage.dmg / 6 * dt); }
       this.rage = Math.min(100, this.rage + C.rage * dt);

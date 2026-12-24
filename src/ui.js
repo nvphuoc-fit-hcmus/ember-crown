@@ -486,7 +486,7 @@
           const icon = { infantry: 'u_infantry', archer: 'u_archer', cavalry: 'u_cavalry', mage: 'u_mage' };
           body = `<div class="sub">Phần trăm cộng thêm cho từng binh chủng khi ra trận${hid ? ` (anh hùng ${D.heroes[hid].name})` : ''}: nghiên cứu, VIP, vật phẩm buff đang chạy, trang bị.</div>
             <table class="ptab"><tr><th></th><th>⚔️ Công</th><th>🛡 Thủ</th><th>❤ Máu</th><th>Nguồn</th></tr>${Object.entries(tb).map(([c, v]) => `<tr><td><img src="${IMG(icon[c])}" style="width:30px;height:30px;object-fit:contain;vertical-align:middle"> ${D.troops[c].name}</td><td>${pc(v.atk)}</td><td>${pc(v.def)}</td><td>${pc(v.hp)}</td>
-              <td style="font-size:11px">${Object.entries(v.src).filter(([k, x]) => Math.abs(x) > 0.0005).map(([k, x]) => `${{ research: '📜', seal: '🔖', vip: '👑', item: '🎒', gear: '🛡' }[k] || k}${Math.round(x * 100)}%`).join(' ')}</td></tr>`).join('')}</table>
+              <td style="font-size:11px">${Object.entries(v.src).filter(([k, x]) => Math.abs(x) > 0.0005).map(([k, x]) => `${{ research: '📜', seal: '🔖', pet: '🐾', vip: '👑', item: '🎒', gear: '🛡' }[k] || k}${Math.round(x * 100)}%`).join(' ')}</td></tr>`).join('')}</table>
             <div class="sub">Bậc quân còn cộng nội tại riêng (giáp, xuyên giáp, tuyệt kỹ T4).</div>`;
         } else if (st.tab === 'vip') {
           const nx = Math.min(V.max, L + 1), need = V.pts[nx] - vs.pts, freeLeft = G.vipFreeLeft();
@@ -856,7 +856,7 @@
         if (!Object.keys(army).length) return '';
         if (isH) {   // thử 9 trận máy tự đánh
           const hl = st.hero ? s.heroes[st.hero].lv : 1, buffs = (st.hero ? Combat.heroBuffs(D, st.hero, hl) : []).concat(Combat.researchBuffs(D, s.research || {}), G.battleBuffs(st.hero)), pw = Hunt.armyStat(D, army, []).off; let w = 0;
-          for (let i = 1; i <= 9; i++) if (new Hunt.HuntSim(D, { army, hero: st.hero, heroLv: hl, buffs, sp: tg.sp, level: tg.level, lair: kind === 'lair', allies: kind === 'lair' ? [0, 1, 2].map(() => ({ pow: pw * D.hunt.lair.allyPow })) : [], seed: i * 997 }).run().win) w++;
+          for (let i = 1; i <= 9; i++) if (new Hunt.HuntSim(D, { army, hero: st.hero, heroLv: hl, buffs, pet: G.hs().pet, sp: tg.sp, level: tg.level, lair: kind === 'lair', allies: kind === 'lair' ? [0, 1, 2].map(() => ({ pow: pw * D.hunt.lair.allyPow })) : [], seed: i * 997 }).run().win) w++;
           const v = w >= 8 ? ['v-easy', 'Dễ hạ'] : w >= 4 ? ['v-even', 'Cân sức'] : w >= 1 ? ['v-even', 'Cần tự tay đánh'] : ['v-hard', 'Rất khó']; return `<span class="verdict ${v[0]}">${v[1]}</span>`;
         }
         const r = Combat.battle(D, { army, heroId: st.hero, heroLevel: st.hero ? s.heroes[st.hero].lv : 1, enemyArmy: tg.army, enemyMult: tg.mult, research: s.research, extraBuffs: G.battleBuffs(st.hero) });
@@ -879,7 +879,8 @@
         return `<h3>${kind === 'node' ? 'Thu thập' : kind === 'ruin' ? 'Thám hiểm' : 'Xuất chinh'} → ${tg.name}</h3><div class="sub">Đường đi ${fmtT(F.marchTime(tg.pos))} · Đoàn quân ${s.marches.length}/${F.maxMarches()}</div>
           <div class="sub" style="margin:8px 0 4px">Chọn anh hùng dẫn đầu</div><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${hs}</div>
           <div class="sub" style="margin:12px 0 0">Chọn quân · <b id="tot">${tot}/${cap}</b></div>${sl}
-          <div class="actions">${kind !== 'node' && kind !== 'ruin' ? `<button class="btn blue sm" id="btn-suggest">⚡ Đề xuất đội hình</button>` : ''}<button class="btn ghost sm" id="btn-fill">Tối đa</button><button class="btn ghost sm" id="btn-clear">Bỏ chọn</button><span id="pv">${preview()}</span></div>
+          <div class="actions">${kind !== 'node' && kind !== 'ruin' ? `<button class="btn blue sm" id="btn-suggest">⚡ Đề xuất đội hình</button>` : ''}${[25, 50].map(q => `<button class="btn ghost sm" data-pct="${q}">${q}%</button>`).join('')}<button class="btn ghost sm" id="btn-fill">Tối đa</button><button class="btn ghost sm" id="btn-clear">Bỏ chọn</button><span id="pv">${preview()}</span></div>
+          <div class="fslots">${[0, 1, 2].map(i => { const f = (s.forms || [])[i]; return `<button class="fslot ${f ? '' : 'empty'}" data-fm="${i}" title="${f ? 'Dùng đội hình ' + (i + 1) : 'Lưu đội hình đang chọn'}">${f ? (f.hero ? `<img src="${IMG(D.heroes[f.hero].img)}">` : '⚔️') + `<b>${i + 1}</b><small>${fmt(Object.values(f.army).reduce((a, b) => a + b, 0))}</small>` : '＋ Lưu'}</button>${f ? `<button class="fdel" data-fd="${i}" title="Xóa">✕</button>` : ''}`; }).join('')}</div>
           ${UI.quickBuffs(kind !== 'node' && kind !== 'ruin' ? ['atk', 'def', 'hp', 'speed'] : ['speed'])}
           ${kind === 'camp' && !tg.bounty ? `<div class="tabs" style="margin-top:8px"><span class="sub" style="margin:0 6px 0 0">Liên hoàn</span>${D.hunt.chain.map(n => `<button class="tab ${st.chain === n ? 'on' : ''}" data-ch="${n}">${n === 1 ? '1 trại' : '×' + n}</button>`).join('')}</div>` : ''}
           ${!isW && !isH ? `<div class="sub" style="margin-top:6px">${UI.counterHint(tg)}${st.suggested ? ' · <b style="color:#9fd88a">Đã chọn đội hình tối ưu theo mô phỏng</b>' : ''}</div>` : ''}
@@ -899,6 +900,12 @@
           r.onchange = () => UI.rerender();
         });
         p.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { snd('click'); st.chain = +b.dataset.ch; UI.rerender(); });
+        p.querySelectorAll('[data-pct]').forEach(b => b.onclick = () => { snd('click'); fill(); for (const t in st.army) st.army[t] = Math.floor(st.army[t] * b.dataset.pct / 100); st.suggested = false; UI.rerender(); });
+        p.querySelectorAll('[data-fd]').forEach(b => b.onclick = () => { snd('click'); s.forms[+b.dataset.fd] = null; G.save(); UI.rerender(); });
+        p.querySelectorAll('[data-fm]').forEach(b => b.onclick = () => { const i = +b.dataset.fm; s.forms = s.forms || [null, null, null]; const f = s.forms[i]; snd('click');
+          if (!f) { const a = {}; for (const k in st.army) if (st.army[k] > 0) a[k] = st.army[k]; if (!Object.keys(a).length) return UI.toast('Chọn quân trước khi lưu', true); s.forms[i] = { hero: st.hero, army: a }; G.save(); UI.toast(`💾 Đã lưu đội hình ${i + 1}`); return UI.rerender(); }
+          st.hero = f.hero && s.heroes[f.hero] && !G.heroBusy(f.hero) ? f.hero : st.hero; let left = F.marchCap(st.hero), miss = false; st.army = {}; for (const k in f.army) { const v = Math.min(f.army[k], s.troops[k] || 0, left); if (v < f.army[k]) miss = true; st.army[k] = v; left -= v; }
+          st.suggested = false; if (miss) UI.toast('Không đủ quân như đội hình đã lưu, đã xếp tối đa có thể'); UI.rerender(); });
         p.querySelector('#btn-fill').onclick = () => { fill(); st.suggested = false; UI.rerender(); };
         const sg = p.querySelector('#btn-suggest'); if (sg) sg.onclick = () => { snd('click'); suggest(); UI.rerender(); };
         p.querySelectorAll('[data-qb]').forEach(b => b.onclick = () => { const r = G.useItem(b.dataset.qb); if (!r.ok) UI.toast(r.msg, true); UI.rerender(); });

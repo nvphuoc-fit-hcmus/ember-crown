@@ -461,6 +461,9 @@
         const t = this.add.text(r.x, r.y, r.name.toUpperCase(), { fontFamily: FONT, fontSize: '40px', fontStyle: 'bold', color: '#fff4dc', stroke: '#2a1a0a', strokeThickness: 6, letterSpacing: 6 })
           .setOrigin(0.5).setResolution(2).setAlpha(r.x > this.fogX ? 0.25 : 0.45);
       }
+      // bóng mây trôi + đàn chim: bản đồ sống động, không che mục tiêu
+      for (let i = 0; i < 7; i++) { const c = this.add.ellipse(Math.random() * W, Math.random() * H, 620 + i * 60, 260 + i * 22, 0x0a1a10, 0.10).setDepth(8990); this.tweens.add({ targets: c, x: `+=${W}`, duration: 260000 + i * 21000, repeat: -1, onRepeat: () => { c.x = -700; } }); }
+      for (let i = 0; i < 3; i++) { const fl = this.add.container(-200, 300 + i * 620).setDepth(9400); for (let k = 0; k < 5; k++) { const b = this.add.triangle(-k * 26, (k % 2 ? 1 : -1) * k * 9, 0, 0, 12, 5, 0, 10, 0x1a1408, 0.8); fl.add(b); this.tweens.add({ targets: b, scaleY: 0.25, yoyo: true, repeat: -1, duration: 190 + k * 17 }); } this.tweens.add({ targets: fl, x: D.world.oldW, y: `-=${220 + i * 80}`, duration: 62000 + i * 9000, delay: i * 14000, repeat: -1, repeatDelay: 9000 }); }
       this.layer = this.add.container(0, 0);
       this.lines = this.add.graphics().setDepth(9000);
       this.tokens = {};
@@ -582,6 +585,7 @@
           show.forEach((im, ri) => { for (let k = 0; k < 3; k++) units.push([im, -8 - ri * 34 - k * 9, 4 + k * 15, 48]); });
           if (m.hero) units.push([D.heroes[m.hero].img, 40, 26, 66]);
           units.sort((a, b) => a[2] - b[2]).forEach(([im, ux, uy, h], i) => { const q = this.add.image(ux, uy + 8, im).setOrigin(0.5, 1); q.setScale(h / q.height); R.push(q); this.tweens.add({ targets: q, y: uy + 3, yoyo: true, repeat: -1, duration: 190 + (i % 4) * 25, delay: i * 37, ease: 'Sine.inOut' }); });
+          if (G.hs && G.s.hunt && G.s.hunt.pet && ['camp', 'hold', 'beast', 'lair', 'trial'].includes(m.kind)) { const q = this.add.image(-86, 34, D.hunt.species[G.s.hunt.pet].img).setOrigin(0.5, 1).setFlipX(true); q.setScale(84 / q.height); R.push(q); this.tweens.add({ targets: q, y: 28, angle: 2, yoyo: true, repeat: -1, duration: 260, ease: 'Sine.inOut' }); }
           const body = this.add.container(0, 0, R);
           const flag = label(this, 0, -62, `${topT > 1 ? 'T' + topT + ' · ' : ''}⚔ ${fmt(nTot)}`, { size: 14, bg: topT >= 4 ? '#8a2a0ae6' : topT >= 3 ? '#7a5a0ae6' : topT >= 2 ? '#2a4a7ae6' : '#3a2a18e6', stroke: 2 });
           const t = label(this, 0, 62, '', { size: 16, bg: '#000000aa', stroke: 2 });
