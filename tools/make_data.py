@@ -130,7 +130,7 @@ for cls in ["infantry", "archer", "cavalry", "mage"]:
         u["desc"] = t1["desc"] + f" Bậc T{t}."
         troops[cls + str(t)] = u
 counter = {"infantry": "cavalry", "cavalry": "archer", "archer": "infantry"}
-combat = {"counterMult": 1.6, "defK": 40, "rounds": 10, "ranged": ["archer", "mage"], "volleyMult": 0.6, "mageDefPierce": 0.5, "woundedReturn": 0.45,
+combat = {"counterMult": 1.6, "defK": 40, "rounds": 10, "ranged": ["archer", "mage"], "volleyMult": 0.6, "mageDefPierce": 0.5, "woundedReturn": 0.45, "shieldCap": 0.75,
           "frontBias": {"infantry": 1.6, "cavalry": 1.2, "archer": 0.7, "mage": 0.6, "boss": 1.0}}
 
 enemies = {

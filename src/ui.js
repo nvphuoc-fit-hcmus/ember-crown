@@ -16,8 +16,12 @@
   const tierOf = id => (D.troops[id] && D.troops[id].tier) || 1;
   const tierTag = id => tierOf(id) > 1 ? `<span class="ttag t${tierOf(id)}">T${tierOf(id)}</span>` : '';
 
+  // hàng tab chuẩn: biểu tượng trên, nhãn ngắn dưới, chấm đỏ ở góc
+  const tabRow = (list, cur, attr) => `<div class="tabs">${list.map(([k, ic, n, dot]) => `<button class="tab ${cur === k ? 'on' : ''}" data-${attr}="${k}"><span class="ti">${ic}</span>${n}${dot ? `<span class="pill">${dot}</span>` : ''}</button>`).join('')}</div>`;
+  const fmtK = n => n >= 1e4 ? fmt(n) : String(n);
   const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : String(n);
   const UI = window.UI = {
+    tabRow,
     mode: 'city', cur: null, dragging: false, tutHidden: {},
 
     init() {
@@ -194,7 +198,7 @@
       const [a, b] = G.questProgress(q), ready = G.s.questClaim;
       el.classList.toggle('ready', ready);
       const ch2 = q.chapter === 2, c1 = D.quests.filter(x => !x.chapter).length;
-      const html = `<div class="qh">${ch2 ? `Chương 2 · Đế Chế Trỗi Dậy ${G.s.quest + 1 - c1}/${D.quests.length - c1}` : `Nhiệm vụ chính ${G.s.quest + 1}/${c1}`}</div>
+      const html = `<div class="qh">${ch2 ? `Chương 2 · ${G.s.quest + 1 - c1}/${D.quests.length - c1}` : `Chương 1 · ${G.s.quest + 1}/${c1}`}</div>
         <div class="qt">${esc(q.title)}</div><div class="qd">${esc(q.text)}</div>
         <div class="qp"><i style="width:${Math.round(a / b * 100)}%"></i></div>
         <div class="qr">${ready ? `<button class="btn sm green pulse" id="btn-claim">Nhận thưởng</button>` : `<button class="btn sm" id="btn-qgo">Đi ➜</button><span>${a}/${b}</span>`}<span>${resHtml(q.reward)}${(q.reward.bag || []).map(x => UI.itemImg(x, 18)).join('')}</span></div>`;
@@ -204,7 +208,7 @@
     },
 
     renderStatus() {
-      const s = G.s, t = G.now(), rows = [];
+      const s = G.s, t = G.now(), rows = []; let idle = 0;
       for (let i = 0; i < F.builders(); i++) {
         const q = s.queue[i];
         if (q) {
@@ -212,8 +216,9 @@
           const bi = q.id === 'castle' ? F.look(q.to).img : D.buildings[q.id].img;
           rows.push(`<div class="job ${free ? 'free' : ''}" title="${D.buildings[q.id].name} → cấp ${q.to}"><img class="jimg" src="${IMG(bi)}"><div class="jt"><div><b class="jlv">${q.to}</b> ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
             ${free ? `<button class="btn sm green" data-sb="${q.id}">Miễn phí</button>` : `<button class="btn sm ghost gemb" data-gb="${q.id}" title="Xong ngay bằng kim cương">💎${F.gemCost(rem)}</button>`}</div>`);
-        } else rows.push(`<div class="job idle" title="Thợ xây ${i + 1} đang rảnh"><span class="ji">🔨</span><div class="jt"><div style="color:var(--mute)">💤</div></div></div>`);
+        } else idle++;
       }
+      if (idle) rows.push(`<div class="job idle" title="${idle} thợ xây đang rảnh — bấm để nâng nhanh" data-idle="1"><span class="ji">🔨</span>💤<b>×${idle}</b></div>`);
       if (s.train) {
         const q = s.train, rem = (q.end - t) / 1000, p = (t - q.start) / (q.end - q.start), free = F.speedCost(rem) === 0;
         rows.push(`<div class="job ${free ? 'free' : ''}" title="${q.n} ${D.troops[q.id].name}"><img class="jimg" src="${IMG(D.troops[q.id].img)}"><div class="jt"><div><b class="jlv">×${fmt(q.n)}</b> ${fmtT(rem)}</div><div class="jb"><i style="width:${p * 100}%"></i></div></div>
@@ -232,6 +237,7 @@
       if (html !== UI._st) {
         UI._st = html; $('#status').innerHTML = html;
         $('#status').querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const r = G.speedBuild(b.dataset.sb); if (r.ok) snd('complete'); });
+        $('#status').querySelectorAll('[data-idle]').forEach(b => b.onclick = () => { snd('click'); if (G.s.quest >= 2) G.quickUpgrade(); });
         $('#status').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { G.speedTrain(); });
         $('#status').querySelectorAll('[data-gb]').forEach(b => b.onclick = () => { const r = G.gemSpeed('build', b.dataset.gb); if (r.ok) snd('complete'); else UI.toast(r.msg || 'Không thể', true); });
         $('#status').querySelectorAll('[data-mm]').forEach(b => b.onclick = () => UI.openMarchMenu(b.dataset.mm));
@@ -468,8 +474,8 @@
       const st = { tab: tab || 'me' };
       UI.open(() => {
         const s = G.s, p = G.profile(), V = D.vip, L = F.vipLv(), vs = G.vipState();
-        const T = [['me', '👤 Hồ sơ'], ['power', '⚔️ Chiến lực'], ['vip', '👑 VIP']].concat(window.EC_STORE ? [] : [['topup', '💎 Nạp']]);
-        const tabs = `<div class="tabs">${T.map(([k, n]) => `<button class="tab ${st.tab === k ? 'on' : ''}" data-pt="${k}">${n}</button>`).join('')}</div>`;
+        const T = [['me', '👤', 'Hồ sơ'], ['power', '⚔️', 'Chiến lực'], ['vip', '👑', 'VIP']].concat(window.EC_STORE ? [] : [['topup', '💎', 'Nạp']]);
+        const tabs = tabRow(T, st.tab, 'pt');
         let body = '';
         if (st.tab === 'me') {
           const bd = D.badges.find(b => b.id === p.badge) || D.badges[0];
@@ -550,11 +556,7 @@
         const s = G.s; if (!s.ev || !s.ev.daily) return '<h3>Sự kiện</h3><div class="sub">Mở sau khi hoàn thành 2 nhiệm vụ đầu.</div>';
         const E = D.events, nd = G.dailyInfo().filter(d => d.ready).length, wi = G.weekInfo();
         const nw = wi ? wi.goals.filter((g, k) => wi.pts >= g && !wi.claimed.includes(k)).length : 0;
-        const dot = n => n ? ` <span class="pill">${n}</span>` : '';
-        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'daily' ? 'on' : ''}" data-etab="daily">📋 Hằng ngày${dot(nd + E.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length)}</button>
-          <button class="tab ${st.tab === 'login' ? 'on' : ''}" data-etab="login">🗓️ Điểm danh${dot(G.loginReady() ? 1 : 0)}</button>
-          <button class="tab ${st.tab === 'week' ? 'on' : ''}" data-etab="week">${wi ? wi.w.icon : '🏆'} Sự kiện tuần${dot(nw)}</button>
-          <button class="tab ${st.tab === 'wheel' ? 'on' : ''}" data-etab="wheel">🎡 Vòng quay${dot(G.spinFree() ? 1 : 0)}</button></div>`;
+        const tabs = tabRow([['daily', '📋', 'Hằng ngày', nd + E.activity.filter((a, k) => s.ev.act >= a.pts && !s.ev.chest.includes(k)).length], ['login', '🗓️', 'Điểm danh', G.loginReady() ? 1 : 0], ['week', wi ? wi.w.icon : '🏆', 'Tuần', nw], ['wheel', '🎡', 'Vòng quay', G.spinFree() ? 1 : 0]], st.tab, 'etab');
         const now = new Date(G.now()), midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
         let body = '';
         if (st.tab === 'daily') {
@@ -628,7 +630,7 @@
       const st = { tab: tab || 'bag' };
       UI.open(() => {
         const s = G.s, act = G.activeBuffs();
-        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'bag' ? 'on' : ''}" data-btab="bag">🎒 Túi đồ</button><button class="tab ${st.tab === 'shop' ? 'on' : ''}" data-btab="shop">🛒 Cửa hàng</button></div>`;
+        const tabs = tabRow([['bag', '🎒', 'Túi đồ'], ['shop', '🛒', 'Cửa hàng']], st.tab, 'btab');
         const buffs = act.length ? `<div class="kv" style="margin:6px 0"><span>Đang hiệu lực</span><span>${act.map(b => `<span class="trait">${D.consumables[b.id].name} · ${fmtT(b.left)}</span>`).join(' ')}</span></div>` : '';
         let body;
         if (st.tab === 'bag') {
@@ -728,7 +730,7 @@
           <b style="font-size:17px">${h.name}</b> <span class="tag">${h.title}</span>
           <div class="sub" style="margin:4px 0">${h.lore}</div>
           <div class="kv"><span>Kỹ năng</span><span><b>${h.skill.name}</b>: ${h.skill.desc.replace('{a}', a).replace('{b}', bb)}</span>
-          ${h.active ? `<span>Tuyệt kỹ</span><span><b style="color:#ffb35a">${h.active.name}</b>: ${h.active.desc.replace('{v}', h.active.type === 'shield' ? Math.round((h.active.base + h.active.per * (lv - 1)) * 100) : fmt(h.active.base + h.active.per * (lv - 1)))}</span>` : ''}
+          ${h.active ? `<span>Tuyệt kỹ</span><span><b style="color:#ffb35a">${h.active.name}</b>: ${h.active.desc.replace('{v}', h.active.type === 'shield' ? Math.round(Math.min(D.combat.shieldCap, h.active.base + h.active.per * (lv - 1)) * 100) : fmt(h.active.base + h.active.per * (lv - 1)))}</span>` : ''}
           <span>Sức chứa</span><span>+${D.heroXp.marchPerLevel * lv} quân khi dẫn đầu</span>
           ${own ? `<span>Kinh nghiệm</span><span>${lv >= D.heroXp.max ? 'Tối đa' : `${fmt(own.xp)} / ${fmt(F.xpNeed(lv))}`}${lv >= F.heroCap() && lv < D.heroXp.max ? ' · <span class="warn">nâng Sảnh để lên cấp</span>' : ''}<div class="xp"><i style="width:${lv >= D.heroXp.max ? 100 : Math.min(100, own.xp / F.xpNeed(lv) * 100)}%"></i></div></span>
           <span>Trạng thái</span><span>${busy ? '🚩 Đang xuất chinh' : '🏰 Trong thành'}</span>` : ''}</div>
@@ -870,7 +872,7 @@
         const cap = F.marchCap(st.hero), tot = Object.values(st.army).reduce((a, b) => a + b, 0);
         const err = G.marchCheck(tg, st.army, st.hero);
         const sl = Object.entries(D.troops).filter(([k]) => (s.troops[k] || 0) > 0).map(([k, u]) =>
-          `<div class="slider">${TI(k)}<span style="width:92px;font-size:12.5px">${tierTag(k)} ${u.name}</span><input type="range" data-t="${k}" min="0" max="${s.troops[k]}" value="${st.army[k] || 0}"><span class="n" data-v="${k}">${st.army[k] || 0}/${s.troops[k]}</span></div>`).join('')
+          `<div class="slider">${TI(k)}<span class="tn">${tierTag(k)} ${u.name}</span><input type="range" data-t="${k}" min="0" max="${s.troops[k]}" value="${st.army[k] || 0}"><span class="n" data-v="${k}">${fmtK(st.army[k] || 0)}/${fmtK(s.troops[k])}</span></div>`).join('')
           || '<div class="warn">Bạn chưa có quân. Hãy luyện quân ở Doanh Trại.</div>';
         const hs = [null].concat(Object.keys(s.heroes)).map(h => {
           const busy = h && G.heroBusy(h);
@@ -893,7 +895,7 @@
         p.querySelectorAll('input[data-t]').forEach(r => {
           r.oninput = () => {
             st.army[r.dataset.t] = +r.value;
-            p.querySelector(`[data-v="${r.dataset.t}"]`).textContent = `${r.value}/${s.troops[r.dataset.t]}`;
+            p.querySelector(`[data-v="${r.dataset.t}"]`).textContent = `${fmtK(+r.value)}/${fmtK(s.troops[r.dataset.t])}`;
             const tot = Object.values(st.army).reduce((a, b) => a + b, 0), cap = F.marchCap(st.hero);
             const el = p.querySelector('#tot'); el.textContent = `${tot}/${cap}`; el.style.color = tot > cap ? '#ff7c62' : '';
           };
@@ -998,7 +1000,7 @@
       UI.open(() => {
         const cs = G.s.chores || [], nS = G.sideReady(), nC = G.choresReady();
         const dot = n => n ? ` <span class="pill">${n}</span>` : '';
-        const tabs = `<div class="tabs"><button class="tab ${st.tab === 'side' ? 'on' : ''}" data-qtab="side">🗺️ Phụ tuyến${dot(nS)}</button><button class="tab ${st.tab === 'chores' ? 'on' : ''}" data-qtab="chores">📋 Việc vặt${dot(nC)}</button></div>`;
+        const tabs = tabRow([['side', '🗺️', 'Phụ tuyến', nS], ['chores', '📋', 'Việc vặt', nC]], st.tab, 'qtab');
         if (st.tab === 'chores') return `<h3>Nhiệm vụ</h3>${tabs}<div class="sub">Việc nhỏ quanh Emberhold. Xong việc nào nhận rương việc đó (30% có trang bị), việc mới sẽ thay vào ngay.</div>
           <div class="list">${cs.length ? cs.map((c, i) => { const p = G.choreProg(c), ok = p >= c.need;
             return `<div class="rs ${ok ? 'done' : ''}"><span class="ri">${ok ? '🎁' : '📋'}</span><div class="rt"><b>${esc(c.text)}</b>

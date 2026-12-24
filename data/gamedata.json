@@ -1040,6 +1040,7 @@
   "volleyMult": 0.6,
   "mageDefPierce": 0.5,
   "woundedReturn": 0.45,
+  "shieldCap": 0.75,
   "frontBias": {
    "infantry": 1.6,
    "cavalry": 1.2,
