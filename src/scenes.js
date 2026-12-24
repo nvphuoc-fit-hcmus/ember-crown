@@ -16,6 +16,48 @@
     'shield', 'meteor', 'cutin', 'harvest', 'breath'];
   const MUSIC = ['music_city', 'music_battle', 'music_title', 'amb_city', 'amb_world'];
 
+  // ---------- tải hai chặng: đủ để vào thành trước, phần còn lại tải ngầm ----------
+  const SNOW = () => (LiveCal.holiday(G.now()) || { h: {} }).h.fx === 'snow';
+  const Late = window.Late = {
+    first() {
+      const cl = (G.s && G.s.b.castle) || 1, li = D.castleLooks.indexOf(F.look(cl)), ok = new Set(['bg_title', SNOW() ? 'bg_city_snow' : 'bg_city', 'i_stam', 'h_aldric', 'h_maren', 'u_infantry', 'u_archer', 'u_cavalry', 'u_mage']);
+      [li, li + 1].forEach(i => D.castleLooks[i] && ok.add(D.castleLooks[i].img)); for (const id in D.buildings) if (id !== 'castle') ok.add(D.buildings[id].img);
+      for (const k in (G.s && G.s.troops) || {}) if (G.s.troops[k] > 0 && D.troops[k]) ok.add(D.troops[k].img); return [...ok];
+    },
+    need: { get World() { return G.huntOpen && G.huntOpen() ? /^(w_[01][01]|m_|e_|x_|h_)/ : /^(w_[01][01]|m_|e_|h_)/; }, Battle: /^(bg_battle|e_|u_|h_)/, Hunt: /^(bg_battle|x_|u_|h_)/ },
+    q: [], total: 0, done: 0, wait: [], cbs: {}, when(k, f) { (this.cbs[k] = this.cbs[k] || []).push(f); },
+    start(game) {
+      this.game = game; const T = game.textures, rank = k => /^w_[01][01]/.test(k) ? 0 : /^(m_|e_|h_|w_)/.test(k) ? 1 : k === 'bg_battle' ? 2 : /^(x_|u_)/.test(k) ? 3 : 4;
+      this.q = IMGS.filter(k => !T.exists(k) && k !== 'bg_title').sort((a, b) => rank(a) - rank(b)).map(k => ({ k, n: 0 })); this.total = this.q.length; for (let i = 0; i < 4; i++) this.next(); this.audio();
+    },
+    left(name) { const r = this.need[name]; return !r ? 0 : IMGS.filter(k => r.test(k) && !this.game.textures.exists(k) && !(this.bad || {})[k]).length; },
+    next() {
+      const j = this.q.shift(); if (!j) return; const im = new Image(), fin = () => { this.done++; this.next(); this.check(); };
+      im.onload = () => { try { if (!this.game.textures.exists(j.k)) addPot(this.game.textures, j.k, im); (this.cbs[j.k] || []).forEach(f => f()); delete this.cbs[j.k]; } catch (e) { console.warn(j.k, e); } fin(); };
+      im.onerror = () => { if (++j.n < 4) { this.q.push(j); setTimeout(() => this.next(), 800 * j.n); } else { (this.bad = this.bad || {})[j.k] = 1; fin(); } }; im.src = `assets/img/${j.k}.webp`;
+    },
+    // người chơi bấm sang cảnh chưa tải xong: ưu tiên đúng phần cảnh đó cần
+    want(name, cb) { const r = this.need[name], n0 = this.left(name); if (!n0) return cb(); this.q.sort((a, b) => (r.test(b.k) ? 1 : 0) - (r.test(a.k) ? 1 : 0)); this.wait = [{ name, cb, n0 }]; this.check(); },
+    check() {
+      const w = this.wait[0]; let e = document.getElementById('lateload'); if (!w) { if (e) e.remove(); return; } const l = this.left(w.name); if (!l) { this.wait = []; if (e) e.remove(); return w.cb(); }
+      if (!e) { e = document.createElement('div'); e.id = 'lateload'; e.innerHTML = '<div class="bar"><i></i></div><small>Đang trải bản đồ…</small>'; document.body.appendChild(e); } e.querySelector('i').style.width = (1 - l / w.n0) * 100 + '%';
+    },
+    async audio() {
+      const S_ = this.game.sound, C = this.game.cache.audio, ogg = document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); if (!S_.decodeAudio) return; S_.on('decoded', k => Snd.arrived(k));
+      for (const k of ['music_city', 'amb_city', 'music_battle', 'amb_world']) { if (C.exists(k)) continue; try { const r = await fetch(`assets/audio/${k}.${ogg ? 'ogg' : 'mp3'}`); if (!r.ok) continue; const d = await r.arrayBuffer(); S_.decodeAudio(k, d); } catch (e) { } }
+    },
+  };
+  // đưa ảnh vào khung lũy thừa 2 để có mipmap (thu nhỏ không răng cưa)
+  // diện mạo thành: nếu ảnh chưa tải kịp thì dùng bậc gần nhất đã có
+  function castleTex(sc, k) { k = k || F.look(G.s.b.castle || 1).img; if (sc.textures.exists(k)) return k; const f = D.castleLooks.map(x => x.img).filter(x => sc.textures.exists(x)); return f[f.length - 1] || 'b_castle1'; }
+  function addPot(T, k, im) {
+    if (/^(bg_|w_\d|i_)/.test(k)) return T.addImage(k, im);
+    const cl = (G.s && G.s.b.castle) || 1, li = D.castleLooks.indexOf(F.look(cl)), near = [li, li + 1].map(i => D.castleLooks[i] && D.castleLooks[i].img), touch = navigator.maxTouchPoints > 0;
+    const big = /^(x_|h_|e_dragon|e_gorthak)/.test(k) || (/^b_castle/.test(k) && (!touch || near.includes(k)));
+    const mx = big ? 1020 : 508, q = Math.min(1, mx / Math.max(im.width, im.height)), w = Math.round(im.width * q), h = Math.round(im.height * q), p2 = v => Math.pow(2, Math.ceil(Math.log2(v + 4)));
+    const c = document.createElement('canvas'); c.width = p2(w); c.height = p2(h); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 2, 2, w, h); const t = T.addCanvas(k, c); t.get().setSize(w, h, 2, 2); return t;
+  }
+
   // ---------- âm thanh ----------
   const Snd = window.Snd = {
     game: null, cur: null, curKey: null, muted: false, last: {}, amb: null, ambKey: null,
@@ -37,6 +79,8 @@
         if (sc) sc.tweens.add({ targets: a, volume: target, duration: 1500 }); else a.setVolume(target);
       } catch (e) { }
     },
+    // nhạc tải ngầm vừa xong mà cảnh đang chờ nó → phát luôn
+    arrived(k) { if (this.curKey === k && !(this.cur && this.cur.key === k)) { this.curKey = null; this.cur = null; this.music(k); } if (this.ambKey === k && !this.amb) { this.ambKey = null; this.ambience(k); } },
     applyVol() {
       const v = this.vol();
       if (this.cur) this.cur.setVolume((this.curKey === 'music_battle' ? 0.42 : 0.36) * v.music);
@@ -130,15 +174,7 @@
   // chớp sáng dịu: tối đa 45% để không gây khó chịu cho người nhạy ánh sáng (tắt rung = 15%)
   (() => { const C = Phaser.Cameras.Scene2D.Camera.prototype, f0 = C.flash; C.flash = function (...a) { this.flashEffect.alpha = G.s && G.s.lessShake ? 0.15 : 0.45; return f0.apply(this, a); }; })();
   function potTextures(sc) {
-    const cl = (G.s && G.s.b.castle) || 1, li = D.castleLooks.indexOf(F.look(cl)), touch = navigator.maxTouchPoints > 0;
-    const near = [li, li + 1].map(i => D.castleLooks[i] && D.castleLooks[i].img);
-    for (const k of IMGS) {
-      if (/^(bg_|w_\d|i_)/.test(k) || !sc.textures.exists(k)) continue;
-      const im = sc.textures.get(k).getSourceImage(), big = /^(x_|h_|e_dragon|e_gorthak)/.test(k) || (/^b_castle/.test(k) && (!touch || near.includes(k)));
-      const mx = big ? 1020 : 508, q = Math.min(1, mx / Math.max(im.width, im.height)), w = Math.round(im.width * q), h = Math.round(im.height * q), p2 = v => Math.pow(2, Math.ceil(Math.log2(v + 4)));
-      const c = document.createElement('canvas'); c.width = p2(w); c.height = p2(h); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 2, 2, w, h);
-      sc.textures.remove(k); const t = sc.textures.addCanvas(k, c); t.get().setSize(w, h, 2, 2);
-    }
+    for (const k of IMGS) { if (/^(bg_|w_\d|i_)/.test(k) || !sc.textures.exists(k)) continue; const im = sc.textures.get(k).getSourceImage(); sc.textures.remove(k); addPot(sc.textures, k, im); }
   }
 
   // ======================= BOOT =======================
@@ -147,9 +183,9 @@
     preload() {
       const bar = document.getElementById('loadbar'), txt = document.getElementById('loadtxt');
       this.load.on('progress', v => { bar.style.width = Math.round(v * 100) + '%'; txt.textContent = `Đang tải tài nguyên… ${Math.round(v * 100)}%`; });
-      IMGS.forEach(k => this.load.image(k, `assets/img/${k}.webp`));
+      Late.first().forEach(k => this.load.image(k, `assets/img/${k}.webp`));
       SFX.forEach(k => this.load.audio(k, `assets/audio/${k}.mp3`));
-      MUSIC.forEach(k => this.load.audio(k, [`assets/audio/${k}.ogg`, `assets/audio/${k}.mp3`]));
+      this.load.audio('music_title', ['assets/audio/music_title.ogg', 'assets/audio/music_title.mp3']);
     }
     create() {
       try { potTextures(this); } catch (e) { console.warn('mipmap', e); }
@@ -165,7 +201,7 @@
       g.fillStyle(0xffffff); g.fillRect(0, 0, 4, 4); g.generateTexture('px', 4, 4); g.clear();
       g.fillStyle(0x3a2410, 0.55); g.fillCircle(10, 10, 9); g.generateTexture('rd0', 20, 20); g.clear(); g.fillStyle(0xd9b27a, 0.6); g.fillCircle(6, 6, 5); g.generateTexture('rd1', 12, 12); g.destroy();
       Snd.game = this.game;
-      Scenes.booted();
+      Scenes.booted(); Late.start(this.game);
     }
   }
 
@@ -174,7 +210,7 @@
     constructor() { super('City'); }
     create() {
       Scenes.city = this; Scenes.cur = 'City'; UI.show('city'); Snd.music('music_city'); Snd.ambience('amb_city');
-      const snow = (LiveCal.holiday(G.now()) || { h: {} }).h.fx === 'snow', bgk = snow && this.textures.exists('bg_city_snow') ? 'bg_city_snow' : 'bg_city', bg = this.add.image(0, 0, bgk).setOrigin(0);
+      const snow = SNOW() || !this.textures.exists('bg_city'), bgk = snow && this.textures.exists('bg_city_snow') ? 'bg_city_snow' : 'bg_city', bg = this.add.image(0, 0, bgk).setOrigin(0);
       // mùa tuyết: chỉ tải nền tuyết khi cần, xong thì thay tại chỗ
       if (snow && bgk === 'bg_city') { this.load.image('bg_city_snow', 'assets/img/bg_city_snow.webp'); this.load.once('complete', () => { if (this.textures.exists('bg_city_snow') && bg.active) [bg, bg2].forEach(i => i.setTexture('bg_city_snow')); }); this.load.start(); }
       const W = 3400, k = W / bg.width, H = Math.round(bg.height * k);
@@ -233,7 +269,7 @@
       const [x, y] = this.pos(id), b = D.buildings[id];
       const c = this.add.container(x, y).setDepth(y);
       const w = id === 'castle' ? 520 : 240;
-      const img = this.add.image(0, 0, id === 'castle' ? F.look(G.s.b.castle || 1).img : b.img).setOrigin(0.5, 0.72);
+      const img = this.add.image(0, 0, id === 'castle' ? castleTex(this) : b.img).setOrigin(0.5, 0.72);
       img.setScale(w / img.width);
       // ô đất trống
       const plot = this.add.image(-100, -80, bake(this, 'tx_plot', g => {
@@ -304,7 +340,7 @@
       const tier = L ? D.tiers.findIndex(t => t === G.tier(L)) : 0;   // 0..3
       if (id === 'castle') {
         const lk = F.look(Math.max(1, L)), li = D.castleLooks.indexOf(lk);
-        if (s.img.texture.key !== lk.img) s.img.setTexture(lk.img);
+        const ck = castleTex(this, lk.img); if (s.img.texture.key !== ck) s.img.setTexture(ck); if (ck !== lk.img) this.time.delayedCall(1200, () => this.slots && this.refreshSlot('castle'));
         s.baseScale = (470 + 32 * li) / s.img.width; s._L = -1;
       }
       const sc = s.baseScale * (1 + (id === 'castle' ? 0.004 : 0.012) * Math.max(0, L - 1));
@@ -378,6 +414,7 @@
       }
     }
     walk(kind, route, delay, once) {
+      if (!this.textures.exists(D.troops[kind].img)) kind = 'infantry';
       const sp = this.add.image(route[0][0], route[0][1], D.troops[kind].img).setOrigin(0.5, 1);
       if (D.troops[kind].tint) sp.setTint(parseInt(D.troops[kind].tint));
       sp.setScale((D.troops[kind].cls === 'cavalry' ? 78 : 58) / sp.height * (1 + 0.08 * ((D.troops[kind].tier || 1) - 1))); Rig.attach(sp, D.troops[kind].img, { q: 8, sp: 1.6 });
@@ -439,7 +476,8 @@
       Scenes.world = this; Scenes.cur = 'World'; UI.show('world'); Snd.music('music_city'); Snd.ambience('amb_world');
       const W = D.world.w, H = D.world.h;
       // bản đồ chia 4×3 ô 1650×1300, vẽ đúng 1:1 (không phóng ảnh); chồng mép 1px tránh kẽ hở
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) this.add.image(c * 1650, r * 1300, `w_${r}${c}`).setOrigin(0).setDisplaySize(1651, 1301);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const k = `w_${r}${c}`, put = () => this.add.image(c * 1650, r * 1300, k).setOrigin(0).setDisplaySize(1651, 1301).setDepth(-1);
+        if (this.textures.exists(k)) put(); else { this.add.rectangle(c * 1650, r * 1300, 1651, 1301, r === 2 || c > 1 ? 0x5a4632 : 0x5f7a34).setOrigin(0).setDepth(-2); Late.when(k, () => { if (Scenes.world === this) put(); }); } }
       // vignette + lớp màu gợi hướng đông tro tàn
 
       camControls(this, W, H);
@@ -496,7 +534,7 @@
         this.tweens.add({ targets: aura, alpha: 0.45, scaleX: 1.08, scaleY: 1.08, yoyo: true, repeat: -1, duration: 1300 });
       }
       if (li >= 6) add(this.add.particles(hx, hy - hw * 0.3, 'spark', { lifespan: 1800, speedY: { min: -50, max: -15 }, x: { min: -hw * 0.5, max: hw * 0.5 }, scale: { start: 0.7, end: 0 }, tint: [0xffe08a, 0xfff6c8], blendMode: 'ADD', frequency: 120 }));
-      const home = add(this.add.image(hx, hy, lk.img).setOrigin(0.5, 0.7)); home.setScale(hw / home.width);
+      const home = add(this.add.image(hx, hy, castleTex(this, lk.img)).setOrigin(0.5, 0.7)); home.setScale(hw / home.width);
       add(label(this, hx, hy + 30 + hw * 0.22, `Emberhold · Cấp ${CL}`, { size: 22, bg: li >= 6 ? '#7a5a10e6' : '#1b3a6bcc', stroke: 3 }));
       add(label(this, hx, hy + 58 + hw * 0.22, lk.name, { size: 16, color: '#ffe0a0', bg: '#000000aa', stroke: 2 }));
       clickable(this, home, () => UI.openTarget('home'));
@@ -975,6 +1013,7 @@
     },
     booted() { this._onBoot && this._onBoot(); },
     go(name, data) {
+      if (Late.left(name)) return Late.want(name, () => this.go(name, data));
       const g = this.game;
       g.scene.getScenes(true).forEach(s => { if (s.scene.key !== name) g.scene.stop(s.scene.key); });
       g.scene.start(name, data);
