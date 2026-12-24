@@ -288,7 +288,7 @@ async def main():
         # v2.1 S4: chương 2
         await ev("(()=>{const had=!!G.s.cleared.citadel; G.s.cleared.citadel=true; G.s.quest=19; G.s.questClaim=false; G.checkQuest(); G.claimQuest(); if(!had) delete G.s.cleared.citadel; })()")
         await page.wait_for_timeout(1400); await shot('17r_chapter2')
-        check('S24-2 hạ Hắc Long xong → màn giới thiệu Chương 2 + thẻ nhiệm vụ ghi Chương 2', 'ĐẾ CHẾ TRỖI DẬY' in (await ev("document.querySelector('#modal').innerText")) and (await ev("document.querySelector('#quest').innerText.toLowerCase().includes('chương 2')")), '')
+        check('S24-2 hạ Hắc Long xong → màn giới thiệu Chương 2 + thẻ nhiệm vụ ghi Chương 2', 'ĐẾ CHẾ TRỖI DẬY' in (await ev("document.querySelector('#modal').innerText")) and (await ev("document.querySelector('#quest').textContent.toLowerCase().includes('chương 2')")), '')
         await ev("UI.close()")
         r = await ev("(()=>{G.s.quest=20; G.s.questClaim=false; G.s.b.warehouse=12; G.checkQuest(); const ok=G.s.questClaim; const bag0=(G.s.bag.chest||0); G.claimQuest(); return [ok, G.s.quest, (G.s.bag.chest||0)-bag0]})()")
         check('S24-1 chương 2: nhiệm vụ 21 hoàn thành → nhận rương, sang nhiệm vụ 22', r[0] and r[1] == 21 and r[2] == 1, str(r))

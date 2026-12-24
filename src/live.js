@@ -26,6 +26,7 @@
     duelDay(t) { const d = Cal.dow(t); return { d, theme: L.duel.days[d], worth: L.duel.worth[d] }; },
     weekly(t) { const E = D.events.weekly, i = G.weekIndex(t); return E[((i % E.length) + E.length) % E.length]; },
     weekend(t) { const ws = Cal.weekStart(t), i = G.weekIndex(t), W = L.weekend, w = W[((i % W.length) + W.length) % W.length]; return { w, start: addDays(ws, 5), end: addDays(ws, 7), on: Cal.dow(t) >= 5 }; },
+    midGame(t) { const M = D.mid.games, i = G.weekIndex(t); return M[((i % M.length) + M.length) % M.length]; },
     // mọi dịp lễ giao với [a,b); lễ ưu tiên cao cắt bớt lễ thấp nên không bao giờ có 2 lễ cùng lúc
     holidays(a, b) {
       const y0 = new Date(a).getFullYear() - 1, y1 = new Date(b).getFullYear() + 1, raw = [];
@@ -51,6 +52,7 @@
       for (let t = Cal.weekStart(a); t < b; t = addDays(t, 7)) {
         const w = Cal.weekly(t), we = Cal.weekend(t); out.push({ row: 0, kind: 'week', name: w.name, icon: w.icon, start: t, end: addDays(t, 7), color: '#8a5a1a' });
         out.push({ row: 1, kind: 'weekend', name: we.w.name, icon: we.w.icon, start: we.start, end: we.end, color: we.w.color });
+        const M = D.mid, g = Cal.midGame(t); out.push({ row: 1, kind: 'mid', name: g.name, icon: g.icon, start: addDays(t, M.from), end: addDays(t, M.from + M.days), color: g.color });
       }
       for (const o of Cal.holidays(a, b)) out.push({ row: 2, kind: 'holiday', name: o.h.name, icon: o.h.icon, start: o.start, end: o.end, color: o.h.color2 });
       for (let t = Cal.season(a).start; t < b;) { const s = Cal.season(t); out.push({ row: 3, kind: 'season', name: s.name, icon: '📖', start: s.start, end: s.end, color: '#3a7ac0' }); t = s.end; }

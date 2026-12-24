@@ -17,7 +17,7 @@ async def launch(p): return await p.chromium.launch(executable_path='/usr/bin/go
 async def page(b, srv, view='pc', state=None, errs=None, init=None, query=''):
     w, h, d, m = VIEWS[view]; c = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=d, is_mobile=m, has_touch=m, timezone_id='Asia/Ho_Chi_Minh', locale='vi-VN'); g = await c.new_page()
     if errs is not None:
-        g.on('console', lambda x: errs.append(x.text[:300]) if x.type == 'error' and 'ERR_' not in x.text else None); g.on('pageerror', lambda e: errs.append('PAGE ' + str(e)[:400]))
+        g.on('console', lambda x: errs.append(x.text[:300]) if x.type == 'error' and 'ERR_' not in x.text else None); g.on('pageerror', lambda e: errs.append('PAGE ' + str(e)[:200] + ' @ ' + ' < '.join(x.strip().split('/')[-1] for x in (e.stack or '').splitlines()[1:4])))
     F = {'phaser': ROOT + '/mobile/node_modules/phaser/dist/phaser.min.js'}
     async def cdn(r):
         u = r.request.url

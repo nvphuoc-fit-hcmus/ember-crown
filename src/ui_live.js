@@ -94,19 +94,19 @@
     },
     bindMail(p) { p.querySelectorAll('[data-mail]').forEach(b => b.onclick = () => { const r = G.claimMail(b.dataset.mail); if (r.ok) { snd('coin'); UI.toast(`✉️ ${UI.gotHtml(r.got)}`); } UI.refresh(); UI.rerender(); }); },
     weather() {
-      let f = $('#fxcity'); const h = C.holiday(G.now()), want = h && UI.mode === 'city' && (localStorage.getItem('ec_gfx') || 'high') !== 'low' && !G.s.lessShake ? h.h.fx : null; if (!want) { if (f) f.remove(); } else { if (!f) { f = document.createElement('canvas'); f.id = 'fxcity'; $('#ui').prepend(f); } if (f.dataset.fx !== want) f.dataset.fx = want; }
+      let f = $('#fxcity'); const h = C.holiday(G.now()), want = h && (UI.mode === 'city' || UI.mode === 'world') && (localStorage.getItem('ec_gfx') || 'high') !== 'low' && !G.s.lessShake ? h.h.fx : null; if (!want) { if (f) f.remove(); } else { if (!f) { f = document.createElement('canvas'); f.id = 'fxcity'; $('#ui').prepend(f); } if (f.dataset.fx !== want) f.dataset.fx = want; }
     },
     // ---------- HUD: cột nút lễ hội / cửa hàng + thời tiết trong thành ----------
     hud() {
       let el = $('#lbar'); const show = (UI.mode === 'city' || UI.mode === 'world') && G.s.quest >= 3; LiveUI.weather(); if (!show) { if (el) el.remove(); return; }
       if (!el) { el = document.createElement('div'); el.id = 'lbar'; $('#ui').appendChild(el); el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snd('click'); if (b.dataset.l === 'hol') UI.openEvents('holiday'); else if (b.dataset.l === 'exp') UI.openExp(); else if (window.StoreUI) b.dataset.l === 'boost' ? StoreUI.offer(b.dataset.id) : StoreUI.open(); }); }
       const h = G.liveOn() ? G.holInfo() : null, r = h ? G.liveReady().holiday : 0, b = window.Store && Store.canPay() ? Store.boostNow() : null, sr = window.Store ? Store.ready() : 0;
-      const html = `${window.StoreUI ? `<button data-l="shop"><img src="${IMG('i_chest2')}">${sr ? `<u>${sr}</u>` : ''}<small>Cửa hàng</small></button>` : ''}${G.expOpen() ? `<button data-l="exp"><img src="${IMG('m_ruin')}">${G.expReady() || G.arenaLeft() ? `<u>${G.expReady() + G.arenaLeft()}</u>` : ''}<small>Chinh chiến</small></button>` : ''}${b ? `<button data-l="boost" data-id="${b.id}" class="hot"><img src="${IMG(b.img)}"><small>${left((G.s.shop.boost[b.at].end - G.now()) / 1000)}</small></button>` : ''}${h ? `<button data-l="hol" style="--g:${h.h.color2}" class="hol"><img src="${IMG(h.h.tok)}">${r ? `<u>${r}</u>` : ''}<small>${fmt(h.v.cur)}</small></button>` : ''}`;
+      const html = `${window.StoreUI ? `<button data-l="shop"><img src="${IMG('i_chest2')}">${sr ? `<u>${sr}</u>` : ''}<small>Cửa hàng</small></button>` : ''}${G.expOpen() ? `<button data-l="exp"><img src="${IMG('m_ruin')}">${G.expReady() || G.arenaLeft() ? `<u>${G.expReady() + G.arenaLeft()}</u>` : ''}<small>Viễn chinh</small></button>` : ''}${b ? `<button data-l="boost" data-id="${b.id}" class="hot"><img src="${IMG(b.img)}"><small>${left((G.s.shop.boost[b.at].end - G.now()) / 1000)}</small></button>` : ''}${h ? `<button data-l="hol" style="--g:${h.h.color2}" class="hol"><img src="${IMG(h.h.tok)}">${r ? `<u>${r}</u>` : ''}<small>${fmt(h.v.cur)}</small></button>` : ''}`;
       if (el._h !== html) { el._h = html; el.innerHTML = html; } const q = $('#quest'), y = q && !q.classList.contains('hidden') ? q.getBoundingClientRect().bottom + 8 : 70; if (el._y !== y) { el._y = y; el.style.top = y + 'px'; }
     },
   };
   G.on('holTok', (n, h) => { const b = document.querySelector('#lbar .hol'); if (!b || UI.mode === 'battle') return; if (n >= 3) snd('token'); const r = b.getBoundingClientRect(), e = document.createElement('div'); e.className = 'plus'; e.textContent = `+${n}`; e.style.left = r.right + 14 + 'px'; e.style.top = r.top + 10 + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 1100); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
   G.on('evNew', (k, o) => { if (k === 'holiday' && o && UI.mode !== 'battle') UI.toast(`${o.h.icon} <b>${o.h.name}</b> khai hội!`); });
-  G.on('mail', m => { if (UI.mode !== 'battle') UI.toast(`✉️ ${esc(m.title)}`); });
+  let mq = []; G.on('mail', m => { mq.push(m); if (mq.length === 1) setTimeout(() => { const n = mq.length, t = mq[0].title; mq = []; if (UI.mode !== 'battle') UI.toast(n > 1 ? `✉️ <b>${n}</b> thư mới có quà` : `✉️ ${esc(t)}`); }, 350); });
   G.on('passUp', l => UI.toast(`📖 Sổ Mùa lên cấp <b>${l}</b>`));
 })();

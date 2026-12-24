@@ -634,7 +634,7 @@ frames += live_data.frames
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
         "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "sidequests": sidequests, "cityZones": cityZones, "vip": vip, "gems": gems, "topup": topup, "gemShop": gemShop, "avatars": avatars, "frames": frames, "badges": badges, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
-        "live": live_data.live, "shop": live_data.shop, "expedition": live_data.expedition, "star": live_data.star, "arena": live_data.arena, "boss": live_data.boss, "hunt": hunt, "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
+        "live": live_data.live, "shop": live_data.shop, "expedition": live_data.expedition, "star": live_data.star, "arena": live_data.arena, "boss": live_data.boss, "mid": live_data.mid, "hunt": hunt, "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

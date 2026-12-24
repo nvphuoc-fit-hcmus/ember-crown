@@ -209,6 +209,27 @@ boss = {
     "rank": [{"to": 1, "reward": {"res": 6, "bag": ["chest2", "chest2", "chest2"], "gems": 260, "medal": 60, "gear": True, "xp": 60}}, {"to": 3, "reward": {"res": 4.5, "bag": ["chest2", "chest2"], "gems": 180, "medal": 42, "xp": 50}}, {"to": 10, "reward": {"res": 3, "bag": ["chest2", "sp60"], "gems": 100, "medal": 26, "xp": 40}}, {"to": 20, "reward": {"res": 2, "bag": ["chest", "sp60"], "gems": 50, "medal": 14, "xp": 25}}, {"to": 30, "reward": {"res": 1, "bag": ["chest"], "gems": 20, "medal": 8, "xp": 15}}],
 }
 
+# ---------- Trò chơi giữa tuần (T3–T5), xoay vòng: Khai Quật ↔ Cờ Phiêu Lưu ----------
+def R(res=0, gems=0, *bag, **k): return dict({"res": res, **({"gems": gems} if gems else {}), **({"bag": list(bag)} if bag else {})}, **k)
+mid = {
+    "minQuest": 8, "from": 1, "days": 3, "free": 8, "buy": {"cost": 20, "max": 10},      # quà ngày + mua thêm bằng 💎, có trần
+    "drop": {"harvests": [0.5, 5], "campWins": [1, 6], "beasts": [1, 6], "upgrades": [2, 6], "gathers": [2, 4], "researchDone": [2, 4]},   # hoạt động → dụng cụ [mỗi việc, trần ngày]
+    "left": 2,                                                                               # dụng cụ thừa đổi 2💎 khi hết sự kiện
+    "games": [
+        {"id": "dig", "name": "Khai Quật Cổ Vật", "tool": "Cuốc", "icon": "⛏️", "img": "m_ruin", "color": "#8a5a24", "mul": 1, "size": 6,
+         "relics": [{"id": "shield", "name": "Khiên Lam Ngọc", "img": "i_def", "w": 2, "h": 2}, {"id": "blood", "name": "Bình Huyết Tinh", "img": "i_hp", "w": 1, "h": 2}, {"id": "horn", "name": "Tù Và Cổ", "img": "i_speed", "w": 2, "h": 1},
+                    {"id": "egg", "name": "Trứng Rồng Ngọc", "img": "t_egg", "w": 2, "h": 2}, {"id": "glass", "name": "Đồng Hồ Thời Gian", "img": "i_hourglass", "w": 1, "h": 2}, {"id": "banner", "name": "Chiến Kỳ Emberhold", "img": "i_atk", "w": 2, "h": 2},
+                    {"id": "wheat", "name": "Bó Lúa Vàng", "img": "i_harvest", "w": 1, "h": 2}, {"id": "ark", "name": "Hòm Ấn Hoàng Gia", "img": "i_chest2", "w": 3, "h": 2}, {"id": "medal", "name": "Ấn Vương Miện", "img": "i_medal", "w": 1, "h": 1}],
+         "floors": [["shield", "blood", "horn"], ["egg", "glass", "medal"], ["banner", "horn", "wheat"], ["ark", "blood", "medal"], ["egg", "shield", "glass"], ["ark", "banner", "medal"]],
+         "bomb": 2, "loot": 7, "lootReward": [R(0.06), R(0, 2), R(0.05, 0, "sp5")], "relicReward": R(0.25, 6),
+         "floorReward": [R(0.6, 20, "sp60", xp=10), R(0.8, 30, "sp60", "stam", xp=10), R(1, 40, "chest", "sp60", xp=15), R(1.2, 60, "chest2", xp=15, medal=8), R(1.5, 80, "chest2", "sp60", xp=20, medal=10), R(2, 120, "chest2", "chest2", xp=25, medal=16, gear=True)], "moreReward": R(0.5, 15, "sp60")},
+        {"id": "dice", "name": "Cờ Phiêu Lưu", "tool": "Xúc xắc", "icon": "🎲", "img": "h_aldric", "color": "#2a5a8a", "mul": 0.5,
+         "cells": ["start", "res", "sp5", "foe", "gems", "x2", "gate", "stam", "res", "foe", "chest", "res", "camp", "sp5", "gems", "foe", "medal", "res", "gate", "sp60", "x2", "foe", "gems", "res"], "jump": 4,
+         "reward": {"res": R(0.12), "sp5": R(0.04, 0, "sp5"), "sp60": R(0.05, 0, "sp60"), "gems": R(0, 6), "stam": R(0, 0, "stam"), "chest": R(0.1, 0, "chest"), "medal": R(0, 0, medal=2), "foe": R(0.18, 3), "camp": R(0.3, 8)},
+         "foes": ["e_orc", "e_wolf", "e_skeleton", "e_shaman"],
+         "lap": R(0.3, 10), "laps": [{"n": 1, "reward": R(0.5, 20, "sp60", xp=10)}, {"n": 2, "reward": R(0.8, 30, "sp60", "stam", xp=10)}, {"n": 4, "reward": R(1.2, 60, "chest2", xp=20, medal=8)}, {"n": 6, "reward": R(1.6, 90, "chest2", "sp60", xp=20, medal=12)}, {"n": 8, "reward": R(2, 140, "chest2", "chest2", xp=30, medal=16, gear=True)}]}],
+}
+
 if __name__ == "__main__":
     print("Tết", tet); print("Trung Thu", midautumn)
     for p in packs + list(boost.values()): print(p["id"], p["vnd"], p["value"], "%", p["vip"])

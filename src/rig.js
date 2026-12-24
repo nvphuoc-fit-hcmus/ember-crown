@@ -140,7 +140,8 @@
     x.bindBuffer(x.ARRAY_BUFFER, g.pb); x.bufferData(x.ARRAY_BUFFER, V, x.DYNAMIC_DRAW); x.enableVertexAttribArray(g.ap); x.vertexAttribPointer(g.ap, 2, x.FLOAT, false, 0, 0); x.bindBuffer(x.ARRAY_BUFFER, g.ub); x.bufferData(x.ARRAY_BUFFER, U, x.DYNAMIC_DRAW); x.enableVertexAttribArray(g.au); x.vertexAttribPointer(g.au, 2, x.FLOAT, false, 0, 0); x.bindBuffer(x.ELEMENT_ARRAY_BUFFER, g.ib); x.bufferData(x.ELEMENT_ARRAY_BUFFER, G_.idx, x.DYNAMIC_DRAW); x.drawElements(x.TRIANGLES, G_.idx.length, x.UNSIGNED_SHORT, 0);
     const c2 = cv.getContext('2d'); c2.clearRect(0, 0, w, h); c2.drawImage(g.c, 0, 0, rw, rh, (w - rw) / 2, h - rh, rw, rh); cv._ok = 1;
   }
-  const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let LOW = false; try { LOW = localStorage.getItem('ec_gfx') === 'low'; } catch (e) { } if (LOW) Rig.on = false;   // chế độ Tiết kiệm: nhân vật đứng yên, chỉ vẽ một lần
+  const calm = () => LOW || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let last = 0; function loop(now) {
     requestAnimationFrame(loop); if (now - last < 31) return; last = now; if (document.hidden) return;
     const list = document.querySelectorAll('canvas[data-rig]'); if (!list.length) return; let n = 0;

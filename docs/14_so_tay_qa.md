@@ -55,3 +55,17 @@ Không số âm, NaN, lẻ ở tài nguyên/quân/túi/kim cương · hàng xây
 | V4-17 | Minor | UI | Ảnh công trình bị cắt chân trong bảng (điện thoại) | Ô lưới 100% |
 | V4-18 | Minor | UX | Thông báo che quân trong trận | Gom lại, hết trận mới hiện |
 | V4-19 | Minor | UI | Băng "GIAO CHIẾN!" bị cắt hai bên trên điện thoại | Thu cỡ chữ |
+
+## Lỗi tìm thấy ở v4.2–v4.3
+| Mã | Lỗi | Bắt bằng |
+|---|---|---|
+| V4-20 | Hiệu ứng lễ báo lỗi khi chuyển từ Giáng Sinh sang Năm Mới | tua lịch qua hai lễ |
+| V4-21 | Nhiều thư đến cùng lúc xếp thành cột che màn hình | xem ảnh chụp |
+| V4-22 | Số đỏ đè chữ tab ở màn ngang | xem ảnh chụp |
+| V4-23 | Bảng Viễn Chinh lỗi khi đổi tab nhanh | test khỉ, hạt 77 |
+| V4-24 | Bảng anh hùng lỗi khi chưa chọn ai | test khỉ, hạt 5 |
+| V4-25 | Màn nhỏ: nút che ô xây nên người mới kẹt ở nhiệm vụ 3 | `tutorial.py nho` |
+| V4-26 | Nút "ẩn" của lời dẫn quá nhỏ (15×15) và đè nút khác | `ui_audit.py` |
+
+- `load.py`: đo thời gian vào game trên mạng 4G và 3G giả lập.
+- Kiểm tra chờ trạng thái bằng hàm `until`, không chờ số giây cố định: máy CI chậm hơn máy phát triển.

@@ -62,3 +62,17 @@ Bản đồ thế giới: JS mỗi khung 23 ms → 2,4 ms (đường mòn vẽ b
 - Sức trùm = 0,8 × sức công của chính đoàn quân, nên cấp nào cũng căng. Máy tự đánh thường gục ở giây 45–70 trong 75 giây, phá 4–8 lớp máu; người chơi đỡ và phá chiêu tốt sẽ hơn.
 - Bảng xếp hạng lấy mốc từ một trận tự đánh bằng quân của người chơi, đối thủ tăng điểm dần tới hết Chủ Nhật.
 - Trừ lượt ngay khi vào trận, thoát giữa chừng không được đánh lại.
+
+## 9. Trò chơi giữa tuần (v4.3)
+Nhịp tuần: Thứ Ba–Thứ Năm trò chơi nhỏ → Thứ Bảy–Chủ Nhật Trùm Thế Giới và sự kiện cuối tuần. Hai trò đổi nhau mỗi tuần.
+
+| | Khai Quật Cổ Vật | Cờ Phiêu Lưu |
+|---|---|---|
+| Lõi | Bàn 6×6, tìm 3 cổ vật để xuống tầng | Bàn 24 ô, gieo xúc xắc đi vòng |
+| Dụng cụ | Cuốc: 8 mỗi ngày + tối đa 31 từ hoạt động | Xúc xắc: bằng một nửa số cuốc |
+| Người chăm (mô phỏng 58 kỳ) | khoảng 85 nhát, 3,9 tầng | khoảng 40 lần gieo, 5,9 vòng |
+| Bất ngờ | 💥 mở 8 ô quanh | 🌀 tiến 4 ô, ×2 quà ô kế |
+
+- Trung bình khoảng 277 kim cương mỗi kỳ.
+- Mua thêm lượt: 20 kim cương, tối đa 10 lượt mỗi ngày. Dụng cụ thừa đổi 2 kim cương khi hết sự kiện.
+- Kết quả gieo theo hạt giống của tuần nên tải lại trang không đổi được. Xúc xắc đều 6 mặt, đã đo 30.000 lần.

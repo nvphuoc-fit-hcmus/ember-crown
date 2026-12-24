@@ -470,13 +470,19 @@
   }
 
   // ======================= WORLD =======================
+  // mùa đông: shader phủ tuyết lên cỏ và tán cây, giữ nét tranh gốc, không tốn thêm ảnh tải
+  const SNOW_FS = `precision mediump float; uniform sampler2D uMainSampler; varying vec2 outTexCoord; varying float outTintEffect; varying vec4 outTint;
+    void main(){ vec4 c = texture2D(uMainSampler, outTexCoord); float l = dot(c.rgb, vec3(.3,.59,.11)); float g = smoothstep(-.02,.10, c.g - max(c.r*.92, c.b)); float w = smoothstep(.10,.34,l);
+      vec3 sn = mix(vec3(.34,.43,.58), vec3(.90,.935,.985), smoothstep(.08,.60,l)); vec3 r = mix(c.rgb, sn, g * (.35+.60*w)); r = mix(r, vec3(dot(r,vec3(.33)))*vec3(.95,.99,1.07), .22); gl_FragColor = vec4(r*c.a, c.a) * outTint.a; }`;
+  const snowPipe = sc => { const pm = sc.renderer.pipelines; if (!pm) return null; try { if (!pm.has('Snow')) pm.add('Snow', new (class extends Phaser.Renderer.WebGL.Pipelines.SinglePipeline { })({ game: sc.game, fragShader: SNOW_FS })); return 'Snow'; } catch (e) { console.warn('snow', e); return null; } };
   class World extends Phaser.Scene {
     constructor() { super('World'); }
     create() {
       Scenes.world = this; Scenes.cur = 'World'; UI.show('world'); Snd.music('music_city'); Snd.ambience('amb_world');
       const W = D.world.w, H = D.world.h;
+      const sp = SNOW() && this.renderer.pipelines ? snowPipe(this) : null;
       // bản đồ chia 4×3 ô 1650×1300, vẽ đúng 1:1 (không phóng ảnh); chồng mép 1px tránh kẽ hở
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const k = `w_${r}${c}`, put = () => this.add.image(c * 1650, r * 1300, k).setOrigin(0).setDisplaySize(1651, 1301).setDepth(-1);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const k = `w_${r}${c}`, put = () => { const im = this.add.image(c * 1650, r * 1300, k).setOrigin(0).setDisplaySize(1651, 1301).setDepth(-1); if (sp) im.setPipeline(sp); };
         if (this.textures.exists(k)) put(); else { this.add.rectangle(c * 1650, r * 1300, 1651, 1301, r === 2 || c > 1 ? 0x5a4632 : 0x5f7a34).setOrigin(0).setDepth(-2); Late.when(k, () => { if (Scenes.world === this) put(); }); } }
       // vignette + lớp màu gợi hướng đông tro tàn
 
