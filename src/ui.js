@@ -1282,6 +1282,10 @@
       const sk = $('#tut-skip'); if (sk) sk.onclick = () => { if (hv) G.s.tipHarvest = 1; else if (tip) UI.tipDone(tip.id); else UI.tutHidden[q.id] = true; UI.updateTut(); };
       // khi modal mở, bong bóng thoại không che nút ở cuối bảng
       const b = el.querySelector('.bubble'); if (b && UI.isOpen()) { b.style.bottom = 'auto'; b.style.top = 'calc(env(safe-area-inset-top) + 8px)'; b.style.opacity = '.96'; }
+      else if (b && rect) {   // lời thoại đè lên chỗ cần bấm → dời lên trên hoặc xuống dưới khung sáng
+        const z = b.getBoundingClientRect(), hit = z.left < rect.x + rect.w + 6 && z.right > rect.x - 6 && z.top < rect.y + rect.h + 6 && z.bottom > rect.y - 62;
+        if (hit) { const up = rect.y - 66 - z.height; if (up > 60) { b.style.bottom = 'auto'; b.style.top = up + 'px'; } else { b.style.bottom = 'auto'; b.style.top = Math.min(innerHeight - z.height - 6, rect.y + rect.h + 14) + 'px'; } }
+      }
     },
   };
 })();
