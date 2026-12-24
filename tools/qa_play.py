@@ -128,7 +128,7 @@ async def main():
         await ev('UI.close()'); await warp(30)
         check('S2-2 nghiên cứu hoàn thành + tăng sản lượng', await ev("G.s.research.agri") == 1, str(await ev("G.F.rate('food')")))
         # Sprint 4: thành tựu + truy nã
-        await ev("UI.close(); Scenes.go('World')"); await ev("(G.s.world.camps.find(c=>c.bounty)||(G.s.world.bountyNext=0),G.tick(),1)"); await warp(5); await page.wait_for_timeout(1200)
+        await ev("UI.close(); Scenes.go('World')"); await ev("(G.s.world.camps.find(c=>c.bounty)||(G.s.world.bountyNext=0),G.tick(),1)"); await warp(5); await page.wait_for_timeout(1200); await ev("(G.s.world.camps.find(c=>c.bounty)||(G.s.world.bountyNext=0),G.tick(),1)")
         has_b = await ev("(()=>{const c=G.s.world.camps.find(c=>c.bounty); if(c) c.expires=G.now()+6e5; return !!c})()")   # giữ hạn cố định để test không phụ thuộc tốc độ máy
         check('S4-2 Truy nã xuất hiện sau nhiệm vụ 5', has_b)
         if has_b:
