@@ -15,6 +15,9 @@ const js = [...h.matchAll(/<script src="([^"]+)"><\/script>\s*/g)].map(m => m[1]
 h = h.replace(/<script src="[^"]+"><\/script>\s*/g, '');
 // khôi phục bản lưu xong mới nạp game
 h = h.replace('</body>', `<script src="native.js"></script>\n<script>EC_NATIVE.ready.then(function(){${JSON.stringify(js)}.forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.body.appendChild(s);});});</script>\n</body>`);
+// WebView Android cũ trả env(safe-area-*) = 0: ưu tiên biến do Capacitor chèn, không có thì dùng env
+const safe = t => t.replace(/env\(safe-area-inset-(top|right|bottom|left)\)/g, 'var(--safe-area-inset-$1, env(safe-area-inset-$1, 0px))'); h = safe(h);
+for (const f of fs.readdirSync(path.join(W, 'src'))) { const q = path.join(W, 'src', f); fs.writeFileSync(q, safe(fs.readFileSync(q, 'utf8'))); }
 if (/https?:\/\/(cdn|unpkg|fonts)/.test(h)) throw new Error('Còn liên kết CDN trong index.html');
 fs.writeFileSync(path.join(W, 'index.html'), h);
 const size = d => fs.readdirSync(d, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? size(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0);
