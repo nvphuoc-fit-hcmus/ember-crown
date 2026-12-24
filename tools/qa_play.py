@@ -94,7 +94,7 @@ async def main():
         await page.mouse.click(r['x'] + r['w'] / 2, r['y'] + r['h'] * 0.6); await page.wait_for_timeout(400); await shot('09_camp_panel')
         await click_sel('#btn-act'); await page.wait_for_timeout(300); await shot('10_march_panel')
         await click_sel('#btn-go'); await page.wait_for_timeout(600); await shot('11_marching')
-        check('S26-1 biểu tượng đoàn quân có cờ số quân', await ev("Object.values(Scenes.world.tokens).length > 0 && Object.values(Scenes.world.tokens)[0].list.length >= 6"), '')
+        check('S26-1 biểu tượng đoàn quân có cờ số quân', await ev("Object.values(Scenes.world.tokens).length > 0 && (t=>t.body.list.length>=4 && t.list.some(o=>o.text && /⚔ .*\\d/.test(o.text)))(Object.values(Scenes.world.tokens)[0])"), '')
         await warp(30); await page.wait_for_timeout(700); await shot('11b_clash'); await page.wait_for_timeout(2200)
         check('Trận đánh tự mở khi quân tới', await ev("Scenes.cur") == 'Battle')
         await shot('12_battle_start'); await page.wait_for_timeout(2500); await shot('13_battle_mid')
@@ -128,7 +128,7 @@ async def main():
         check('S2-2 nghiên cứu hoàn thành + tăng sản lượng', await ev("G.s.research.agri") == 1, str(await ev("G.F.rate('food')")))
         # Sprint 4: thành tựu + truy nã
         await ev("UI.close(); Scenes.go('World')"); await warp(5); await page.wait_for_timeout(1200)
-        has_b = await ev("G.s.world.camps.some(c=>c.bounty)")
+        has_b = await ev("(()=>{const c=G.s.world.camps.find(c=>c.bounty); if(c) c.expires=G.now()+6e5; return !!c})()")   # giữ hạn cố định để test không phụ thuộc tốc độ máy
         check('S4-2 Truy nã xuất hiện sau nhiệm vụ 5', has_b)
         if has_b:
             await ev("(()=>{const c=G.s.world.camps.find(c=>c.bounty); Scenes.world.cameras.main.centerOn(c.x,c.y)})()"); await page.wait_for_timeout(400); await shot('16d_bounty')
