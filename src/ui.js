@@ -163,7 +163,7 @@
       $('#res-gem b').textContent = fmt(s.gems || 0);
       const mc = $('#me-chip'), mh = UI.avaHtml(36) + `<div class="nm"><b>${esc(UI.myName())}</b><small>${(D.badges.find(b => b.id === G.profile().badge) || {}).icon || ''} VIP ${F.vipLv()}</small></div>`;
       if (mc._h !== mh) { mc._h = mh; mc.innerHTML = mh; mc.onclick = () => { snd('click'); UI.openProfile(); }; }
-      $('#res-gem').onclick = () => { snd('click'); UI.openProfile('topup'); };
+      $('#res-gem').onclick = () => { snd('click'); window.EC_STORE ? UI.toast('💎 Nhận miễn phí từ săn quái thú, sự kiện và quà VIP') : UI.openProfile('topup'); };
       UI.renderBuffs(); UI.renderQuickBar();
       const evb = $('#btn-ev'); if (evb) { evb.classList.toggle('hidden', !(s.ev && s.ev.daily)); const n = G.eventsReady(), ed = $('#evdot'); ed.textContent = n; ed.classList.toggle('hidden', !n); }
       const bd = $('#bagdot'); if (bd) { const n = Object.values(s.bag || {}).reduce((a, b) => a + b, 0); bd.textContent = n; bd.classList.toggle('hidden', !UI._bagNew || !n); }
@@ -468,7 +468,7 @@
       const st = { tab: tab || 'me' };
       UI.open(() => {
         const s = G.s, p = G.profile(), V = D.vip, L = F.vipLv(), vs = G.vipState();
-        const T = [['me', '👤 Hồ sơ'], ['power', '⚔️ Chiến lực'], ['vip', '👑 VIP'], ['topup', '💎 Nạp']];
+        const T = [['me', '👤 Hồ sơ'], ['power', '⚔️ Chiến lực'], ['vip', '👑 VIP']].concat(window.EC_STORE ? [] : [['topup', '💎 Nạp']]);
         const tabs = `<div class="tabs">${T.map(([k, n]) => `<button class="tab ${st.tab === k ? 'on' : ''}" data-pt="${k}">${n}</button>`).join('')}</div>`;
         let body = '';
         if (st.tab === 'me') {
@@ -578,6 +578,7 @@
           const icons = W.segments.map((x, k) => { const a = (k + 0.5) * step;
             return `<div class="wseg" style="transform:rotate(${a}deg) translateY(-104px) rotate(${-a}deg)">${x.icon === 'gold' ? '<span style="font-size:30px">🪙</span>' : `<img src="${IMG(x.icon)}">`}<small>${x.label}</small></div>`; }).join('');
           body = `<div class="sub" style="text-align:center">Mỗi ngày quay miễn phí 1 lần. Lượt thêm: 🪙 ${fmt(G.spinPrice())}. Phần thưởng tăng theo cấp Lâu Đài.</div>
+            <details class="sub" style="text-align:center"><summary>Tỉ lệ trúng</summary>${W.segments.map(x => `${x.label} ${(x.w / W.segments.reduce((a, y) => a + y.w, 0) * 100).toFixed(1)}%`).join(' · ')}</details>
             <div class="wheelwrap"><div class="wptr">▼</div><div class="wheel" id="wheel" style="background:conic-gradient(${grad});transform:rotate(${UI._wrot || 0}deg)">${icons}<div class="whub">🔥</div></div></div>
             <div class="actions" style="justify-content:center"><button class="btn ${free ? 'green pulse' : 'blue'} big" id="btn-spin">${free ? 'Quay miễn phí' : `Quay · 🪙 ${fmt(G.spinPrice())}`}</button></div>`;
         } else if (wi) {
@@ -977,7 +978,7 @@
       UI.open(() => `<div class="result win" style="text-align:center"><h3>THĂNG BẬC THÀNH TRÌ</h3>
         <div class="sub">Emberhold đạt Lâu Đài cấp ${c.to}</div>
         <div class="lookup">${prev ? `<img src="${IMG(prev.img)}" class="old">` : ''}<span class="arrowr">➜</span><img src="${IMG(c.newLook.img)}" class="new"></div>
-        <div style="font-family:Cinzel,serif;font-size:26px;color:#ffe08a;margin:4px 0">${c.newLook.name}</div>
+        <div style="font-family:"Playfair Display SC",serif;font-size:26px;color:#ffe08a;margin:4px 0">${c.newLook.name}</div>
         <div class="sub">Diện mạo mới hiển thị ở trong thành và trên bản đồ thế giới.</div>
         <div class="kv" style="justify-content:center"><span>Quà thăng cấp</span><span class="cost">${resHtml(c.got)}</span>${c.it ? `<span>Trang bị</span><span style="color:${UI.rarColor(c.it.rar)}"><b>🎁 ${esc(c.it.name)}</b></span>` : ''}</div>
         <div class="actions" style="justify-content:center"><button class="btn big" id="btn-ok">Tuyệt vời!</button></div></div>`, { live: false });
@@ -1141,6 +1142,11 @@
         <div class="kv"><span>Âm thanh</span><span><button class="btn sm" id="m-mute">${G.s.muted ? 'Bật âm thanh' : 'Tắt âm thanh'}</button></span>
         <span>Nhạc nền</span><span class="slider" style="margin:0"><input id="v-music" type="range" min="0" max="100" value="${Math.round(Snd.vol().music * 100)}"><span class="n" id="v-music-n">${Math.round(Snd.vol().music * 100)}%</span></span>
         <span>Hiệu ứng</span><span class="slider" style="margin:0"><input id="v-sfx" type="range" min="0" max="100" value="${Math.round(Snd.vol().sfx * 100)}"><span class="n" id="v-sfx-n">${Math.round(Snd.vol().sfx * 100)}%</span></span>
+        <span>Hình ảnh</span><span class="tabs" style="margin:0">${[['high', 'Nét nhất'], ['mid', 'Vừa'], ['low', 'Tiết kiệm pin']].map(([k, n]) => `<button class="tab ${(localStorage.getItem('ec_gfx') || 'high') === k ? 'on' : ''}" data-gfx="${k}">${n}</button>`).join('')}</span>
+        <span>Rung màn hình</span><span><button class="btn sm ghost" id="m-shake">${G.s.lessShake ? 'Nhẹ' : 'Đầy đủ'}</button></span>
+        ${window.EC_NATIVE && EC_NATIVE.on ? `<span>Nhắc việc xong</span><span><button class="btn sm ghost" id="m-noti">${G.s.notify ? 'Bật' : 'Tắt'}</button></span>` : ''}
+        ${Acct.current() ? `<span>Tài khoản</span><span><button class="btn sm red" id="m-del">Xóa tài khoản ${esc(Acct.display())}</button></span>` : ''}
+        <span>Quyền riêng tư</span><span>Game không thu thập dữ liệu; mọi thứ nằm trên máy của bạn.</span>
         <span>Phím tắt</span><span>M bản đồ/thành · Q đi tới nhiệm vụ · R báo cáo · A thành tựu · V việc vặt · Space nhận thưởng · Esc đóng</span>
         <span>Hướng dẫn</span><span>Nhiệm vụ chính ở góc trái dẫn đường. Khắc chế: Kiếm Sĩ ▶ Kỵ Binh ▶ Cung Thủ ▶ Kiếm Sĩ. Pháp Sư đánh lan.</span></div>
         <div class="sub" style="margin-top:12px"><b style="color:var(--ink)">Sao lưu tiến trình</b> — tiến trình chỉ nằm trên trình duyệt này. Sao chép mã để mang sang máy khác.</div>
@@ -1150,6 +1156,10 @@
         <div class="actions"><button class="btn red sm" id="m-reset">Xóa tiến trình & chơi lại</button></div>`, { live: false });
       UI.cur.bind = p => {
         p.querySelector('#m-mute').onclick = () => { G.s.muted = !G.s.muted; Snd.mute(G.s.muted); G.save(); UI.rerender(); };
+        p.querySelectorAll('[data-gfx]').forEach(b => b.onclick = () => { try { localStorage.setItem('ec_gfx', b.dataset.gfx); } catch (e) { } G.save(); location.reload(); });
+        p.querySelector('#m-shake').onclick = () => { G.s.lessShake = !G.s.lessShake; G.save(); UI.rerender(); };
+        const nt = p.querySelector('#m-noti'); if (nt) nt.onclick = async () => { G.s.notify = G.s.notify ? false : await EC_NATIVE.askNotify(); G.save(); UI.rerender(); };
+        const dl = p.querySelector('#m-del'); if (dl) dl.onclick = () => { if (dl.dataset.c) { Acct.remove(); location.reload(); } else { dl.dataset.c = 1; dl.textContent = 'Chạm lần nữa: xóa hẳn tài khoản và tiến trình'; } };
         for (const k of ['music', 'sfx']) {
           const r = p.querySelector('#v-' + k);
           r.oninput = () => { G.s.vol = Object.assign(Snd.vol(), { [k]: r.value / 100 }); p.querySelector('#v-' + k + '-n').textContent = r.value + '%'; Snd.applyVol(); };

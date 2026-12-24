@@ -1,0 +1,69 @@
+name: App Android & iOS
+on:
+  push:
+    branches: [main, 'session/**']
+    paths: ['src/**', 'assets/**', 'data.js', 'index.html', 'mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  kiem-tra:
+    name: Kiểm tra luật chơi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: for f in src/*.js; do node --check "$f"; done
+      - run: node tools/balance_sim.js | tail -5
+      - run: node tools/hunt_sim.js | tee /tmp/h.txt && grep -q "KẾT. ĐẠT" /tmp/h.txt
+  android:
+    name: Android (APK + AAB)
+    runs-on: ubuntu-latest
+    needs: kiem-tra
+    env:
+      HAS_KEY: ${{ secrets.EC_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci && npm run sync
+        working-directory: mobile
+      - name: Bản thử (APK cài thẳng lên máy)
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: mobile/android
+      - name: Bản phát hành (AAB, ký nếu có khóa trong Secrets)
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then echo "${{ secrets.EC_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.keystore"; export EC_KEYSTORE="$RUNNER_TEMP/release.keystore"; fi
+          ./gradlew bundleRelease --no-daemon
+        working-directory: mobile/android
+        env:
+          EC_KEYSTORE_PASSWORD: ${{ secrets.EC_KEYSTORE_PASSWORD }}
+          EC_KEY_ALIAS: ${{ secrets.EC_KEY_ALIAS }}
+          EC_KEY_PASSWORD: ${{ secrets.EC_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with: { name: ember-crown-android-apk, path: mobile/android/app/build/outputs/apk/debug/*.apk, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        with: { name: ember-crown-android-aab, path: mobile/android/app/build/outputs/bundle/release/*.aab, if-no-files-found: error }
+  ios:
+    name: iOS (bản chạy trên máy ảo, chưa ký)
+    runs-on: macos-26
+    needs: kiem-tra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci && npm run sync
+        working-directory: mobile
+      - run: xcodebuild -version && xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+        working-directory: mobile/ios/App
+      - run: ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app ember-crown-ios-simulator.zip
+        working-directory: mobile/ios/App
+      - uses: actions/upload-artifact@v4
+        with: { name: ember-crown-ios-simulator, path: mobile/ios/App/ember-crown-ios-simulator.zip, if-no-files-found: error }

@@ -8,3 +8,10 @@ raw/thumbs/
 __pycache__/
 *.pyc
 .DS_Store
+# App mobile: sinh lại bằng npm run sync
+mobile/node_modules/
+mobile/www/
+mobile/android/app/src/main/assets/public/
+mobile/ios/App/App/public/
+*.jks
+release*.keystore

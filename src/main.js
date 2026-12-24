@@ -13,7 +13,7 @@
 
   const start = () => {
     Scenes.create(() => {
-      $('#loading').classList.add('hidden');
+      $('#loading').classList.add('hidden'); window.EC_NATIVE && EC_NATIVE.booted();
       const t = $('#title');
       t.style.backgroundImage = 'url(assets/img/bg_title.webp)';
       t.classList.remove('hidden');
@@ -59,7 +59,7 @@
     });
   };
   const fontsReady = document.fonts && document.fonts.load
-    ? Promise.race([Promise.all(['700 16px "Be Vietnam Pro"', '500 16px "Be Vietnam Pro"', '700 16px Cinzel'].map(f => document.fonts.load(f, 'Ệ Vương'))), new Promise(r => setTimeout(r, 2500))])
+    ? Promise.race([Promise.all(['700 16px "Be Vietnam Pro"', '500 16px "Be Vietnam Pro"', '700 16px Playfair Display SC'].map(f => document.fonts.load(f, 'Ệ Vương'))), new Promise(r => setTimeout(r, 2500))])
     : Promise.resolve();
   fontsReady.then(start, start);
 })();

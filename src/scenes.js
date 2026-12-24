@@ -418,7 +418,7 @@
 
       camControls(this, W, H);
       const cam = this.cameras.main;
-      cam.setZoom(Math.max(this._minZoom, Math.min(0.85 * GFX.R, this.scale.width / 1400)));
+      cam.setZoom(Math.max(this._minZoom, Phaser.Math.Clamp(this.scale.width / 1400, 0.52 * GFX.R, 0.85 * GFX.R)));
       cam.centerOn(D.world.home[0] + 250, D.world.home[1]);
       // đường mòn nối Emberhold → các thành trì
       const road = this.add.graphics();
@@ -729,7 +729,7 @@
       // màn "VS": hai dải băng lao vào giữa, chớp sáng khi va chạm
       const Wd = this.VW, Hd = this.VH, y = Hd * 0.3;
       const bl = this.add.rectangle(-Wd / 2, y, Wd, 86, 0x1d3a66, 0.88).setDepth(9500), br = this.add.rectangle(Wd * 1.5, y, Wd, 86, 0x6a1a10, 0.88).setDepth(9500);
-      const vs = this.add.text(Wd / 2, y, 'VS', { fontFamily: 'Cinzel, serif', fontSize: '78px', fontStyle: 'bold', color: '#ffe08a', stroke: '#2a0a04', strokeThickness: 10 }).setOrigin(0.5).setDepth(9502).setScale(3).setAlpha(0).setResolution(2);
+      const vs = this.add.text(Wd / 2, y, 'VS', { fontFamily: 'Playfair Display SC, serif', fontSize: '78px', fontStyle: 'bold', color: '#ffe08a', stroke: '#2a0a04', strokeThickness: 10 }).setOrigin(0.5).setDepth(9502).setScale(3).setAlpha(0).setResolution(2);
       this.tweens.add({ targets: bl, x: Wd * 0.25 - 4, duration: 380, ease: 'Cubic.out' });
       this.tweens.add({ targets: br, x: Wd * 0.75 + 4, duration: 380, ease: 'Cubic.out' });
       this.tweens.add({ targets: vs, scale: 1, alpha: 1, duration: 320, delay: 300, ease: 'Back.out', onStart: () => { this.cameras.main.flash(160, 255, 230, 180); this.cameras.main.shake(180, 0.006); Snd.play('sword', 0.8); } });
@@ -771,7 +771,7 @@
       const edge = this.add.rectangle(Wd / 2, Hd * 0.3, Wd * 1.2, bh + 8, isHero ? 0xffc24a : 0xff4a2a, 0.9).setDepth(9599).setScale(1, 0);
       const por = this.add.image(isHero ? -200 : Wd + 200, Hd * 0.3, img).setDepth(9601);
       por.setScale(Math.min(240 / por.height, Hd * 0.3 / por.height)); if (!isHero) por.setFlipX(false);
-      const nm = this.add.text(Wd / 2 + (isHero ? 60 : -60), Hd * 0.3, e0.name, { fontFamily: 'Cinzel, ' + FONT, fontSize: Math.min(44, Wd / 14) + 'px', fontStyle: 'bold', color: isHero ? '#ffe08a' : '#ffb09a', stroke: '#1a0802', strokeThickness: 8 })
+      const nm = this.add.text(Wd / 2 + (isHero ? 60 : -60), Hd * 0.3, e0.name, { fontFamily: 'Playfair Display SC, ' + FONT, fontSize: Math.min(44, Wd / 14) + 'px', fontStyle: 'bold', color: isHero ? '#ffe08a' : '#ffb09a', stroke: '#1a0802', strokeThickness: 8 })
         .setOrigin(0.5).setResolution(2).setDepth(9602).setAlpha(0).setScale(1.6);
       Snd.play('cutin', 0.8); if (!isHero) Snd.play('roar', 0.8);
       this.tweens.add({ targets: [band, edge], scaleY: 1, duration: 180, ease: 'Cubic.out' });
@@ -908,7 +908,7 @@
       }
       UI.vsUpdate(r);
       const win = this.rep.win, Wd = this.VW, Hd = this.VH;
-      const t = this.add.text(Wd / 2, Hd * 0.36, win ? 'CHIẾN THẮNG' : 'THẤT BẠI', { fontFamily: 'Cinzel, serif', fontSize: Math.min(76, Wd / 9) + 'px', fontStyle: 'bold', color: win ? '#ffd98a' : '#ff8b72', stroke: '#2a0a04', strokeThickness: 10 })
+      const t = this.add.text(Wd / 2, Hd * 0.36, win ? 'CHIẾN THẮNG' : 'THẤT BẠI', { fontFamily: 'Playfair Display SC, serif', fontSize: Math.min(76, Wd / 9) + 'px', fontStyle: 'bold', color: win ? '#ffd98a' : '#ff8b72', stroke: '#2a0a04', strokeThickness: 10 })
         .setOrigin(0.5).setResolution(2).setDepth(9500).setScale(0.3).setAlpha(0);
       this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 500, ease: 'Back.out' });
       if (win) {
