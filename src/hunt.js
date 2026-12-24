@@ -256,11 +256,11 @@
   // ======================= CẢNH TRẬN =======================
   class HuntScene extends Phaser.Scene {
     constructor() { super('Hunt'); }
-    init(d) { this.mid = d.mid; this.back = d.back || 'World'; this.spd = 1; this.trauma = 0; this.stop = 0; this.ended = false; this.weakObj = {}; this.acc = 0; this._last = performance.now(); this.ringT = null; }
+    init(d) { this.boss = d.boss || null; this.mid = d.mid; this.back = d.back || 'World'; this.spd = 1; this.trauma = 0; this.stop = 0; this.ended = false; this.weakObj = {}; this.acc = 0; this._last = performance.now(); this.ringT = null; }
     create() {
       Scenes.cur = 'Hunt'; UI.show('battle'); document.body.classList.add('hunting'); $('#bhud').classList.add('hidden'); Snd.music('music_battle'); Snd.ambience(null);
-      const m = this.m = G.s.marches.find(x => x.id === this.mid); if (!m) { G._fight = null; return Scenes.go(this.back); }
-      const S = this.sim = G.huntSim(m, G.s.huntAuto), sp = S.sp, R = GFX.R, W = this.W = this.scale.width / R, HH = this.HH = this.scale.height / R, port = this.port = HH > W;
+      const m = this.m = this.boss ? this.boss.m : G.s.marches.find(x => x.id === this.mid); if (!m) { G._fight = null; return Scenes.go(this.back); }
+      const S = this.sim = this.boss ? G.bossSim(this.boss, G.s.huntAuto) : G.huntSim(m, G.s.huntAuto), sp = S.sp, R = GFX.R, W = this.W = this.scale.width / R, HH = this.HH = this.scale.height / R, port = this.port = HH > W;
       SceneKit.logicCam(this); this.cam0 = [this.cameras.main.scrollX, this.cameras.main.scrollY];
       const bg = this.add.image(W / 2, HH / 2, 'bg_battle'); bg.setScale(Math.max(W / bg.width, HH / bg.height) * 1.06); if (S.o.sp === 'frost') bg.setTint(0xa8c8f0); if (S.o.sp === 'treant' || S.o.sp === 'hydra') bg.setTint(0xb8d8a8);
       const bh = this.bh = port ? Math.min(HH * 0.36, W * 0.8) : Math.min(HH * 0.68, W * 0.42), bx = this.bx = port ? W * 0.56 : W * 0.7, by = this.by = port ? HH * 0.5 : HH * 0.86;
@@ -286,7 +286,7 @@
     hud() {
       const S = this.sim, m = this.m, K = [['infantry', '🛡️', 'Q'], ['archer', '🏹', 'W'], ['cavalry', '🐎', 'E'], ['mage', '🔥', 'R']]; let e = $('#hhud'); if (e) e.remove(); e = document.createElement('div'); e.id = 'hhud';
       const pic = c => { const k = Object.keys(m.army).filter(k => m.army[k] > 0 && D.troops[k].cls === c).sort((a, b) => (D.troops[b].tier || 1) - (D.troops[a].tier || 1))[0]; return IMG(k ? D.troops[k].img : 'u_' + c); };
-      e.innerHTML = `<div class="hb"><div class="hb-n"><b>${S.sp.name}</b><span>Cấp ${S.o.level}</span><i id="hb-t"></i></div><div class="hb-b"><i id="hb-h"></i><em id="hb-l"></em></div><div class="hb-p"><i id="hb-p"></i></div></div>
+      e.innerHTML = `<div class="hb"><div class="hb-n"><b>${S.sp.name}</b><span id="hb-c">${this.boss ? '×1' : 'Cấp ' + S.o.level}</span><i id="hb-t"></i></div><div class="hb-b"><i id="hb-h"></i><em id="hb-l"></em></div><div class="hb-p"><i id="hb-p"></i></div></div>
         <div id="htele"></div><div class="ha"><span>⚔ ${fmt(total(m.army))}</span><div class="ha-b"><i id="ha-h"></i></div></div>
         <div class="hs">${K.map(([c, ic, key]) => `<button data-k="${c}" class="${S.has(c) ? '' : 'none'}"><img src="${pic(c)}"><span>${ic}</span><u></u><small>${H.combat.skills[c].name}</small><kbd>${key}</kbd></button>`).join('')}${m.hero ? `<button data-k="ult" class="ult"><img src="${IMG(D.heroes[m.hero].img)}"><u></u><small>${D.heroes[m.hero].active.name}</small><kbd>␣</kbd></button>` : ''}</div>
         <div class="hx"><button id="hx-a" class="${S.auto ? 'on' : ''}">🤖 Tự động</button><button id="hx-s">×1</button><button id="hx-k">⏭ Bỏ qua</button><button id="hx-f">🏳 Rút lui</button></div>`;
@@ -322,6 +322,7 @@
       if (e.type === 'break') { this.wind = null; snd('complete'); snd('hit'); this.pop(this.port ? W * 0.5 : cx, this.port ? this.by + 60 : cy - this.bh * 0.42, 'VỠ THẾ!', { size: 52, color: '#ffd23a', hold: 700 }); this.trauma = 1; this.stop = 0.14; this.tweens.add({ targets: this.beast, angle: 7, duration: 180 });
         S.weak.forEach(w => { const [x, y] = this.bpos(w.x, w.y), c = this.add.container(x, y).setDepth(9200), a = this.add.circle(0, 0, 34, 0xffd23a, 0.28).setStrokeStyle(4, 0xffe88a), b = this.add.star(0, 0, 8, 9, 19, 0xffffff, 0.95); c.add([a, b]); this.tweens.add({ targets: a, scale: 1.35, alpha: 0.6, yoyo: true, repeat: -1, duration: 320 }); this.tweens.add({ targets: b, angle: 360, duration: 1800, repeat: -1 }); a.setInteractive(new Phaser.Geom.Circle(34, 34, 48), Phaser.Geom.Circle.Contains); a.on('pointerdown', () => { S.tap(w.id); }); this.weakObj[w.id] = c; }); }
       if (e.type === 'tap') { const c = this.weakObj[e.id]; if (c) { this.impact(c.x, c.y, 0.45, 26); snd('sword'); c.destroy(); delete this.weakObj[e.id]; } this.squash(0.8); this.flash(0xfff0a0); }
+      if (e.type === 'bar') { snd('complete'); const el = $('#hb-c'); if (el) el.textContent = '×' + (e.n + 1); this.pop(this.port ? W * 0.5 : cx, this.port ? this.by + 60 : cy - this.bh * 0.4, `PHÁ LỚP ${e.n}!`, { size: 44, color: '#ffd23a', hold: 520 }); this.trauma = Math.max(this.trauma, 0.7); this.stop = 0.1; this.lag = 1; this.sparks.explode(50, cx, cy); }
       if (e.type === 'recover') { this.clearWeak(); this.tweens.add({ targets: this.beast, angle: 0, duration: 200 }); snd('roar', 0.6); }
       if (e.type === 'end') this.finish(1500);
     }
@@ -329,9 +330,11 @@
     impact(x, y, tr, n) { this.trauma = Math.min(1, this.trauma + tr); this.sparks.explode(n, x, y); const r = this.add.circle(x, y, 20, 0xffffff, 0).setStrokeStyle(6, 0xffe0a0, 0.9).setBlendMode('ADD').setDepth(8950); this.tweens.add({ targets: r, scale: 5 + 5 * tr, alpha: 0, duration: 380, ease: 'Cubic.out', onComplete: () => r.destroy() }); }
     finish(delay) {
       if (this.ended) return; this.ended = true; const r = this.sim.over, m = this.m; this.wind = null; this.clearWeak(); this.ring.clear(); this.shieldG.clear();
-      if (r.win) { buzz('win'); this.trauma = 1; this.tweens.killTweensOf(this.beast); this.tweens.add({ targets: this.beast, angle: 82, y: this.by + 10, alpha: 0.15, duration: 1000, ease: 'Quad.in' }); this.sparks.explode(90, this.bx, this.by - this.bh * 0.4); }
+      if (this.boss) { buzz('win'); this.trauma = 0.6; if (!r.win) this.units.forEach(u => this.tweens.add({ targets: u, alpha: 0.2, duration: 500 })); }
+      else if (r.win) { buzz('win'); this.trauma = 1; this.tweens.killTweensOf(this.beast); this.tweens.add({ targets: this.beast, angle: 82, y: this.by + 10, alpha: 0.15, duration: 1000, ease: 'Quad.in' }); this.sparks.explode(90, this.bx, this.by - this.bh * 0.4); }
       else if (r.why === 'time') this.tweens.add({ targets: this.beast, x: this.W * 1.6, duration: 900, ease: 'Quad.in' });
       const e = $('#hhud'); if (e) e.classList.add('off');
+      if (this.boss) { const sm = this.sim; return void setTimeout(() => { G._fight = null; UI.bossResult(G.bossEnd(this.boss, r, sm), this.back); }, delay); }
       const rep = G.huntEnd(m, r, false); setTimeout(() => { G._fight = null; if (rep) showResult(rep, m, this.back); else Scenes.go(this.back); }, delay);   // setTimeout: không kẹt nếu cảnh bị dừng
     }
     update() {

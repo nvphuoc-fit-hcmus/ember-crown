@@ -163,8 +163,9 @@
 
     load() {
       let s = null;
-      try { const raw = localStorage.getItem(SAVE_KEY); if (raw) s = JSON.parse(raw); } catch (e) { s = null; }
-      if (!s || s.v !== 1) s = freshState();
+      const read = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && o.v === 1 && o.b && o.res && Number.isFinite(o.res.food) ? o : null; } catch (e) { return null; } };
+      s = read(SAVE_KEY); if (!s) { s = read(SAVE_KEY + ':bak'); if (s) this.restored = true; }   // bản chính hỏng → dùng bản dự phòng gần nhất
+      if (!s) s = freshState();
       this.s = s;
       if (!s.world || s.worldV !== D.world.v) {
         // thế giới mở rộng: tạo lại bản đồ, đoàn quân đang đi được kéo theo tỉ lệ mới
@@ -200,8 +201,10 @@
     },
     hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } },
     saveKey() { return SAVE_KEY; },
-    save() { try { this.s.t = now(); localStorage.setItem(SAVE_KEY, JSON.stringify(this.s)); } catch (e) { /* bộ nhớ không khả dụng */ } },
-    reset() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } this.s = freshState(); this.s.world = genWorld(this.s); this.warp = 0; this.save(); },
+    save() {
+      if (this.frozen) return; try { this.s.t = now(); const j = JSON.stringify(this.s); localStorage.setItem(SAVE_KEY, j); if (Date.now() - (this._bak || 0) > 12e4 && Number.isFinite(this.s.res.food)) { this._bak = Date.now(); localStorage.setItem(SAVE_KEY + ':bak', j); } } catch (e) { /* bộ nhớ không khả dụng */ }
+    },
+    reset() { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY + ':bak'); } catch (e) { } this.s = freshState(); this.s.world = genWorld(this.s); this.warp = 0; this.save(); },
 
     // ----- tài nguyên -----
     canPay(c) { for (const r in c) if ((this.s.res[r] || 0) < c[r]) return false; return true; },

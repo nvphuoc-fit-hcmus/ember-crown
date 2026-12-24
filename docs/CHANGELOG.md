@@ -1,5 +1,10 @@
 # CHANGELOG — Ember Crown
 
+## v4.2.0 — Trùm Thế Giới (25/12/2026)
+- **Trùm Thế Giới:** mỗi Thứ Bảy và Chủ Nhật, 4 trùm xoay vòng, 3 lượt mỗi ngày. Trận thời gian thực, thanh máu nhiều lớp, tính tổng sát thương, xếp hạng với 29 lãnh chúa do máy điều khiển. Quân không hao.
+- **Vào game nhanh gấp 3:** trên 4G từ khoảng 15 giây còn 5 giây; phần còn lại tải ngầm.
+- **Bản lưu an toàn hơn:** có bản dự phòng, tự khôi phục khi hỏng; mở hai thẻ thì thẻ cũ tự khóa, không ghi đè.
+
 ## v4.1.0 — Sao và Đấu Trường (24/12/2026)
 - **Thăng Sao anh hùng:** 5 sao mỗi người, dùng Huân Chương nhận từ sự kiện, trùm viễn chinh, đấu trường.
 - **Đấu Trường:** 6 hạng từ Đồng tới Huyền Thoại, 5 lượt mỗi ngày, xem trận thật, quân không hao. Đối thủ do máy điều khiển.

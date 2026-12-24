@@ -56,3 +56,9 @@ Bản đồ thế giới: JS mỗi khung 23 ms → 2,4 ms (đường mòn vẽ b
 ## 7. Thăng Sao và Đấu Trường (v4.1)
 - **Huân Chương**: khoảng 15–20 mỗi ngày với người chơi chăm; đủ 5 sao một anh hùng cần 500. Mỗi sao: kỹ năng +12%, toàn quân +3% công. Áp vào mọi trận qua `battleBuffs`.
 - **Đấu Trường**: sức đối thủ = 0,72 + 0,0005 × (điểm − 800), quân số theo đội hình của người chơi, nên lên hạng là nhờ nghiên cứu, trang bị, sao và VIP chứ không chỉ nhờ quân đông. Đầu tuần điểm co về 1000 một nửa, quà hạng gửi hòm thư.
+
+## 8. Trùm Thế Giới (v4.2)
+- 4 trùm xoay theo tuần: Vyrmax Tái Sinh, Bạo Chúa Gorthak, Cổ Thụ Nguyên Thủy, Nữ Hoàng Sa Mạc.
+- Sức trùm = 0,8 × sức công của chính đoàn quân, nên cấp nào cũng căng. Máy tự đánh thường gục ở giây 45–70 trong 75 giây, phá 4–8 lớp máu; người chơi đỡ và phá chiêu tốt sẽ hơn.
+- Bảng xếp hạng lấy mốc từ một trận tự đánh bằng quân của người chơi, đối thủ tăng điểm dần tới hết Chủ Nhật.
+- Trừ lượt ngay khi vào trận, thoát giữa chừng không được đánh lại.
