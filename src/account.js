@@ -30,6 +30,8 @@
       if (await hash(pw, a.salt) !== a.hash) return 'Sai mật khẩu';
       localStorage.setItem(SES, u); return null;
     },
+    // xóa hẳn tài khoản + bản lưu của nó (yêu cầu của App Store và Google Play)
+    remove() { const u = this.current(); if (!u) return; const a = load(); delete a[u]; store(a); try { localStorage.removeItem(SES); localStorage.removeItem(LEGACY + ':' + u); } catch (e) { } window.G && (G.save = () => { }); },
     logout() { try { window.G && G.save(); localStorage.removeItem(SES); } catch (e) { } },
   };
 })();

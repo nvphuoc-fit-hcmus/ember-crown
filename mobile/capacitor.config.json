@@ -1,0 +1,12 @@
+{
+  "appId": "com.nvphuoc.embercrown",
+  "appName": "Ember Crown",
+  "webDir": "www",
+  "backgroundColor": "#0b0907",
+  "android": { "allowMixedContent": false, "backgroundColor": "#0b0907" },
+  "ios": { "contentInset": "never", "backgroundColor": "#0b0907", "scrollEnabled": false },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#0b0907", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "LocalNotifications": { "smallIcon": "ic_stat_ember", "iconColor": "#E9A03A" }
+  }
+}

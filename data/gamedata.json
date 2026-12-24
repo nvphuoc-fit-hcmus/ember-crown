@@ -1436,6 +1436,14 @@
    "extra": 2,
    "price": 0,
    "desc": "Tài nguyên ×3, 1 trang bị Sử thi trở lên và 2 vật phẩm buff ngẫu nhiên"
+  },
+  "stam": {
+   "name": "Bình Tinh Lực",
+   "icon": "i_stam",
+   "kind": "stam",
+   "v": 50,
+   "price": 500,
+   "desc": "Hồi ngay 50 thể lực săn quái"
   }
  },
  "bag": {
@@ -1455,12 +1463,14 @@
    "hp",
    "speed",
    "harvest",
-   "sp5"
+   "sp5",
+   "stam"
   ],
   "start": {
    "atk": 1,
    "speed": 1,
-   "sp5": 2
+   "sp5": 2,
+   "stam": 1
   }
  },
  "events": {
@@ -1537,6 +1547,15 @@
     "base": 1,
     "per": 0,
     "pts": 15,
+    "castle": 3
+   },
+   {
+    "id": "d_beast",
+    "text": "Hạ {n} quái thú",
+    "stat": "beasts",
+    "base": 2,
+    "per": 0.08,
+    "pts": 25,
     "castle": 3
    }
   ],
@@ -1680,6 +1699,21 @@
      2000,
      4000,
      7000
+    ]
+   },
+   {
+    "id": "w_beast",
+    "name": "Tuần Quái Thú",
+    "icon": "🐾",
+    "stat": "beastPts",
+    "unit": "điểm (mỗi quái thú = cấp của nó, hang ổ ×3)",
+    "desc": "Săn quái thú khổng lồ và phá hang ổ.",
+    "goals": [
+     8,
+     25,
+     60,
+     120,
+     220
     ]
    }
   ],
@@ -2303,6 +2337,88 @@
      "sp60"
     ]
    }
+  },
+  {
+   "id": "s_beast1",
+   "cat": "exp",
+   "title": "Dấu chân khổng lồ",
+   "text": "Hạ 1 quái thú. Bấm 🔍 Săn quái trên bản đồ.",
+   "goal": {
+    "type": "stat",
+    "stat": "beasts",
+    "count": 1
+   },
+   "castle": 3,
+   "reward": {
+    "food": 1710,
+    "wood": 1710,
+    "gold": 510,
+    "bag": [
+     "stam"
+    ]
+   }
+  },
+  {
+   "id": "s_beast10",
+   "cat": "exp",
+   "title": "Mùa săn",
+   "text": "Hạ 10 quái thú.",
+   "goal": {
+    "type": "stat",
+    "stat": "beasts",
+    "count": 10
+   },
+   "castle": 5,
+   "reward": {
+    "food": 3260,
+    "wood": 3260,
+    "gold": 980,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_lair1",
+   "cat": "exp",
+   "title": "Phất cờ",
+   "text": "Hội quân phá 1 hang ổ.",
+   "goal": {
+    "type": "stat",
+    "stat": "lairs",
+    "count": 1
+   },
+   "castle": 8,
+   "reward": {
+    "food": 8580,
+    "wood": 8580,
+    "gold": 2570,
+    "bag": [
+     "stam"
+    ]
+   }
+  },
+  {
+   "id": "s_beast50",
+   "cat": "exp",
+   "title": "Chúa tể bầy thú",
+   "text": "Hạ 50 quái thú.",
+   "goal": {
+    "type": "stat",
+    "stat": "beasts",
+    "count": 50
+   },
+   "castle": 12,
+   "reward": {
+    "food": 31110,
+    "wood": 31110,
+    "gold": 9330,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
   }
  ],
  "cityZones": [
@@ -2844,6 +2960,33 @@
    "stat": "won",
    "need": 1,
    "gold": 5000
+  },
+  {
+   "id": "a_beast1",
+   "name": "Thợ Săn Khổng Lồ",
+   "icon": "🐾",
+   "desc": "Hạ quái thú đầu tiên",
+   "stat": "beasts",
+   "need": 1,
+   "gold": 800
+  },
+  {
+   "id": "a_beast30",
+   "name": "Nỗi Khiếp Sợ Của Bầy Thú",
+   "icon": "🦂",
+   "desc": "Hạ 30 quái thú",
+   "stat": "beasts",
+   "need": 30,
+   "gold": 12000
+  },
+  {
+   "id": "a_lair3",
+   "name": "Phá Hang",
+   "icon": "🚩",
+   "desc": "Hội quân phá 3 hang ổ",
+   "stat": "lairs",
+   "need": 3,
+   "gold": 15000
   }
  ],
  "bounty": {
@@ -3801,6 +3944,310 @@
    "story": "Long mẫu của Vyrmax canh giữ ngai lửa cuối cùng. Hạ nó để Emberhold trở thành đế chế vĩnh cửu."
   }
  ],
+ "hunt": {
+  "unlock": 3,
+  "lairUnlock": 8,
+  "count": 9,
+  "respawnSec": 40,
+  "engageSec": 90,
+  "campSec": 75,
+  "stam": {
+   "max": 120,
+   "perVip": 2,
+   "regenSec": 150,
+   "beast": 10,
+   "chainCut": 2,
+   "min": 4,
+   "lair": 25,
+   "gem": 40,
+   "gemStam": 60
+  },
+  "species": {
+   "treant": {
+    "name": "Cổ Thụ Oán Hồn",
+    "img": "x_treant",
+    "hp": 1.12,
+    "atk": 0.92,
+    "cast": 0.45,
+    "mark": "heal",
+    "moves": [
+     "Rễ Đập Đất",
+     "Hút Nhựa Sống"
+    ],
+    "weak": "mage",
+    "seal": {
+     "cls": "all",
+     "stat": "hp",
+     "v": 0.01
+    },
+    "lore": "Rễ cây hút máu của cả một chiến trường."
+   },
+   "scorpion": {
+    "name": "Nữ Hoàng Bọ Cạp",
+    "img": "x_scorpion",
+    "hp": 0.92,
+    "atk": 1.08,
+    "cast": 0.35,
+    "mark": "burn",
+    "moves": [
+     "Ngòi Đỏ Bổ Xuống",
+     "Nọc Cháy"
+    ],
+    "weak": "infantry",
+    "seal": {
+     "cls": "archer",
+     "stat": "atk",
+     "v": 0.02
+    },
+    "lore": "Vỏ giáp đỏ rực dưới cát Hẻm Núi Đỏ."
+   },
+   "griffin": {
+    "name": "Sư Ưng Lôi Vũ",
+    "img": "x_griffin",
+    "hp": 0.9,
+    "atk": 1.1,
+    "cast": 0.5,
+    "mark": "burn",
+    "moves": [
+     "Bổ Nhào",
+     "Triệu Lôi"
+    ],
+    "weak": "archer",
+    "seal": {
+     "cls": "cavalry",
+     "stat": "atk",
+     "v": 0.02
+    },
+    "lore": "Mỗi lần vỗ cánh là một tiếng sấm."
+   },
+   "frost": {
+    "name": "Băng Khổng Lồ",
+    "img": "x_frost",
+    "hp": 1.08,
+    "atk": 1.0,
+    "cast": 0.4,
+    "mark": "chill",
+    "moves": [
+     "Búa Băng",
+     "Gió Buốt"
+    ],
+    "weak": "mage",
+    "seal": {
+     "cls": "all",
+     "stat": "def",
+     "v": 0.01
+    },
+    "lore": "Kẻ canh giữ đỉnh tuyết từ trước khi có vương quốc."
+   },
+   "hydra": {
+    "name": "Đầm Lầy Ngũ Đầu",
+    "img": "x_hydra",
+    "hp": 1.05,
+    "atk": 1.05,
+    "cast": 0.5,
+    "mark": "heal",
+    "moves": [
+     "Năm Hàm Táp",
+     "Mọc Đầu"
+    ],
+    "weak": "cavalry",
+    "seal": {
+     "cls": "mage",
+     "stat": "atk",
+     "v": 0.02
+    },
+    "lore": "Chặt một đầu, hai đầu khác nhìn bạn."
+   },
+   "golem": {
+    "name": "Dung Nham Cự Thạch",
+    "img": "x_golem",
+    "hp": 1.2,
+    "atk": 0.95,
+    "cast": 0.3,
+    "mark": "burn",
+    "moves": [
+     "Nắm Đấm Núi",
+     "Phun Trào"
+    ],
+    "weak": "archer",
+    "seal": {
+     "cls": "infantry",
+     "stat": "atk",
+     "v": 0.02
+    },
+    "lore": "Trái tim lò rèn của Vyrmax còn đập."
+   }
+  },
+  "seals": [
+   1,
+   4,
+   10,
+   22,
+   45
+  ],
+  "sRankSeal": 2,
+  "ult": {
+   "aldric": "guard",
+   "sylra": "storm",
+   "morwen": "fire"
+  },
+  "combat": {
+   "armyHp": 34,
+   "beastHp": 110,
+   "armyDps": 0.62,
+   "beastDps": 0.32,
+   "poise": 100,
+   "breakSec": 5,
+   "breakMult": 1.7,
+   "limit": 100,
+   "limitLair": 130,
+   "enrageAt": 0.3,
+   "smashDmg": 0.36,
+   "castDmg": 0.306,
+   "smashWind": 1.5,
+   "castWind": 2.3,
+   "counter": 1.6,
+   "tapDmg": 1.3,
+   "rage": 2.6,
+   "aiSkill": 0.62,
+   "skills": {
+    "infantry": {
+     "cd": 4.2,
+     "dur": 0.95,
+     "name": "Dựng Khiên"
+    },
+    "archer": {
+     "cd": 9,
+     "dmg": 2.16,
+     "name": "Mưa Tên"
+    },
+    "cavalry": {
+     "cd": 8,
+     "dmg": 1.44,
+     "name": "Xung Phong"
+    },
+    "mage": {
+     "cd": 13,
+     "dmg": 3.12,
+     "name": "Ấn Lửa"
+    }
+   }
+  },
+  "reward": {
+   "mult": 1.6,
+   "grade": {
+    "S": 1.35,
+    "A": 1.15,
+    "B": 1.0
+   },
+   "firstGems": 8,
+   "firstGemsPer": 2,
+   "bag": 0.6,
+   "gear": 0.3
+  },
+  "loss": {
+   "win": 0.35,
+   "lose": 0.6
+  },
+  "lair": {
+   "power": 1.6,
+   "rallySec": 40,
+   "allies": 3,
+   "allyPow": 0.3,
+   "cooldownSec": 14400,
+   "reward": 4,
+   "gems": 40,
+   "spots": [
+    [
+     "Hang Sọ Trắng",
+     [
+      1690,
+      1760
+     ],
+     0
+    ],
+    [
+     "Hang Sọ Đỏ",
+     [
+      3560,
+      1080
+     ],
+     2
+    ],
+    [
+     "Hang Vua Thú",
+     [
+      5180,
+      1720
+     ],
+     4
+    ]
+   ],
+   "lords": [
+    [
+     "Lãnh chúa Brannoc",
+     "u_cavalry2"
+    ],
+    [
+     "Nữ tước Ysolde",
+     "u_archer3"
+    ],
+    [
+     "Hầu tước Dorn",
+     "u_infantry3"
+    ],
+    [
+     "Tu viện trưởng Elwin",
+     "u_mage2"
+    ],
+    [
+     "Đội trưởng Karsa",
+     "u_infantry2"
+    ],
+    [
+     "Kỵ sĩ Tamsin",
+     "u_cavalry3"
+    ]
+   ]
+  },
+  "chain": [
+   1,
+   3,
+   5
+  ],
+  "need": [
+   154,
+   210,
+   308,
+   406,
+   575,
+   771,
+   1051,
+   1402,
+   2694,
+   3570,
+   4345,
+   5254,
+   6298,
+   7612,
+   9195,
+   15602,
+   18835,
+   22716,
+   27404,
+   32982,
+   39773,
+   48018,
+   57880,
+   89581,
+   108042,
+   130194,
+   157010,
+   189267,
+   228326,
+   275545
+  ]
+ },
  "nodes": {
   "food": {
    "name": "Cánh Đồng Hoang",
