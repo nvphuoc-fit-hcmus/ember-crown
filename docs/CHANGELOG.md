@@ -1,5 +1,10 @@
 # CHANGELOG — Ember Crown
 
+## v3.1.1 — Đánh bóng (24/12/2026)
+- Điện thoại: thông báo không che thẻ nhiệm vụ, thanh VS gọn, tránh tai thỏ trong bản app.
+- Báo và làm nổi nút khi mở khóa săn quái.
+- CI: máy Android 16 ảo 12/12, iOS build đạt.
+
 ## v3.1 — Thú Đồng Hành (24/12/2026)
 - Thuần hóa quái thú: đi theo quân, ra đòn khi săn, +3% công.
 - 3 ô lưu đội hình, nút 25% / 50%; mây và chim trên bản đồ.

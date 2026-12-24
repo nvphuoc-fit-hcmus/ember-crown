@@ -26,7 +26,7 @@ ck('A-03 phông tiếng Việt đóng gói sẵn', await ev("document.fonts.load
 await ev("document.querySelector('#btn-start').click()"); ck('A-04 vào thành', await until("Scenes.cur==='City'", 30));
 await ev("(()=>{const s=G.s;s.quest=8;s.b.castle=10;s.b.barracks=10;s.heroes={aldric:{lv:8,xp:0,eq:{}}};Object.assign(s.troops,{infantry2:900,archer2:900,cavalry2:900,mage2:900});s.huntTut=1;G.tick();Scenes.go('World')})()");
 ck('A-05 bản đồ + 9 quái thú', await until("Scenes.cur==='World' && G.hs().beasts.length===9", 30));
-await wait(3000); const fps = await ev("new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t>4000?r(Math.round(n/4)):requestAnimationFrame(f)};f()})"); console.log('FPS bản đồ (GPU phần mềm của máy ảo):', fps);
+await wait(3000); const inset = await ev("(()=>{const v=getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top').trim();return [v,Math.round(document.querySelector('#hud').firstElementChild.getBoundingClientRect().top),parseFloat(v)||0]})()"); const fps = await ev("new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t>4000?r(Math.round(n/4)):requestAnimationFrame(f)};f()})"); console.log('FPS bản đồ (GPU phần mềm của máy ảo):', fps);
 await ev("(()=>{const b=G.spawnBeast('frost',1),r=G.march(G.target('beast',b.id),{infantry2:200,archer2:200,cavalry2:200,mage2:200},'aldric');G.warp+=r.m.arrive-G.now()+50;G.tick();UI.startFight(r.m)})()");
 ck('A-06 vào trận săn', await until("Scenes.cur==='Hunt' && !!document.querySelector('.hs')", 30)); await wait(4000);
 await ev("document.querySelector('#hx-k').click()"); ck('A-07 kết quả trận', await until("!!document.querySelector('.grade')", 15), await ev("(document.querySelector('.grade')||{}).textContent"));
@@ -34,5 +34,6 @@ await ev("document.querySelector('#hr-ok').click()"); await until("Scenes.cur===
 sh('adb shell input keyevent 4'); ck('A-08 nút Back: bản đồ → thành', await until("Scenes.cur==='City'", 10));
 const beasts = await ev('G.s.stats.beasts'); sh('adb shell input keyevent 3'); await wait(4000); sh(`adb shell am force-stop ${ID}`); start(); await attach();
 ck('A-09 tắt app mở lại còn bản lưu', await until("!!document.querySelector('#title:not(.hidden)')", 120) && await ev('G.s.stats.beasts') === beasts, beasts);
-const log = sh('adb logcat -d'); ck('A-10 không sập', !/FATAL EXCEPTION[\s\S]{0,400}embercrown|Fatal signal[\s\S]{0,200}embercrown/.test(log)); const js = log.split('\n').filter(l => /Capacitor\/Console.*(Uncaught|TypeError)/.test(l)); ck('A-11 không lỗi JS', !js.length, js.slice(0, 3).join(' | '));
-console.log('RAM:', sh(`adb shell dumpsys meminfo ${ID} | grep -m1 "TOTAL PSS" || true`)); console.log(bad ? `KẾT: ${bad} LỖI` : 'KẾT: ĐẠT'); process.exit(bad ? 1 : 0);
+const log = sh('adb logcat -d'); ck('A-10 không sập', !/FATAL EXCEPTION[\s\S]{0,400}embercrown|Fatal signal[\s\S]{0,200}embercrown/.test(log)); const js = log.split('\n').filter(l => /Capacitor\/Console.*(Uncaught|TypeError)/.test(l) && !/injecting safe area CSS/.test(l))   // Capacitor tự chèn lại khi trang sẵn sàng, kiểm ở A-12
+; ck('A-11 không lỗi JS', !js.length, js.slice(0, 3).join(' | '));
+ck('A-12 tai thỏ: thanh trên nằm dưới vùng an toàn', inset[0] !== '' && inset[1] >= inset[2], inset.join(' / ')); console.log('RAM:', sh(`adb shell dumpsys meminfo ${ID} | grep -m1 "TOTAL PSS" || true`)); console.log(bad ? `KẾT: ${bad} LỖI` : 'KẾT: ĐẠT'); process.exit(bad ? 1 : 0);

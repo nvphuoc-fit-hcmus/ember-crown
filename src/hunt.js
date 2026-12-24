@@ -170,6 +170,7 @@
   };
 
   UI.openHunt = function (tab) {
+    if (G.huntOpen()) G.s.huntSeen = 1;
     const st = { tab: tab || 'hunt', lv: G.huntMax(), sp: null, cl: Math.max(1, Math.min(D.camps.length, (G.s.stats.campMax || 0) + 1)) };
     UI.open(() => {
       if (!G.huntOpen()) return `<h3>Săn Quái Thú</h3><div class="sub">Mở khi Lâu Đài đạt cấp ${H.unlock}.</div>`;
@@ -221,9 +222,12 @@
   const lairMarchOld = UI.refresh;
   UI.refresh = function () { const r = lairMarchOld.apply(UI, arguments); huntHud(); banner(); return r; };
   function huntHud() {
+    // lần đầu mở khóa: báo và làm nổi nút cho tới khi người chơi mở bảng săn
+    const isNew = G.s && G.huntOpen() && G.s.quest >= 2 && !G.s.huntSeen, wb = $('#btn-world'); if (wb) wb.classList.toggle('new', !!isNew && UI.mode === 'city');
+    if (isNew && !UI._huntTold && UI.mode !== 'battle' && !UI.isOpen()) { UI._huntTold = 1; snd('roar', 0.6); UI.toast('🐾 <b>Quái thú khổng lồ</b> xuất hiện trên bản đồ! Mở Bản đồ → Săn quái.'); }
     let el = $('#huntbtn'); const show = UI.mode === 'world' && G.s && G.huntOpen(); if (!show) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('button'); el.id = 'huntbtn'; el.onclick = () => { snd('click'); UI.openHunt(); }; $('#ui').appendChild(el); }
-    const v = G.stam(), html = `<span>🔍</span><b>Săn quái</b><i><img src="${IMG('i_stam')}">${v}</i>`; if (el._h !== html) { el._h = html; el.innerHTML = html; }
+    el.classList.toggle('new', !G.s.huntSeen); const v = G.stam(), html = `<span>🔍</span><b>Săn quái</b><i><img src="${IMG('i_stam')}">${v}</i>`; if (el._h !== html) { el._h = html; el.innerHTML = html; }
   }
 
   function showResult(rep, m, back) {
