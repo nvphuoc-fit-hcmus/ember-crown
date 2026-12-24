@@ -94,7 +94,7 @@
     },
     bindMail(p) { p.querySelectorAll('[data-mail]').forEach(b => b.onclick = () => { const r = G.claimMail(b.dataset.mail); if (r.ok) { snd('coin'); UI.toast(`✉️ ${UI.gotHtml(r.got)}`); } UI.refresh(); UI.rerender(); }); },
     weather() {
-      let f = $('#fxcity'); const h = C.holiday(G.now()), want = h && UI.mode === 'city' && (localStorage.getItem('ec_gfx') || 'high') !== 'low' && !G.s.lessShake ? h.h.fx : null; if (!want) { if (f) f.remove(); } else { if (!f) { f = document.createElement('canvas'); f.id = 'fxcity'; $('#ui').prepend(f); } if (f.dataset.fx !== want) f.dataset.fx = want; }
+      let f = $('#fxcity'); const h = C.holiday(G.now()), want = h && (UI.mode === 'city' || UI.mode === 'world') && (localStorage.getItem('ec_gfx') || 'high') !== 'low' && !G.s.lessShake ? h.h.fx : null; if (!want) { if (f) f.remove(); } else { if (!f) { f = document.createElement('canvas'); f.id = 'fxcity'; $('#ui').prepend(f); } if (f.dataset.fx !== want) f.dataset.fx = want; }
     },
     // ---------- HUD: cột nút lễ hội / cửa hàng + thời tiết trong thành ----------
     hud() {
@@ -107,6 +107,6 @@
   };
   G.on('holTok', (n, h) => { const b = document.querySelector('#lbar .hol'); if (!b || UI.mode === 'battle') return; if (n >= 3) snd('token'); const r = b.getBoundingClientRect(), e = document.createElement('div'); e.className = 'plus'; e.textContent = `+${n}`; e.style.left = r.right + 14 + 'px'; e.style.top = r.top + 10 + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 1100); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
   G.on('evNew', (k, o) => { if (k === 'holiday' && o && UI.mode !== 'battle') UI.toast(`${o.h.icon} <b>${o.h.name}</b> khai hội!`); });
-  G.on('mail', m => { if (UI.mode !== 'battle') UI.toast(`✉️ ${esc(m.title)}`); });
+  let mq = []; G.on('mail', m => { mq.push(m); if (mq.length === 1) setTimeout(() => { const n = mq.length, t = mq[0].title; mq = []; if (UI.mode !== 'battle') UI.toast(n > 1 ? `✉️ <b>${n}</b> thư mới có quà` : `✉️ ${esc(t)}`); }, 350); });
   G.on('passUp', l => UI.toast(`📖 Sổ Mùa lên cấp <b>${l}</b>`));
 })();

@@ -11,7 +11,7 @@
     firework: { n: 0, burst: 1 },
   };
   function run(cv, now) {
-    const S = cv._fx = cv._fx || { P: [], last: now, nx: 0 }, kind = K[cv.dataset.fx]; if (!kind) return; const dpr = Math.min(1.5, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const S = cv._fx = cv._fx || { P: [], last: now, nx: 0 }, kind = K[cv.dataset.fx]; if (!kind) return; if (S.k !== cv.dataset.fx) { S.k = cv.dataset.fx; S.P = []; } const dpr = Math.min(1.5, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const x = cv.getContext('2d'), dt = Math.min(.1, (now - S.last) / 1000), t = now / 1000; S.last = now; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
     if (kind.burst) {
