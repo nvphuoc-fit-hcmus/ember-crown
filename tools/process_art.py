@@ -8,20 +8,21 @@ os.makedirs(OUT, exist_ok=True)
 
 # tên: (kiểu nền, kích thước cạnh dài tối đa, lật ngang?)
 SPEC = {
-    'h_aldric': ('magenta', 560), 'h_sylra': ('magenta', 560), 'h_morwen': ('green', 560), 'h_maren': ('magenta', 420),
-    'u_infantry': ('magenta', 360), 'u_archer': ('magenta', 360), 'u_cavalry': ('magenta', 420), 'u_mage': ('green', 360),
-    'e_orc': ('magenta', 360), 'e_skeleton': ('magenta', 360), 'e_wolf': ('magenta', 420), 'e_shaman': ('green', 360),
-    'e_gorthak': ('magenta', 520), 'e_dragon': ('white', 720),
-    'b_castle': ('magenta', 520), 'b_farm': ('magenta', 400), 'b_sawmill': ('magenta', 400), 'b_mine': ('magenta', 400),
-    'b_barracks': ('white', 400), 'b_tavern': ('white', 400), 'b_warehouse': ('magenta', 400),
-    'b_market': ('magenta', 400), 'b_watch': ('white', 400), 'b_forge': ('magenta', 400), 'b_gate': ('magenta', 420), 'b_hospital': ('magenta', 400),
-    'm_ruin': ('magenta', 260),
-    'u_infantry2': ('magenta', 360), 'u_archer2': ('magenta', 360), 'u_cavalry2': ('magenta', 420), 'u_mage2': ('magenta', 360),
-    'u_infantry3': ('magenta', 360), 'u_archer3': ('magenta', 360), 'u_cavalry3': ('magenta', 420), 'u_mage3': ('magenta', 360),
-    'u_infantry4': ('magenta', 360), 'u_archer4': ('magenta', 360), 'u_cavalry4': ('magenta', 420), 'u_mage4': ('green', 360),
-    'b_castle1': ('magenta', 460), 'b_castle3': ('magenta', 560), 'b_castle4': ('white', 600), 'b_castle5': ('magenta', 620),
-    'b_castle6': ('magenta', 640), 'b_castle7': ('green', 660), 'b_castle8': ('white', 680), 'b_castle9': ('green', 720),
-    'm_camp': ('magenta', 260), 'm_stronghold': ('magenta', 320), 'm_citadel': ('white', 380),
+    'h_aldric': ('magenta', 720), 'h_sylra': ('magenta', 720), 'h_morwen': ('green', 720), 'h_maren': ('magenta', 720),
+    'u_infantry': ('magenta', 480), 'u_archer': ('magenta', 480), 'u_cavalry': ('magenta', 540), 'u_mage': ('green', 480),
+    'e_orc': ('magenta', 480), 'e_skeleton': ('magenta', 480), 'e_wolf': ('magenta', 540), 'e_shaman': ('green', 480),
+    'e_gorthak': ('magenta', 640), 'e_dragon': ('white', 860),
+    'b_castle': ('magenta', 760), 'b_farm': ('magenta', 560), 'b_sawmill': ('magenta', 560), 'b_mine': ('magenta', 560),
+    'b_barracks': ('white', 560), 'b_tavern': ('white', 560), 'b_warehouse': ('magenta', 560),
+    'b_market': ('magenta', 560), 'b_watch': ('white', 560), 'b_forge': ('magenta', 560), 'b_gate': ('magenta', 560), 'b_hospital': ('magenta', 560),
+    'm_ruin': ('magenta', 420),
+    'u_infantry2': ('magenta', 480), 'u_archer2': ('magenta', 480), 'u_cavalry2': ('magenta', 540), 'u_mage2': ('magenta', 480),
+    'u_infantry3': ('magenta', 480), 'u_archer3': ('magenta', 480), 'u_cavalry3': ('magenta', 540), 'u_mage3': ('magenta', 480),
+    'u_infantry4': ('magenta', 480), 'u_archer4': ('magenta', 480), 'u_cavalry4': ('magenta', 540), 'u_mage4': ('green', 480),
+    'b_castle1': ('magenta', 760), 'b_castle3': ('magenta', 760), 'b_castle4': ('white', 760), 'b_castle5': ('magenta', 760),
+    'b_castle6': ('magenta', 760), 'b_castle7': ('green', 760), 'b_castle8': ('white', 760), 'b_castle9': ('green', 760),
+    'x_treant': ('magenta', 760), 'x_frost': ('magenta', 760), 'x_golem': ('green', 760), 'x_griffin': ('magenta', 760), 'x_hydra': ('magenta', 760), 'x_scorpion': ('green', 760), 'm_lair': ('magenta', 520),
+    'm_camp': ('magenta', 420), 'm_stronghold': ('magenta', 420), 'm_citadel': ('white', 420),
 }
 
 def key_alpha(rgb, kind):
