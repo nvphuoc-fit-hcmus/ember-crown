@@ -4,7 +4,7 @@
   G.load();
   Snd.muted = !!G.s.muted;
   UI.init(); UI.huntInit();
-  setInterval(() => { G.tick(); }, 250);
+  setInterval(() => { G.tick(); if (!document.hidden && G.s && UI.mode) G.s.stats.play = (G.s.stats.play || 0) + 0.25; }, 250);
   setInterval(() => G.save(), 5000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(); else G.tick(); });
   window.addEventListener('pagehide', () => G.save());

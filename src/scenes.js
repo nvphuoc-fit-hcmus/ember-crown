@@ -166,17 +166,19 @@
     constructor() { super('City'); }
     create() {
       Scenes.city = this; Scenes.cur = 'City'; UI.show('city'); Snd.music('music_city'); Snd.ambience('amb_city');
-      const bg = this.add.image(0, 0, 'bg_city').setOrigin(0);
+      const snow = G.holInfo && (G.holInfo() || { h: {} }).h.fx === 'snow', bgk = snow && this.textures.exists('bg_city_snow') ? 'bg_city_snow' : 'bg_city', bg = this.add.image(0, 0, bgk).setOrigin(0);
+      // mùa tuyết: chỉ tải nền tuyết khi cần, xong thì thay tại chỗ
+      if (snow && bgk === 'bg_city') { this.load.image('bg_city_snow', 'assets/img/bg_city_snow.webp'); this.load.once('complete', () => { if (this.textures.exists('bg_city_snow') && bg.active) [bg, bg2].forEach(i => i.setTexture('bg_city_snow')); }); this.load.start(); }
       const W = 3400, k = W / bg.width, H = Math.round(bg.height * k);
       bg.setScale(k); this.W = W; this.H = H;
       // dải đất phản chiếu phía trên để camera kéo được Đồng Lúa/Rừng Gỗ xuống dưới thẻ nhiệm vụ (màn dọc)
-      this.add.image(0, 1, 'bg_city').setOrigin(0, 1).setScale(k).setFlipY(true).setTint(0xfff4e2);
+      const bg2 = this.add.image(0, 1, bgk).setOrigin(0, 1).setScale(k).setFlipY(true).setTint(snow ? 0xffffff : 0xfff4e2);
       camControls(this, W, H, true, 420);
       const cam = this.cameras.main;
       cam.setZoom(Math.max(this._minZoom, Math.min(0.9 * GFX.R, this.scale.width / 1500)));
       cam.centerOn(this.pos ? 1700 * W / 3400 : W / 2, 980 * H / 2271);
       // ánh nắng + bóng mây trôi
-      bg.setTint(0xfff4e2);   // nắng ấm: tint trực tiếp, không phủ thêm lớp
+      bg.setTint(snow ? 0xffffff : 0xfff4e2);   // nắng ấm: tint trực tiếp, không phủ thêm lớp
       this.clouds = [];
       for (let i = 0; i < 2; i++) {
         const c = this.add.ellipse(Math.random() * W, Math.random() * H, 420, 170, 0x000000, 0.09).setDepth(4999);
