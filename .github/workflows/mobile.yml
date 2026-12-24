@@ -19,6 +19,8 @@ jobs:
         with: { node-version: 22 }
       - run: for f in src/*.js; do node --check "$f"; done
       - run: node tools/balance_sim.js | tail -5
+      - name: Lịch sự kiện 3 năm + cửa hàng
+        run: TZ=Asia/Ho_Chi_Minh node tools/qa/live_year.js
       - run: node tools/hunt_sim.js | tee /tmp/h.txt && grep -q "KẾT. ĐẠT" /tmp/h.txt
   android:
     name: Android (APK + AAB)

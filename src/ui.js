@@ -263,7 +263,6 @@
         p.innerHTML = html;
       } else {                                       // các lần sau: vá tại chỗ, giữ khung, ảnh, cuộn
         const tmp = document.createElement('div'); tmp.innerHTML = html;
-        const x0 = p.querySelector(':scope > button.x'); if (x0) x0.remove();
         UI.morph(p, tmp);
       }
       p._html = html;
@@ -273,10 +272,11 @@
     },
     // vá DOM tối giản: chỉ đổi node/thuộc tính/chữ thực sự khác
     morph(a, b) {
-      const an = Array.from(a.childNodes), bn = Array.from(b.childNodes);
+      // nút ✕ của bảng đứng ngoài việc vá: không bao giờ bị gỡ giữa lúc người chơi đang bấm
+      const xb = a.classList && a.classList.contains('panel') ? a.querySelector(':scope > button.x') : null, an = Array.from(a.childNodes).filter(n => n !== xb), bn = Array.from(b.childNodes);
       for (let i = 0; i < bn.length; i++) {
         const x = an[i], y = bn[i];
-        if (!x) { a.appendChild(y.cloneNode(true)); continue; }
+        if (!x) { a.insertBefore(y.cloneNode(true), xb); continue; }
         if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y.cloneNode(true), x); continue; }
         if (x.nodeType === 3) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
         if (x.nodeType !== 1) continue;

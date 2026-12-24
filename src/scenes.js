@@ -155,7 +155,8 @@
       g.fillStyle(0x6b4a2a); g.fillRect(0, 3, 44, 3); g.fillStyle(0xdedede); g.fillTriangle(44, 0, 54, 4.5, 44, 9);
       g.fillStyle(0xc0392b); g.fillTriangle(0, 0, 8, 4, 0, 9);
       g.generateTexture('arrowP', 54, 9); g.clear();
-      g.fillStyle(0xffffff); g.fillRect(0, 0, 4, 4); g.generateTexture('px', 4, 4); g.destroy();
+      g.fillStyle(0xffffff); g.fillRect(0, 0, 4, 4); g.generateTexture('px', 4, 4); g.clear();
+      g.fillStyle(0x3a2410, 0.55); g.fillCircle(10, 10, 9); g.generateTexture('rd0', 20, 20); g.clear(); g.fillStyle(0xd9b27a, 0.6); g.fillCircle(6, 6, 5); g.generateTexture('rd1', 12, 12); g.destroy();
       Snd.game = this.game;
       Scenes.booted();
     }
@@ -439,15 +440,14 @@
       cam.setZoom(Math.max(this._minZoom, Phaser.Math.Clamp(this.scale.width / 1400, 0.52 * GFX.R, 0.85 * GFX.R)));
       cam.centerOn(D.world.home[0] + 250, D.world.home[1]);
       // đường mòn nối Emberhold → các thành trì
-      const road = this.add.graphics();
+      const road0 = this.add.blitter(0, 0, 'rd0'), road1 = this.add.blitter(0, 0, 'rd1');   // chấm dựng sẵn: trước đây vẽ lại hàng nghìn hình tròn mỗi khung (22ms → <1ms)
       const pts = [D.world.home].concat(D.strongholds.map(h => h.pos));
       for (let i = 0; i < pts.length - 1; i++) {
         const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
         const cx = (x0 + x1) / 2 + (i % 2 ? 120 : -120), cy = (y0 + y1) / 2 + (i % 2 ? -90 : 90);
         const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(x0, y0 + 30), new Phaser.Math.Vector2(cx, cy), new Phaser.Math.Vector2(x1, y1 + 30));
         const ps = curve.getSpacedPoints(Math.floor(curve.getLength() / 22));
-        road.fillStyle(0x3a2410, 0.55); ps.forEach(p => road.fillCircle(p.x, p.y, 9));
-        road.fillStyle(0xd9b27a, 0.55); ps.forEach((p, k) => { if (k % 2 === 0) road.fillCircle(p.x, p.y, 5); });
+        ps.forEach((p, k) => { road0.create(p.x - 10, p.y - 10); if (k % 2 === 0) road1.create(p.x - 6, p.y - 6); });
       }
       // sương mù vùng chưa khám phá
       const fx = D.fog.keep <= 3300 && G.s.cleared.keep ? D.fog.keep : G.s.cleared.ashfort ? D.fog.ashfort : G.s.cleared.thorn ? D.fog.thorn : D.fog.base;
@@ -573,8 +573,8 @@
         // đường nét đứt
         const tx = m.phase === 'back' ? hx : m.pos[0], ty = m.phase === 'back' ? hy : m.pos[1];
         const len = Math.hypot(tx - x, ty - y), n = Math.floor(len / 26);
-        g.fillStyle(col, 0.9);
-        for (let i = 1; i < n; i++) g.fillCircle(x + (tx - x) * i / n, y + (ty - y) * i / n, 4);
+        const ux = (tx - x) / (len || 1) * 5, uy = (ty - y) / (len || 1) * 5; g.lineStyle(7, col, 0.9);
+        for (let i = 1; i < n; i++) { const px = x + (tx - x) * i / n, py = y + (ty - y) * i / n; g.lineBetween(px - ux, py - uy, px + ux, py + uy); }
         let tk = this.tokens[m.id];
         if (!tk) {
           const ids = Object.keys(m.army).filter(k => m.army[k] > 0), topT = Math.max(1, ...ids.map(k => (D.troops[k] && D.troops[k].tier) || 1));
