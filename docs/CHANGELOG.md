@@ -1,5 +1,11 @@
 # CHANGELOG — Ember Crown
 
+## v3.0 — Săn Quái Thú (24/12/2026)
+- **Mới:** 6 quái thú khổng lồ đi lại trên bản đồ, trận đánh thời gian thực tự tay điều khiển, hạng S/A/B, săn tiếp không về thành, 3 hang ổ hội quân, Sổ Tay + Dấu Ấn, thể lực, kính lúp tìm quái, đánh trại liên hoàn ×3/×5, 3 thành tựu, 4 nhiệm vụ phụ, tuần Quái Thú.
+- **Hình ảnh:** bản đồ thế giới dựng lại; nền thành, chiến trường, màn tiêu đề bản nét; sprite từ ảnh gốc; vẽ theo mật độ điểm ảnh; mipmap.
+- **App:** dự án Android + iOS, build tự động, chơi thử trên máy Android 16 ảo.
+- **QA:** tổng 98/98 máy tính, 98/98 điện thoại; săn quái 24/24 mỗi bản.
+
 ## Vòng 1
 | Bug | Mức độ | Khâu gốc | Mô tả | Sửa |
 |---|---|---|---|---|

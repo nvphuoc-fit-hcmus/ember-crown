@@ -1,6 +1,6 @@
 // Chạy thử APK trên máy Android ảo (CI): cài, tắt mạng, mở game, chơi một trận săn, bấm Back, tắt/mở lại xem còn bản lưu.
 import { execSync } from 'node:child_process';
-const ID = 'com.nvphuoc.embercrown', sh = c => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(), wait = ms => new Promise(r => setTimeout(r, ms));
+const ID = 'com.nvphuoc.embercrown', sh = c => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).trim(), wait = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ck = (n, ok, i = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (i !== '' ? ' — ' + i : '')); if (!ok) bad++; };
 let ws, id = 0, wait4 = {};
 async function attach() {
