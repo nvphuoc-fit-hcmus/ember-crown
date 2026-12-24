@@ -73,7 +73,7 @@
       if (r.win) {
         const g = H.reward.grade[r.grade] || 1, rw = {}; for (const k in tg.reward) rw[k] = Math.round(tg.reward[k] * g);
         rep.reward = rw; rep.xp = rw.xp; this.keepLoot(m, rw, rw.xp);
-        s.stats.beasts = (s.stats.beasts || 0) + 1; s.stats.wins++; h.kills[tg.sp] = (h.kills[tg.sp] || 0) + 1;
+        s.stats.beasts = (s.stats.beasts || 0) + 1; s.stats.beastPts = (s.stats.beastPts || 0) + tg.level * (m.kind === 'lair' ? 3 : 1); s.stats.wins++; h.kills[tg.sp] = (h.kills[tg.sp] || 0) + 1;
         const r0 = this.sealRank(tg.sp); rep.seals = m.kind === 'lair' ? 3 : r.grade === 'S' ? H.sRankSeal : 1; h.seals[tg.sp] = (h.seals[tg.sp] || 0) + rep.seals; if (this.sealRank(tg.sp) > r0) rep.rankUp = this.sealRank(tg.sp);
         if (m.kind === 'beast') {
           h.beasts = h.beasts.filter(b => b.id !== m.tid); h.respawn.push(t + H.respawnSec * 1000);

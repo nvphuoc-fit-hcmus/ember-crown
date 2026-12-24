@@ -614,6 +614,14 @@ hunt = {
 consumables["stam"] = {"name": "Bình Tinh Lực", "icon": "i_stam", "kind": "stam", "v": 50, "price": 500, "desc": "Hồi ngay 50 thể lực săn quái"}
 bag["start"]["stam"] = 1; bag["buffPool"].append("stam")
 events["daily"] += [{"id": "d_beast", "text": "Hạ {n} quái thú", "stat": "beasts", "base": 2, "per": 0.08, "pts": 25, "castle": 3}]
+# săn quái nối vào thành tựu, nhiệm vụ phụ và sự kiện tuần
+achievements += [{"id": "a_beast1", "name": "Thợ Săn Khổng Lồ", "icon": "🐾", "desc": "Hạ quái thú đầu tiên", "stat": "beasts", "need": 1, "gold": 800},
+    {"id": "a_beast30", "name": "Nỗi Khiếp Sợ Của Bầy Thú", "icon": "🦂", "desc": "Hạ 30 quái thú", "stat": "beasts", "need": 30, "gold": 12000},
+    {"id": "a_lair3", "name": "Phá Hang", "icon": "🚩", "desc": "Hội quân phá 3 hang ổ", "stat": "lairs", "need": 3, "gold": 15000}]
+def _sq(i, t, x, st, n, c): b = 900 * 1.38 ** (c - 1); return {"id": i, "cat": "exp", "title": t, "text": x, "goal": {"type": "stat", "stat": st, "count": n}, "castle": c, "reward": {"food": round(b / 10) * 10, "wood": round(b / 10) * 10, "gold": round(b * .3 / 10) * 10, "bag": ["stam", "sp60"] if n > 1 else ["stam"]}}
+sidequests += [_sq("s_beast1", "Dấu chân khổng lồ", "Hạ 1 quái thú. Bấm 🔍 Săn quái trên bản đồ.", "beasts", 1, 3), _sq("s_beast10", "Mùa săn", "Hạ 10 quái thú.", "beasts", 10, 5),
+    _sq("s_lair1", "Phất cờ", "Hội quân phá 1 hang ổ.", "lairs", 1, 8), _sq("s_beast50", "Chúa tể bầy thú", "Hạ 50 quái thú.", "beasts", 50, 12)]
+events["weekly"].append({"id": "w_beast", "name": "Tuần Quái Thú", "icon": "🐾", "stat": "beastPts", "unit": "điểm (mỗi quái thú = cấp của nó, hang ổ ×3)", "desc": "Săn quái thú khổng lồ và phá hang ổ.", "goals": [8, 25, 60, 120, 220]})
 def hunt_need():
     f = os.path.join(os.path.dirname(OUT), "hunt_need.json")
     return json.load(open(f)) if os.path.exists(f) else [100] * 30

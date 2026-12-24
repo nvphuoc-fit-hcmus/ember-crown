@@ -53,7 +53,7 @@ jobs:
         with: { name: ember-crown-android-aab, path: mobile/android/app/build/outputs/bundle/release/*.aab, if-no-files-found: error }
   ios:
     name: iOS (bản chạy trên máy ảo, chưa ký)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     needs: kiem-tra
     steps:
       - uses: actions/checkout@v5

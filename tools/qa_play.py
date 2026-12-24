@@ -35,6 +35,7 @@ async def main():
             if 'phaser' in u: await route.fulfill(path=PHASER, content_type='application/javascript')
             else: await route.fulfill(body='', content_type='text/css')
         await page.route('https://cdn.jsdelivr.net/**', cdn)
+        page.on('framenavigated', lambda f: print('NAV', time.strftime('%H:%M:%S'), f.url, flush=True)); page.on('crash', lambda *a: print('CRASH', time.strftime('%H:%M:%S'), flush=True))
         pre = VIEW[0]
         shot = lambda n: page.screenshot(path=os.path.join(SHOT, f'{pre}_{n}.png'))
         ev = page.evaluate

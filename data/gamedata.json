@@ -1700,6 +1700,21 @@
      4000,
      7000
     ]
+   },
+   {
+    "id": "w_beast",
+    "name": "Tuần Quái Thú",
+    "icon": "🐾",
+    "stat": "beastPts",
+    "unit": "điểm (mỗi quái thú = cấp của nó, hang ổ ×3)",
+    "desc": "Săn quái thú khổng lồ và phá hang ổ.",
+    "goals": [
+     8,
+     25,
+     60,
+     120,
+     220
+    ]
    }
   ],
   "wheel": {
@@ -2322,6 +2337,88 @@
      "sp60"
     ]
    }
+  },
+  {
+   "id": "s_beast1",
+   "cat": "exp",
+   "title": "Dấu chân khổng lồ",
+   "text": "Hạ 1 quái thú. Bấm 🔍 Săn quái trên bản đồ.",
+   "goal": {
+    "type": "stat",
+    "stat": "beasts",
+    "count": 1
+   },
+   "castle": 3,
+   "reward": {
+    "food": 1710,
+    "wood": 1710,
+    "gold": 510,
+    "bag": [
+     "stam"
+    ]
+   }
+  },
+  {
+   "id": "s_beast10",
+   "cat": "exp",
+   "title": "Mùa săn",
+   "text": "Hạ 10 quái thú.",
+   "goal": {
+    "type": "stat",
+    "stat": "beasts",
+    "count": 10
+   },
+   "castle": 5,
+   "reward": {
+    "food": 3260,
+    "wood": 3260,
+    "gold": 980,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_lair1",
+   "cat": "exp",
+   "title": "Phất cờ",
+   "text": "Hội quân phá 1 hang ổ.",
+   "goal": {
+    "type": "stat",
+    "stat": "lairs",
+    "count": 1
+   },
+   "castle": 8,
+   "reward": {
+    "food": 8580,
+    "wood": 8580,
+    "gold": 2570,
+    "bag": [
+     "stam"
+    ]
+   }
+  },
+  {
+   "id": "s_beast50",
+   "cat": "exp",
+   "title": "Chúa tể bầy thú",
+   "text": "Hạ 50 quái thú.",
+   "goal": {
+    "type": "stat",
+    "stat": "beasts",
+    "count": 50
+   },
+   "castle": 12,
+   "reward": {
+    "food": 31110,
+    "wood": 31110,
+    "gold": 9330,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
   }
  ],
  "cityZones": [
@@ -2863,6 +2960,33 @@
    "stat": "won",
    "need": 1,
    "gold": 5000
+  },
+  {
+   "id": "a_beast1",
+   "name": "Thợ Săn Khổng Lồ",
+   "icon": "🐾",
+   "desc": "Hạ quái thú đầu tiên",
+   "stat": "beasts",
+   "need": 1,
+   "gold": 800
+  },
+  {
+   "id": "a_beast30",
+   "name": "Nỗi Khiếp Sợ Của Bầy Thú",
+   "icon": "🦂",
+   "desc": "Hạ 30 quái thú",
+   "stat": "beasts",
+   "need": 30,
+   "gold": 12000
+  },
+  {
+   "id": "a_lair3",
+   "name": "Phá Hang",
+   "icon": "🚩",
+   "desc": "Hội quân phá 3 hang ổ",
+   "stat": "lairs",
+   "need": 3,
+   "gold": 15000
   }
  ],
  "bounty": {
