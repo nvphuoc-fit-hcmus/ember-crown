@@ -1,7 +1,7 @@
 """QA · Quét UI: mở mọi bảng × cỡ màn hình × giai đoạn chơi, tự tìm lỗi bố cục. python3 tools/qa/ui_audit.py [view,view] [state,state] [bảng]"""
 from common import *
 PANELS = {
- 'giua_tuan': "(()=>{G.warp=(G.warp||0)+(LiveCal.addDays(LiveCal.weekStart(G.now()),8)+36e5*10-G.now());G.tick();UI.openEvents('mid')})()", 'ev_trum': "UI.openEvents('boss')", 'dau_truong': "UI.openArena()", 'vien_chinh': "UI.openExp()",
+ 'tan_vuong': "UI.openEvents('nk')", 'giua_tuan': "(()=>{G.warp=(G.warp||0)+(LiveCal.addDays(LiveCal.weekStart(G.now()),8)+36e5*10-G.now());G.tick();UI.openEvents('mid')})()", 'ev_trum': "UI.openEvents('boss')", 'dau_truong': "UI.openArena()", 'vien_chinh': "UI.openExp()",
  'ev_hub': "UI.openEvents('hub')", 'ev_le': "UI.openEvents('holiday')", 'ev_dua': "UI.openEvents('race')", 'ev_giatoc': "UI.openEvents('duel')", 'ev_somua': "UI.openEvents('pass')", 'ev_lich': "UI.openEvents('cal')", 'ev_diemdanh': "UI.openEvents('login')", 'hom_thu': "UI.openReports('mail')",
  'ch_noibat': "StoreUI.open('hot')", 'ch_ngay': "StoreUI.open('day')", 'ch_chuoi': "StoreUI.open('chain')", 'ch_the': "StoreUI.open('card')", 'ch_gem': "StoreUI.open('gem')", 'ch_ls': "StoreUI.open('log')", 'pop_dau': "StoreUI.offer('first')", 'pop_dp': "(Store.onCastle(15),StoreUI.offer('boost15'))", 'xacnhan': "StoreUI.confirm('builder')",
 
@@ -26,6 +26,7 @@ for(const e of root.querySelectorAll('*')){if(!vis(e)||clipAnc(e))continue;const
  const act=e.tagName=='BUTTON'||e.onclick||e.tagName=='SELECT'||(e.tagName=='INPUT'&&e.type!='range');
  if(act&&!e.disabled){if(mob&&Math.min(r.width,r.height)<30)add('NÚT KHÓ BẤM',e,Math.round(r.width)+'×'+Math.round(r.height));
   const x=Math.min(vw-2,Math.max(2,r.left+r.width/2)),y=Math.min(vh-2,Math.max(2,r.top+r.height/2)),h=document.elementFromPoint(x,y);if(h&&r.top>=0&&r.bottom<=vh&&!e.contains(h)&&!h.contains(e)&&c.pointerEvents!='none'){let hid=false;for(let p=e.parentElement;p&&p!==root;p=p.parentElement){const b=p.getBoundingClientRect(),o=getComputedStyle(p);if(/(auto|scroll|hidden)/.test(o.overflowY)&&(y>b.bottom||y<b.top))hid=true}if(!hid)add('NÚT BỊ CHE',e,'bởi '+name(h))}}}
+for(const e of root.querySelectorAll('div,span,b,small,i')){const c=getComputedStyle(e),q=e.parentElement;if(!q||c.position=='absolute'||c.position=='fixed'||c.display=='inline'||c.transform!='none'||!vis(e))continue;const o=getComputedStyle(q);if(o.overflowX!='visible'||o.display=='contents')continue;const x=e.getBoundingClientRect(),y=q.getBoundingClientRect();if(x.width>y.width+4&&y.width>20)add('RỘNG HƠN KHUNG CHA',e,Math.round(x.width)+'>'+Math.round(y.width))}
 if(modal){const r=modal.getBoundingClientRect();if(r.height>vh+2||r.top<-2)add('BẢNG QUÁ CAO',modal,Math.round(r.height)+'/'+vh);if(modal.scrollWidth>modal.clientWidth+3&&getComputedStyle(modal).overflowX!='hidden')add('BẢNG CUỘN NGANG',modal,modal.scrollWidth+'>'+modal.clientWidth)}
 else{const L=[...root.querySelectorAll('button,.job,#quest,#hud>*')].filter(vis),R=L.map(e=>[e,e.getBoundingClientRect()]);for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const[a,x]=R[i],[b,y]=R[j];if(a.contains(b)||b.contains(a))continue;const w=Math.min(x.right,y.right)-Math.max(x.left,y.left),h=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(w>4&&h>4&&w*h>.12*Math.min(x.width*x.height,y.width*y.height))add('ĐÈ NHAU',a,'với '+name(b))}}
 return out}"""

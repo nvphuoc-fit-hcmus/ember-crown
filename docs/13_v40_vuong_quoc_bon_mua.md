@@ -76,3 +76,10 @@ Nhịp tuần: Thứ Ba–Thứ Năm trò chơi nhỏ → Thứ Bảy–Chủ Nh
 - Trung bình khoảng 277 kim cương mỗi kỳ.
 - Mua thêm lượt: 20 kim cương, tối đa 10 lượt mỗi ngày. Dụng cụ thừa đổi 2 kim cương khi hết sự kiện.
 - Kết quả gieo theo hạt giống của tuần nên tải lại trang không đổi được. Xúc xắc đều 6 mặt, đã đo 30.000 lần.
+
+## 10. Tân Vương 7 Ngày (v4.4)
+- Mục đích: kéo người mới quay lại mỗi ngày trong tuần đầu, đồng thời dẫn họ qua từng hệ thống: Dựng Thành → Luyện Binh → Săn Quái → Học Viện → Viễn Chinh → Tướng Quân → Đăng Quang.
+- 7 ngày × 5 việc, thêm một ngày để nhận nốt. Rương ở mốc 6, 13, 20, 27, 33 ấn, nên được phép bỏ lỡ 2 việc.
+- Lâu Đài cần đạt theo ngày: 6, 10, 13, 15, 17, 19, 20. Mốc bằng khoảng 40–80% nhịp của máy chơi thử 25 phút mỗi ngày.
+- Tính theo tổng tích lũy, nên việc đã làm trước đó vẫn được tính.
+- Bản lưu có lâu đài trên cấp 20 không mở sự kiện này.

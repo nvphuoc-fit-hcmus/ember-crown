@@ -568,7 +568,7 @@
       return `<span class="cost" style="font-size:12px">${resHtml(r)}</span>${(spec.bag || []).map(b => UI.itemImg(b, 24)).join('')}${spec.gear ? ' 🎁' : ''}`;
     },
     openEvents(tab) {
-      UI.tipDone(tab === 'holiday' ? 'hol' : 'ev');
+      UI.tipDone(tab === 'holiday' ? 'hol' : tab === 'nk' ? 'nk' : 'ev');
       const st = { tab: tab || (window.LiveUI && G.liveOn() ? 'hub' : G.loginReady() ? 'login' : 'daily') }; UI._evst = st;
       UI.open(() => {
         const s = G.s; if (!s.ev || !s.ev.daily) return '<h3>Sự kiện</h3><div class="sub">Mở sau khi hoàn thành 2 nhiệm vụ đầu.</div>';
@@ -1225,6 +1225,7 @@
     },
     // mẹo hiện một lần khi tính năng vừa mở; mở đúng bảng hoặc bấm "ẩn" là xong
     TIPS: [
+      { id: 'nk', el: '#lbar [data-l="nk"]', say: 'Bảy ngày Tân Vương bắt đầu! Mỗi ngày năm việc nhỏ, quà cuối là khung vàng độc quyền.', when: () => G.nkOn && G.nkOn() },
       { id: 'ev', el: '#btn-ev', say: 'Trung Tâm Sự Kiện đã mở! Cứ 4 giờ có một cuộc đua mới, làm việc thường ngày cũng có rương.', when: () => G.liveOn && G.liveOn() },
       { id: 'exp', el: '#lbar [data-l="exp"]', say: 'Đội anh hùng có thể tự viễn chinh. Rương quà đầy dần cả khi Điện hạ nghỉ ngơi.', when: () => G.expOpen && G.expOpen() },
       { id: 'hol', el: '#lbar [data-l="hol"]', say: 'Lễ hội đang diễn ra! Đổi vật phẩm lễ lấy quà và khung độc quyền trước khi khép lại.', when: () => G.liveOn && G.liveOn() && G.holInfo() && G.s.live.hol.cur >= 40 },

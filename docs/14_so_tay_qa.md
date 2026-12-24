@@ -66,6 +66,8 @@ Không số âm, NaN, lẻ ở tài nguyên/quân/túi/kim cương · hàng xây
 | V4-24 | Bảng anh hùng lỗi khi chưa chọn ai | test khỉ, hạt 5 |
 | V4-25 | Màn nhỏ: nút che ô xây nên người mới kẹt ở nhiệm vụ 3 | `tutorial.py nho` |
 | V4-26 | Nút "ẩn" của lời dẫn quá nhỏ (15×15) và đè nút khác | `ui_audit.py` |
+| V4-27 | Thanh tiến độ tràn dưới nút do trùng tên lớp CSS; bộ quét không thấy | xem ảnh chụp, sau đó thêm luật "rộng hơn khung cha" |
+| V4-28 | Rương mở quà bị cắt đầu ở màn ngang | xem ảnh chụp |
 
 - `load.py`: đo thời gian vào game trên mạng 4G và 3G giả lập.
 - Kiểm tra chờ trạng thái bằng hàm `until`, không chờ số giây cố định: máy CI chậm hơn máy phát triển.
