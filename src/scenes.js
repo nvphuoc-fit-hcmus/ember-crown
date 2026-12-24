@@ -43,7 +43,7 @@
       if (this.amb) this.amb.setVolume(0.55 * v.sfx);
     },
     // nhạc lễ: chỉ tải khi đang có lễ, thay nhạc thành
-    season() { const h = G.holInfo && G.holInfo(); return !h ? null : ({ snow: 'music_winter', lantern: 'music_festival', petal: 'music_festival', firework: 'music_festival' })[h.h.fx] || null; },
+    season() { const h = window.LiveCal && LiveCal.holiday(G.now()); return !h ? null : ({ snow: 'music_winter', lantern: 'music_festival', petal: 'music_festival', firework: 'music_festival' })[h.h.fx] || null; },
     loadSeason(z) {   // tải sau khi vào thành để không làm chậm lúc mở game
       if (this._ld || this.game.cache.audio.exists(z)) return; const sc = this.game.scene.getScenes(true)[0]; if (!sc) return; this._ld = 1; setTimeout(() => { this._ld = 0; }, 20000);
       sc.load.audio(z, [`assets/audio/${z}.ogg`, `assets/audio/${z}.mp3`]); sc.load.once('complete', () => { this._ld = 0; if (this.curKey === 'music_city') this.music('music_city'); }); sc.load.start();
@@ -174,7 +174,7 @@
     constructor() { super('City'); }
     create() {
       Scenes.city = this; Scenes.cur = 'City'; UI.show('city'); Snd.music('music_city'); Snd.ambience('amb_city');
-      const snow = G.holInfo && (G.holInfo() || { h: {} }).h.fx === 'snow', bgk = snow && this.textures.exists('bg_city_snow') ? 'bg_city_snow' : 'bg_city', bg = this.add.image(0, 0, bgk).setOrigin(0);
+      const snow = (LiveCal.holiday(G.now()) || { h: {} }).h.fx === 'snow', bgk = snow && this.textures.exists('bg_city_snow') ? 'bg_city_snow' : 'bg_city', bg = this.add.image(0, 0, bgk).setOrigin(0);
       // mùa tuyết: chỉ tải nền tuyết khi cần, xong thì thay tại chỗ
       if (snow && bgk === 'bg_city') { this.load.image('bg_city_snow', 'assets/img/bg_city_snow.webp'); this.load.once('complete', () => { if (this.textures.exists('bg_city_snow') && bg.active) [bg, bg2].forEach(i => i.setTexture('bg_city_snow')); }); this.load.start(); }
       const W = 3400, k = W / bg.width, H = Math.round(bg.height * k);

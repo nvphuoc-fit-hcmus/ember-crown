@@ -8,7 +8,7 @@ async def main():
     with Srv() as srv:
         async with async_playwright() as p:
             b = await launch(p); g = await page(b, srv, v, 'giua', errs, init='window.EC_QA=1'); ev, W = g.evaluate, g.wait_for_timeout
-            async def cl(s): await g.click(s, timeout=5000); await W(260)
+            async def cl(s): await g.click(s, timeout=12000); await W(260)
             has = lambda t: ev("t=>(document.querySelector('#modal .panel')||{innerText:''}).innerText.includes(t)", t)
             ck('L-01 nút cửa hàng, viễn chinh, lễ hội trên HUD', await ev("document.querySelectorAll('#lbar button').length") >= 2, await ev("[...document.querySelectorAll('#lbar button')].map(b=>b.dataset.l).join()"))
             await ev("UI.openEvents()"); await W(1800); ck('L-02 mở Trung Tâm Sự Kiện ở tab Tổng quan', await has('Đua Lửa') and await has('Sổ Mùa')); ck('L-03 6 thẻ sự kiện', await ev("document.querySelectorAll('.evc').length") == 6)

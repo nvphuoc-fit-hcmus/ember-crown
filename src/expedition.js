@@ -52,7 +52,7 @@
   function strike(el) { el.querySelectorAll('.dh canvas').forEach((c, i) => { if (c._rs) setTimeout(() => { c._rs.a0 = performance.now(); }, i * 110); }); }
   function coin(el, n) { for (let i = 0; i < n; i++) { const c = document.createElement('i'); c.className = 'dcoin'; c.textContent = ['🪙', '🌾', '🪵', '💎'][i % 4]; c.style.setProperty('--x', (Math.random() * 90 - 45) + 'px'); c.style.animationDelay = i * 70 + 'ms'; el.appendChild(c); setTimeout(() => c.remove(), 1500); } }
   UI.openExp = function () {
-    if (!G.expOpen()) return UI.toast('Viễn Chinh mở sau nhiệm vụ 8', true); snd('click'); stop(); const st = { auto: false };
+    if (!G.expOpen()) return UI.toast('Viễn Chinh mở sau nhiệm vụ 8', true); snd('click'); UI.tipDone('exp'); stop(); const st = { auto: false };
     UI.open(() => {
       const x = G.expState(), done = x.st >= D.expedition.stages, g = G.expStage(Math.min(D.expedition.stages, x.st + 1)), h = G.expHours(), cap = G.expCap(), l = G.expLoot(h), qc = G.expQuickCost(), ch0 = g.ch * 10;
       return `<h3>Chinh Chiến</h3>${window.Glory ? Glory.tabs('exp') : ''}<div class="dio" data-keep="dio${g.ch}" style="--h:${g.ch * 36}deg"><div class="dbg"></div><div class="dteam">${heroes().map((k, i) => `<div class="dh d${i}">${Rig.html(D.heroes[k].img)}</div>`).join('')}</div><div class="dfoe"></div><div class="dhp a"><i></i></div><div class="dhp b"><i></i></div><div class="dmsg"></div></div>

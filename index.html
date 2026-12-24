@@ -156,7 +156,7 @@ button{font-family:var(--font);cursor:pointer}
 .panel .sub{color:var(--mute);font-size:13px;margin-bottom:10px}
 .panel .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#0006;color:var(--ink);font-size:18px}
 .row{display:flex;gap:14px;align-items:flex-start}
-.art{flex:0 0 auto;width:180px;height:170px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 60%,#5a4126 0,#2a1d12 70%);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.art{flex:0 0 auto;grid-template:100%/100%;width:180px;height:170px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 60%,#5a4126 0,#2a1d12 70%);border-radius:12px;border:1px solid var(--line);overflow:hidden}
 .art img{max-width:94%;max-height:94%;filter:drop-shadow(0 8px 10px #000a)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:8px 0}
 .kv span:nth-child(odd){color:var(--mute)}
@@ -430,6 +430,12 @@ svg.rv-c{width:230px;height:212px;overflow:visible;z-index:1}.rv-c .lid{transfor
 .starfx .sfx-h{width:min(420px,90vw);height:min(420px,48vh);object-fit:contain;filter:drop-shadow(0 0 30px #ffb040)}.sfx-s{display:flex;gap:8px;z-index:1}.sfx-s i{font-style:normal;font-size:46px;color:#3a2a18}.sfx-s .on{color:#ffd23a;text-shadow:0 0 18px #ff9a20}.sfx-s .new{animation:rvc .8s .35s cubic-bezier(.3,1.6,.5,1) both}
 .ahead{display:flex;gap:14px;align-items:center;padding:10px 14px;border-radius:16px;border:1px solid var(--t);background:linear-gradient(100deg,color-mix(in srgb,var(--t) 30%,#1d130c),#1a110a 75%)}.ahead>div>b{font:700 22px "Playfair Display SC",serif;color:#fff1d0}.abadge{flex:none;filter:drop-shadow(0 4px 8px #000a)}.foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.foe{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;border:1px solid #6a5238;background:radial-gradient(circle at 50% 20%,#3a2a18,#19100a);text-align:center}.foe b{font-size:13px;line-height:1.15;min-height:30px;display:grid;place-items:center}.foe small{font-size:11.5px;color:#e6d3ae}.fa{display:flex}.fa img{width:34px;height:34px;object-fit:contain}
 .tiers{display:flex;justify-content:space-between;gap:4px;margin-top:10px}.tiers div{flex:1;display:flex;flex-direction:column;align-items:center;opacity:.45}.tiers .on{opacity:1}.tiers small{font-size:11px}.ares{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px}.adp{font:800 44px "Be Vietnam Pro";line-height:1}.adp.u{color:#8fe06a}.adp.d{color:#ff8a72}.aup{font:700 24px "Playfair Display SC",serif;color:#ffd98a;animation:clin .4s}
+.stg-b{position:absolute;left:0;right:0;bottom:10px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px}.stg-b .warn{margin:0;background:#000a;border-radius:8px;padding:1px 8px}
+@media (max-width:760px){.clash .cl-in{padding:12px 14px;gap:10px;width:100%}.clash b{font-size:26px;white-space:nowrap}.clash small{font-size:13px}.vs-txt b{font-size:11.5px}}
+/* hướng dẫn đang nói khi bảng mở: chừa chỗ phía trên để không che tiêu đề và nút ✕ */
+body:has(#tut:not(.hidden) .bubble) #modal:not(.hidden){box-sizing:border-box;padding-top:calc(env(safe-area-inset-top) + 100px)}body:has(#tut:not(.hidden) .bubble) #modal .panel{max-height:calc(100vh - 124px)}
+@media (max-height:480px){body:has(#tut:not(.hidden) .bubble) #modal:not(.hidden){padding-top:0}body:has(#tut:not(.hidden) .bubble) #modal .panel{max-height:94vh}}
+@media (max-height:480px){#tut .bubble{left:12px;transform:none;width:min(430px,50vw);bottom:calc(env(safe-area-inset-bottom) + 6px)}#tut .say{font-size:13px}}
 </style>
 </head>
 <body>
