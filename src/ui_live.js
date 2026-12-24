@@ -103,7 +103,7 @@
       let f = $('#fxcity'); const want = h && UI.mode === 'city' && (localStorage.getItem('ec_gfx') || 'high') !== 'low' && !G.s.lessShake ? h.h.fx : null; if (!want) { if (f) f.remove(); } else { if (!f) { f = document.createElement('canvas'); f.id = 'fxcity'; $('#ui').prepend(f); } if (f.dataset.fx !== want) f.dataset.fx = want; }
     },
   };
-  G.on('holTok', (n, h) => { const b = document.querySelector('#lbar .hol'); if (!b || UI.mode === 'battle') return; const r = b.getBoundingClientRect(), e = document.createElement('div'); e.className = 'plus'; e.textContent = `+${n}`; e.style.left = r.right + 14 + 'px'; e.style.top = r.top + 10 + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 1100); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
+  G.on('holTok', (n, h) => { const b = document.querySelector('#lbar .hol'); if (!b || UI.mode === 'battle') return; if (n >= 3) snd('token'); const r = b.getBoundingClientRect(), e = document.createElement('div'); e.className = 'plus'; e.textContent = `+${n}`; e.style.left = r.right + 14 + 'px'; e.style.top = r.top + 10 + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 1100); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
   G.on('evNew', (k, o) => { if (k === 'holiday' && o && UI.mode !== 'battle') UI.toast(`${o.h.icon} <b>${o.h.name}</b> khai hội!`); });
   G.on('mail', m => { if (UI.mode !== 'battle') UI.toast(`✉️ ${esc(m.title)}`); });
   G.on('passUp', l => UI.toast(`📖 Sổ Mùa lên cấp <b>${l}</b>`));

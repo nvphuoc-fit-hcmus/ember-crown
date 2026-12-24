@@ -12,7 +12,7 @@
     'x_treant', 'x_frost', 'x_golem', 'x_griffin', 'x_hydra', 'x_scorpion', 'm_lair', 'i_stam',
     'w_00', 'w_01', 'w_02', 'w_03', 'w_10', 'w_11', 'w_12', 'w_13', 'w_20', 'w_21', 'w_22', 'w_23',
     'bg_city', 'bg_battle', 'bg_title'];
-  const SFX = ['click', 'build', 'complete', 'coin', 'train', 'sword', 'arrow', 'magic', 'hit', 'error', 'levelup', 'victory', 'defeat', 'march', 'roar', 'quest',
+  const SFX = ['chest', 'star', 'token', 'popup', 'click', 'build', 'complete', 'coin', 'train', 'sword', 'arrow', 'magic', 'hit', 'error', 'levelup', 'victory', 'defeat', 'march', 'roar', 'quest',
     'shield', 'meteor', 'cutin', 'harvest', 'breath'];
   const MUSIC = ['music_city', 'music_battle', 'music_title', 'amb_city', 'amb_world'];
 
@@ -42,7 +42,14 @@
       if (this.cur) this.cur.setVolume((this.curKey === 'music_battle' ? 0.42 : 0.36) * v.music);
       if (this.amb) this.amb.setVolume(0.55 * v.sfx);
     },
+    // nhạc lễ: chỉ tải khi đang có lễ, thay nhạc thành
+    season() { const h = G.holInfo && G.holInfo(); return !h ? null : ({ snow: 'music_winter', lantern: 'music_festival', petal: 'music_festival', firework: 'music_festival' })[h.h.fx] || null; },
+    loadSeason(z) {   // tải sau khi vào thành để không làm chậm lúc mở game
+      if (this._ld || this.game.cache.audio.exists(z)) return; const sc = this.game.scene.getScenes(true)[0]; if (!sc) return; this._ld = 1; setTimeout(() => { this._ld = 0; }, 20000);
+      sc.load.audio(z, [`assets/audio/${z}.ogg`, `assets/audio/${z}.mp3`]); sc.load.once('complete', () => { this._ld = 0; if (this.curKey === 'music_city') this.music('music_city'); }); sc.load.start();
+    },
     music(k) {
+      if (k === 'music_city' && this.game) { const z = this.season(); if (z) { if (this.game.cache.audio.exists(z)) k = z; else setTimeout(() => this.loadSeason(z), 2500); } }
       if (!this.game || this.curKey === k) return;
       const old = this.cur; this.curKey = k;
       if (old) { this.game.scene.getScenes(true)[0]?.tweens.add({ targets: old, volume: 0, duration: 700, onComplete: () => old.destroy() }) || old.destroy(); }

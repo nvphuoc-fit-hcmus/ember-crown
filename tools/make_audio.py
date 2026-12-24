@@ -384,9 +384,68 @@ def sfx2():
     x += ((rng.random(len(t)) > 0.996) * rng.uniform(-1, 1, len(t))) * 2
     save('breath', reverb(x, 1.2, 0.25))
 
+# ================= v4: nhạc mùa lễ + SFX cửa hàng, sự kiện =================
+def bell(f, d=2.4):
+    """Chuông thủy tinh (celesta)."""
+    t = t_(d); x = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for r, a, k in ((1, 1, 2.2), (2.0, .45, 3.4), (3.01, .22, 5.5), (5.4, .12, 9)))
+    x[:80] *= np.linspace(0, 1, 80); return x
+def sleigh(d=.16): t = t_(d); return hp(noise(d), 6500) * np.exp(-t * 26) + .3 * sum(np.sin(2 * np.pi * f * t) for f in (7200, 8130, 9050)) * np.exp(-t * 30)
+def block(f=900, d=.12): t = t_(d); return np.sin(2 * np.pi * f * t * (1 - .2 * t)) * np.exp(-t * 45)
+
+def music_winter():
+    """Van-xơ mùa tuyết, Rê trưởng, 3/4 — giai điệu gốc."""
+    bpm = 100; beat = 60 / bpm; bars = 32; L = bars * 3 * beat; buf = np.zeros((int((L + 5) * SR), 2))
+    M, m_ = [0, 4, 7], [0, 3, 7]; prog = [(50, M), (57, M), (59, m_), (54, m_), (55, M), (50, M), (52, m_), (57, M), (50, M), (54, m_), (55, M), (57, M), (59, m_), (55, M), (57, M), (50, M)] * 2
+    for b, (r, ch) in enumerate(prog):
+        t0 = b * 3 * beat
+        for k in ch: place(buf, stereo(pad(mtof(r + k), 3 * beat + .6, cutoff=1300) * .10, (k - 3) * .1), t0)
+        place(buf, stereo(pluck_fast(mtof(r - 12), 1.6, .4) * .32, -.15), t0)
+        for i, k in enumerate((1, 2)): place(buf, stereo(pluck_fast(mtof(r + 12 + ch[k]), 1.0, .5) * .17, .35), t0 + (i + 1) * beat)
+        for i in range(3): place(buf, stereo(sleigh() * (.055 if i else .085), .5), t0 + i * beat); place(buf, stereo(sleigh() * .03, -.5), t0 + (i + .5) * beat)
+    mel = [(78, 2), (81, 1), (83, 1.5), (81, .5), (78, 1), (76, 2), (74, 1), (73, 3), (74, 1), (76, 1), (78, 1), (81, 2), (78, 1), (76, 3), (0, 1), (73, 1), (76, 1),
+           (78, 2), (81, 1), (86, 2), (85, 1), (83, 1.5), (81, .5), (79, 1), (81, 3), (83, 1), (81, 1), (78, 1), (79, 1), (76, 1), (73, 1), (74, 3), (0, 3)]
+    for rep in (0, 1):
+        t0 = rep * 16 * 3 * beat
+        for n, d in mel:
+            if n:
+                place(buf, stereo(bell(mtof(n), 2.6) * .20, .1), t0)
+                if rep: place(buf, stereo(flute(mtof(n - 12), d * beat * .96) * .11, -.35), t0); place(buf, stereo(bell(mtof(n + 7 if (n + 7 - 62) % 12 in (0, 2, 4, 5, 7, 9, 11) else n + 8), 1.8) * .05, .5), t0 + beat * .5)
+            t0 += d * beat
+    save('music_winter', loopify(reverb(buf, 2.8, .4, 6000), L), -3, loop=True)
+
+def music_festival():
+    """Hội xuân/hội trăng: ngũ cung Son, trống hội, sáo và đàn gảy — giai điệu gốc."""
+    bpm = 116; beat = 60 / bpm; bars = 24; L = bars * 4 * beat; buf = np.zeros((int((L + 4) * SR), 2)); P5 = [55, 57, 59, 62, 64]
+    prog = [55, 55, 52, 52, 57, 57, 50, 50] * 3
+    for b, r in enumerate(prog):
+        t0 = b * 4 * beat; place(buf, stereo(pluck_fast(mtof(r - 12), 1.4, .5) * .34, -.2), t0); place(buf, stereo(pluck_fast(mtof(r - 5), 1.0, .5) * .2, -.2), t0 + 2 * beat)
+        for i in range(8): k = P5[(b * 3 + i * 2) % 5] + 12 + (12 if i % 4 == 3 else 0); place(buf, stereo(pluck_fast(mtof(k), .8, .8) * .13, .45), t0 + i * beat / 2)
+        for a, v in ((0, .34), (1.5, .2), (2, .28), (3, .18), (3.5, .2)): place(buf, stereo(drum(105, .4, .2) * v), t0 + a * beat)
+        for a in (0.5, 1, 2.5, 3): place(buf, stereo(block(1100 if a % 1 else 820) * .1, -.5), t0 + a * beat)
+        if b % 4 == 0: place(buf, stereo(metal(330, 1.8, 6) * .07, .2), t0)
+    mel = [(74, 1), (76, .5), (79, .5), (81, 1), (79, 1), (76, 1), (74, .5), (71, .5), (74, 2), (76, 1), (79, 1), (81, .5), (83, .5), (81, 1), (79, 4), (81, 1), (83, .5), (86, .5), (83, 1), (81, 1), (79, .5), (81, .5), (79, .5), (76, .5), (74, 2), (71, 1), (74, 1), (76, 1), (74, .5), (71, .5), (69, 4)]
+    for rep in (0, 1, 2):
+        t0 = rep * 8 * 4 * beat
+        for n, d in mel:
+            if rep != 1: place(buf, stereo(flute(mtof(n), d * beat * .94) * .2, -.25), t0)
+            if rep: place(buf, stereo(pluck_fast(mtof(n), 1.1, .9) * .2, .3), t0); place(buf, stereo(pluck_fast(mtof(n), .5, .9) * .09, .3), t0 + min(d, .5) * beat * .5)
+            t0 += d * beat
+    save('music_festival', loopify(reverb(buf, 1.8, .28, 6000), L), -3, loop=True)
+
+def sfx4():
+    b = np.zeros(int(1.9 * SR)); t = t_(.5); place(b, bp(noise(.5), 180, 900) * np.sin(np.pi * t / .5) * .35 * (1 + .6 * np.sign(np.sin(2 * np.pi * 23 * t))), 0); place(b, drum(120, .3, .5) * .6, .5)
+    for i, n in enumerate((74, 78, 81, 86, 90)): place(b, bell(mtof(n), 1.2) * .4, .58 + i * .06)
+    save('chest', reverb(b, 1.4, .3), -2)
+    b = np.zeros(int(2.0 * SR))
+    for i, n in enumerate((69, 74, 78, 81, 86)): place(b, bell(mtof(n), 1.4) * .5, i * .09); place(b, brass(mtof(n - 12), .5, .7) * .12, i * .09)
+    place(b, hp(noise(1.2), 7000) * np.exp(-t_(1.2) * 3) * .06, .45); save('star', reverb(b, 1.8, .35), -2)
+    b = np.zeros(int(.5 * SR)); place(b, bell(mtof(88), .4) * .6, 0); place(b, bell(mtof(93), .4) * .5, .05); save('token', reverb(b, .5, .2), -6)
+    d = .5; t = t_(d); w = bp(noise(d), 500, 5000) * np.sin(np.pi * t / d) ** 2 * .5; b = np.zeros(int(1.5 * SR)); place(b, w, 0); [place(b, bell(mtof(n), 1.1) * .35, .32) for n in (74, 81, 86)]; save('popup', reverb(b, 1.2, .3), -4)
+
 if __name__ == '__main__':
     import sys
-    what = sys.argv[1:] or ['sfx', 'city', 'battle', 'title', 'amb', 'sfx2']
+    what = sys.argv[1:] or ['sfx', 'city', 'battle', 'title', 'amb', 'sfx2', 'v4']
+    if 'v4' in what: music_winter(); music_festival(); sfx4()
     if 'amb' in what: ambience()
     if 'sfx2' in what: sfx2()
     if 'sfx' in what: sfx()

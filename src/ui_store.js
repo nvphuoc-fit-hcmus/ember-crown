@@ -38,7 +38,7 @@
     },
     // popup ưu đãi: tia sáng xoay, nhân vật cử động, đếm giờ thật
     offer(id) {
-      const p = Store.pack(id), st = Store.state(p); if (!st.ok || !Store.canPay()) return false; snd('levelup');
+      const p = Store.pack(id), st = Store.state(p); if (!st.ok || !Store.canPay()) return false; snd('popup');
       const hero = p.at ? ['u_infantry3', 'h_aldric', 'h_sylra', 'h_morwen', 'x_griffin', 'u_cavalry4', 'e_dragon'][Object.keys(S.boost).indexOf(String(p.at))] || 'h_aldric' : p.img;
       UI.open(() => { const s2 = Store.state(p); return `<div class="pop"><div class="rays"></div>${p.at ? `<img class="pop-bg" src="${IMG(p.img)}">` : ''}${Rig.html(hero, 'pop-hero', 2600)}<div class="pop-in"><h3>${p.name}</h3>${p.at ? `<small>Mừng Lâu Đài cấp ${p.at}</small>` : `<small>${p.tag || p.desc || ''}</small>`}<span class="val">${fmt(p.value)}%</span>${UI.rewIcons(Object.assign({}, p.reward, p.frame ? { frame: p.frame } : null), 1, 44)}${s2.left ? `<div class="tm big">⏱ ${left(s2.left)}</div>` : ''}<button class="btn big green pulse" id="po-buy">${Store.price(p)}</button>${sim()}</div></div>`; });
       UI.cur.bind = q => { q.classList.add('popp'); q.querySelector('#po-buy').onclick = () => StoreUI.confirm(id); }; UI.rerender(); return true;
@@ -53,7 +53,7 @@
     reveal(title, got, back) {
       const e = document.createElement('div'); e.id = 'reveal'; const spec = Object.assign({}, got, { gear: !!got.item, res: 0 }), res = ['food', 'wood', 'gold'].filter(k => got[k]).map(k => `<span class="ric"><i style="font-size:28px">${{ food: '🌾', wood: '🪵', gold: '🪙' }[k]}</i><b>${fmt(got[k])}</b></span>`).join('');
       e.innerHTML = `<div class="rays"></div><canvas data-fx="firework"></canvas>${chest()}<div class="rv-t">${title}</div><div class="rv-i">${UI.rewIcons(spec, 1, 52)}<span class="rics">${res}${got.vip ? `<span class="ric"><i style="font-size:28px">👑</i><b>+${fmt(got.vip)}</b></span>` : ''}${got.perk ? `<span class="ric epic"><i style="font-size:28px">${{ builder: '🔨', pass: '📖', fund: '🏦' }[got.perk]}</i><b>${{ builder: '+1 thợ', pass: 'Cao cấp', fund: 'Đã mở' }[got.perk]}</b></span>` : ''}</span></div><small>Chạm để tiếp tục</small>`;
-      document.body.appendChild(e); snd('victory'); requestAnimationFrame(() => e.classList.add('go')); let t0 = Date.now(); e.onclick = () => { if (Date.now() - t0 < 450) return; e.remove(); UI.refresh(); if (back) back(); };
+      document.body.appendChild(e); snd('chest'); requestAnimationFrame(() => e.classList.add('go')); let t0 = Date.now(); e.onclick = () => { if (Date.now() - t0 < 450) return; e.remove(); UI.refresh(); if (back) back(); };
     },
     // vật phẩm bay lên, không chặn thao tác
     burst(got) { if (!got) return; const e = document.createElement('div'); e.className = 'burst'; e.innerHTML = UI.rewIcons(Object.assign({}, got, { res: 0, gear: !!got.item, xp: 0 }), 1, 46) || ''; const r = ['food', 'wood', 'gold'].filter(k => got[k]).map(k => `<span class="ric"><i style="font-size:26px">${{ food: '🌾', wood: '🪵', gold: '🪙' }[k]}</i><b>${fmt(got[k])}</b></span>`).join(''); if (r) e.insertAdjacentHTML('beforeend', `<span class="rics">${r}</span>`); if (!e.textContent) return; document.querySelectorAll('.burst').forEach(x => x.remove()); document.body.appendChild(e); setTimeout(() => e.remove(), 1700); },
