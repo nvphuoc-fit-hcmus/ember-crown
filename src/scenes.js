@@ -120,6 +120,8 @@
   }
 
   // đưa sprite vào khung luỹ thừa 2 để GPU tạo mipmap: thu nhỏ mịn, không răng cưa
+  // chớp sáng dịu: tối đa 45% để không gây khó chịu cho người nhạy ánh sáng (tắt rung = 15%)
+  (() => { const C = Phaser.Cameras.Scene2D.Camera.prototype, f0 = C.flash; C.flash = function (...a) { this.flashEffect.alpha = G.s && G.s.lessShake ? 0.15 : 0.45; return f0.apply(this, a); }; })();
   function potTextures(sc) {
     const cl = (G.s && G.s.b.castle) || 1, li = D.castleLooks.indexOf(F.look(cl)), touch = navigator.maxTouchPoints > 0;
     const near = [li, li + 1].map(i => D.castleLooks[i] && D.castleLooks[i].img);
@@ -368,7 +370,7 @@
     walk(kind, route, delay, once) {
       const sp = this.add.image(route[0][0], route[0][1], D.troops[kind].img).setOrigin(0.5, 1);
       if (D.troops[kind].tint) sp.setTint(parseInt(D.troops[kind].tint));
-      sp.setScale((D.troops[kind].cls === 'cavalry' ? 78 : 58) / sp.height * (1 + 0.08 * ((D.troops[kind].tier || 1) - 1)));
+      sp.setScale((D.troops[kind].cls === 'cavalry' ? 78 : 58) / sp.height * (1 + 0.08 * ((D.troops[kind].tier || 1) - 1))); Rig.attach(sp, D.troops[kind].img, { q: 8, sp: 1.6 });
       const sh = this.add.ellipse(route[0][0], route[0][1], 34, 9, 0x000000, 0.3);
       this.walkers.push(sp);
       const step = (i) => {
@@ -522,7 +524,7 @@
         }
         const im = add(this.add.image(c.x, c.y, 'm_camp').setOrigin(0.5, 0.7)); im.setScale((c.bounty ? 165 : 130 + 18 * tierC) / im.width);
         const cd0 = D.camps[c.level - 1].army, lead0 = c.bounty ? (c.level > 6 ? 'e_gorthak' : 'e_wolf') : D.enemies[Object.keys(cd0)[(c.id.charCodeAt(c.id.length - 1) + c.level) % Object.keys(cd0).length]].img;
-        const gu = add(this.add.image(c.x + (c.bounty ? 78 : 66), c.y + 26, lead0).setOrigin(0.5, 0.95)); gu.setScale((c.bounty ? 118 : 84 + 10 * tierC) / gu.height);
+        const gu = add(this.add.image(c.x + (c.bounty ? 78 : 66), c.y + 26, lead0).setOrigin(0.5, 0.95)); gu.setScale((c.bounty ? 118 : 84 + 10 * tierC) / gu.height); Rig.attach(gu, lead0, { q: 9 });
         this.tweens.add({ targets: gu, scaleY: gu.scaleY * 1.035, yoyo: true, repeat: -1, duration: 900 + (c.x % 7) * 60, ease: 'Sine.inOut' });
         clickable(this, gu, () => UI.openTarget('camp', c.id));
         if (c.bounty) im.setTint(0xff9a8a); else if (tierC === 1) im.setTint(0xffb080); else if (tierC === 2) im.setTint(0xc8a0ff);
@@ -584,7 +586,7 @@
           const show = ids.slice().sort((a, b) => m.army[b] - m.army[a]).slice(0, 3).map(k => D.troops[k] ? D.troops[k].img : 'u_infantry'), units = [];
           show.forEach((im, ri) => { for (let k = 0; k < 3; k++) units.push([im, -8 - ri * 34 - k * 9, 4 + k * 15, 48]); });
           if (m.hero) units.push([D.heroes[m.hero].img, 40, 26, 66]);
-          units.sort((a, b) => a[2] - b[2]).forEach(([im, ux, uy, h], i) => { const q = this.add.image(ux, uy + 8, im).setOrigin(0.5, 1); q.setScale(h / q.height); R.push(q); this.tweens.add({ targets: q, y: uy + 3, yoyo: true, repeat: -1, duration: 190 + (i % 4) * 25, delay: i * 37, ease: 'Sine.inOut' }); });
+          units.sort((a, b) => a[2] - b[2]).forEach(([im, ux, uy, h], i) => { const q = this.add.image(ux, uy + 8, im).setOrigin(0.5, 1); q.setScale(h / q.height); Rig.attach(q, im, { q: 8, sp: 1.6 }); R.push(q); this.tweens.add({ targets: q, y: uy + 3, yoyo: true, repeat: -1, duration: 190 + (i % 4) * 25, delay: i * 37, ease: 'Sine.inOut' }); });
           if (G.hs && G.s.hunt && G.s.hunt.pet && ['camp', 'hold', 'beast', 'lair', 'trial'].includes(m.kind)) { const q = this.add.image(-86, 34, D.hunt.species[G.s.hunt.pet].img).setOrigin(0.5, 1).setFlipX(true); q.setScale(84 / q.height); R.push(q); this.tweens.add({ targets: q, y: 28, angle: 2, yoyo: true, repeat: -1, duration: 260, ease: 'Sine.inOut' }); }
           const body = this.add.container(0, 0, R);
           const flag = label(this, 0, -62, `${topT > 1 ? 'T' + topT + ' · ' : ''}⚔ ${fmt(nTot)}`, { size: 14, bg: topT >= 4 ? '#8a2a0ae6' : topT >= 3 ? '#7a5a0ae6' : topT >= 2 ? '#2a4a7ae6' : '#3a2a18e6', stroke: 2 });
@@ -710,7 +712,7 @@
         const sp = this.add.image((side === 'A' ? 1 : -1) * ox * h * 0.6, oy * h * 0.45, src[s.id].img).setOrigin(0.5, 0.92);
         if (src[s.id].tint) { sp.baseTint = parseInt(src[s.id].tint); sp.setTint(sp.baseTint); }
         if ((src[s.id].tier || 1) >= 3) sp.tierGlow = true;
-        sp.setScale(h / sp.height * (isBoss ? 1 : 0.95 + Math.random() * 0.1));
+        sp.setScale(h / sp.height * (isBoss ? 1 : 0.95 + Math.random() * 0.1)); Rig.attach(sp, src[s.id].img, { q: isBoss ? 16 : 9 });
         sprites.push(sp);
       }
       sprites.sort((a, b) => a.y - b.y).forEach(sp => c.add(sp));
@@ -724,8 +726,8 @@
       c.add([lb, hpBg, hp]);
       s.view = { c, sprites, lb, hp, hw: h * 0.9, hx: x, side, h, alive: n };
       this.updStack(s);
-      if (isBoss) this.tweens.add({ targets: sprites, scaleY: sprites[0].scaleY * 1.025, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
-      else sprites.forEach((sp, i) => this.tweens.add({ targets: sp, y: sp.y - 3, yoyo: true, repeat: -1, duration: 500 + i * 70, ease: 'Sine.inOut' }));
+      if (isBoss && !sprites[0]._rig) this.tweens.add({ targets: sprites, scaleY: sprites[0].scaleY * 1.025, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
+      else sprites.forEach((sp, i) => sp._rig || this.tweens.add({ targets: sp, y: sp.y - 3, yoyo: true, repeat: -1, duration: 500 + i * 70, ease: 'Sine.inOut' }));
     }
     updStack(s) {
       const v = s.view; if (!v) return;
@@ -787,7 +789,7 @@
       for (let k = 0; k < 9; k++) { const ln = this.add.rectangle(0, -bh / 2 + 8 + Math.random() * (bh - 16), 60 + Math.random() * 160, 2, 0xffffff, 0.18 + Math.random() * 0.2); band.scene.add.existing(ln); ln.setDepth(9600.5).setPosition(isHero ? -Wd * 0.3 : Wd * 1.3, Hd * 0.3 - bh / 2 + 8 + Math.random() * (bh - 16));
         this.tweens.add({ targets: ln, x: isHero ? Wd * 1.3 : -Wd * 0.3, duration: 500 + Math.random() * 400, delay: Math.random() * 300, onComplete: () => ln.destroy() }); }
       const edge = this.add.rectangle(Wd / 2, Hd * 0.3, Wd * 1.2, bh + 8, isHero ? 0xffc24a : 0xff4a2a, 0.9).setDepth(9599).setScale(1, 0);
-      const por = this.add.image(isHero ? -200 : Wd + 200, Hd * 0.3, img).setDepth(9601);
+      const por = Rig.attach(this.add.image(isHero ? -200 : Wd + 200, Hd * 0.3, img).setDepth(9601), img, { q: 16, k: 1.6 });
       por.setScale(Math.min(240 / por.height, Hd * 0.3 / por.height)); if (!isHero) por.setFlipX(false);
       const nm = this.add.text(Wd / 2 + (isHero ? 60 : -60), Hd * 0.3, e0.name, { fontFamily: 'Playfair Display SC, ' + FONT, fontSize: Math.min(44, Wd / 14) + 'px', fontStyle: 'bold', color: isHero ? '#ffe08a' : '#ffb09a', stroke: '#1a0802', strokeThickness: 8 })
         .setOrigin(0.5).setResolution(2).setDepth(9602).setAlpha(0).setScale(1.6);
@@ -843,6 +845,7 @@
       const av = atk.view, tg = this.stackOf(tSide, e0.to), tv = tg.view;
       const ax = av.c.x, ay = av.c.y - av.h * 0.45, tx = tv.c.x, ty = tv.c.y - tv.h * 0.45;
       const apply = () => es.forEach(e => this.hit(this.stackOf(tSide, e.to), e));
+      av.sprites.forEach((sp, i) => this.time.delayedCall(i * 35, () => Rig.attack(sp, atk.boss ? 900 : 620)));
       if (atk.cls === 'archer') {
         Snd.play('arrow', 0.5);
         for (let k = 0; k < 6; k++) {
@@ -888,7 +891,7 @@
       const before = s.count;
       s.pool = Math.max(0, s.pool - e.dmg); s.count = Math.ceil(s.pool / s.hp - 1e-9);
       const killed = before - s.count;
-      v.sprites.forEach(sp => { if (sp.visible) { sp.setTint(0xffa090); this.time.delayedCall(140, () => sp.baseTint ? sp.setTint(sp.baseTint) : sp.clearTint()); } });
+      v.sprites.forEach(sp => { if (sp.visible) { Rig.hit(sp); sp.setTint(0xffa090); this.time.delayedCall(140, () => sp.baseTint ? sp.setTint(sp.baseTint) : sp.clearTint()); } });
       const fl = this.add.ellipse(v.c.x, v.c.y - v.h * 0.45, v.h * 0.7, v.h * 0.55, 0xffe0c0, 0.16).setBlendMode('ADD').setDepth(7990);
       this.tweens.add({ targets: fl, alpha: 0, scale: 1.3, duration: 220, onComplete: () => fl.destroy() });
       this.tweens.add({ targets: v.c, x: v.c.x + (v.side === 'A' ? -8 : 8), duration: 60, yoyo: true });
