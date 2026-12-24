@@ -36,7 +36,7 @@
       G.on('bag', (id, n) => { UI._bagNew = true; });
       G.on('used', (id, got) => { const c = D.consumables[id]; snd(c.kind === 'chest' ? 'coin' : 'levelup');
         UI.toast(c.kind === 'chest' ? `🎁 Mở ${c.name}: ${resHtml(got)}${got.item ? ' + trang bị ' + esc(got.item.name) : ''}${got.bag ? ' + ' + got.bag.map(b => D.consumables[b].name).join(', ') : ''}`
-          : c.kind === 'speedup' ? `⏳ ${c.name}: đã rút ngắn công việc` : `✨ ${c.name} đã kích hoạt — ${c.desc.replace(/ trong .*$/, '')}`); UI.refresh(); });
+          : c.kind === 'stam' ? `⚡ +${c.v} thể lực săn quái` : c.kind === 'speedup' ? `⏳ ${c.name}: đã rút ngắn công việc` : `✨ ${c.name} đã kích hoạt — ${c.desc.replace(/ trong .*$/, '')}`); UI.refresh(); });
       G.on('chore', (c, got, it) => { snd('coin'); UI.toast(`📋 Xong việc "${esc(c.text)}" — ${resHtml(got)}${it ? ' + 🎁' : ''}`); });
       G.on('ach', (a, off) => { if (!off) { snd('quest'); UI.toast(`🏆 Thành tựu: <b>${a.name}</b> — nhận 🪙 ${fmt(a.gold)}`); } });
       $('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') UI.close(); });
@@ -225,8 +225,8 @@
           ${free ? `<button class="btn sm green" data-sr="1">Miễn phí</button>` : ''}</div>`);
       }
       for (const m of s.marches) {
-        const lbl = m.phase === 'go' ? `⚔ ${fmtT((m.arrive - t) / 1000)}` : m.phase === 'gather' ? `⛏️ ${fmtT((m.gatherEnd - t) / 1000)}` : `↩ ${fmtT((m.home - t) / 1000)}`;
-        rows.push(`<div class="job" title="${esc(m.name)}"><img class="jimg" src="${IMG(m.hero ? D.heroes[m.hero].img : 'u_cavalry')}"><div class="jt"><div>${lbl}</div></div></div>`);
+        const lbl = m.phase === 'go' ? `⚔ ${fmtT((m.arrive - t) / 1000)}` : m.phase === 'gather' ? `⛏️ ${fmtT((m.gatherEnd - t) / 1000)}` : m.phase === 'rally' ? `🚩 ${fmtT((m.rallyEnd - t) / 1000)}` : m.phase === 'engage' ? '⚔️ Chạm trán' : m.phase === 'camp' ? `⛺ ${fmtT((m.holdUntil - t) / 1000)}` : `↩ ${fmtT((m.home - t) / 1000)}`;
+        rows.push(`<div class="job" data-mm="${m.id}" title="${esc(m.name)}"><img class="jimg" src="${IMG(m.hero ? D.heroes[m.hero].img : 'u_cavalry')}"><div class="jt"><div>${lbl}</div></div></div>`);
       }
       const html = rows.join('');
       if (html !== UI._st) {
@@ -234,6 +234,7 @@
         $('#status').querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const r = G.speedBuild(b.dataset.sb); if (r.ok) snd('complete'); });
         $('#status').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { G.speedTrain(); });
         $('#status').querySelectorAll('[data-gb]').forEach(b => b.onclick = () => { const r = G.gemSpeed('build', b.dataset.gb); if (r.ok) snd('complete'); else UI.toast(r.msg || 'Không thể', true); });
+        $('#status').querySelectorAll('[data-mm]').forEach(b => b.onclick = () => UI.openMarchMenu(b.dataset.mm));
         $('#status').querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { G.speedResearch(); });
       }
     },
@@ -485,7 +486,7 @@
           const icon = { infantry: 'u_infantry', archer: 'u_archer', cavalry: 'u_cavalry', mage: 'u_mage' };
           body = `<div class="sub">Phần trăm cộng thêm cho từng binh chủng khi ra trận${hid ? ` (anh hùng ${D.heroes[hid].name})` : ''}: nghiên cứu, VIP, vật phẩm buff đang chạy, trang bị.</div>
             <table class="ptab"><tr><th></th><th>⚔️ Công</th><th>🛡 Thủ</th><th>❤ Máu</th><th>Nguồn</th></tr>${Object.entries(tb).map(([c, v]) => `<tr><td><img src="${IMG(icon[c])}" style="width:30px;height:30px;object-fit:contain;vertical-align:middle"> ${D.troops[c].name}</td><td>${pc(v.atk)}</td><td>${pc(v.def)}</td><td>${pc(v.hp)}</td>
-              <td style="font-size:11px">${Object.entries(v.src).filter(([k, x]) => Math.abs(x) > 0.0005).map(([k, x]) => `${{ research: '📜', vip: '👑', item: '🎒', gear: '🛡' }[k] || k}${Math.round(x * 100)}%`).join(' ')}</td></tr>`).join('')}</table>
+              <td style="font-size:11px">${Object.entries(v.src).filter(([k, x]) => Math.abs(x) > 0.0005).map(([k, x]) => `${{ research: '📜', seal: '🔖', vip: '👑', item: '🎒', gear: '🛡' }[k] || k}${Math.round(x * 100)}%`).join(' ')}</td></tr>`).join('')}</table>
             <div class="sub">Bậc quân còn cộng nội tại riêng (giáp, xuyên giáp, tuyệt kỹ T4).</div>`;
         } else if (st.tab === 'vip') {
           const nx = Math.min(V.max, L + 1), need = V.pts[nx] - vs.pts, freeLeft = G.vipFreeLeft();
@@ -817,8 +818,16 @@
         const tg = G.target(kind, id);
         return Combat.battle(D, { army, heroId: st.hero, heroLevel: st.hero ? s.heroes[st.hero].lv : 1, enemyArmy: tg.army, enemyMult: tg.mult, research: s.research, extraBuffs: G.battleBuffs(st.hero) });
       };
+      const isH = kind === 'beast' || kind === 'lair', isW = kind === 'node' || kind === 'ruin';
+      st.chain = 1;
       const suggest = () => {
-        const tg = G.target(kind, id); if (!tg || kind === 'node' || kind === 'ruin') return;
+        const tg = G.target(kind, id); if (!tg || isW) return;
+        if (isH) {   // săn quái: đủ 4 binh chủng để có đủ kỹ năng, ưu tiên binh chủng khắc chế và quân bậc cao
+          const cap = F.marchCap(st.hero), cls = {}, wk = D.hunt.species[tg.sp].weak; for (const t in D.troops) if (s.troops[t] > 0) (cls[D.troops[t].cls] = cls[D.troops[t].cls] || []).push(t);
+          const ks = Object.keys(cls), w = k => k === wk ? 1.8 : 1, tw = ks.reduce((a, k) => a + w(k), 0), a = {}; let left = cap;
+          const put = (k, n) => { for (const t of cls[k].sort((x, y) => (D.troops[y].tier || 1) - (D.troops[x].tier || 1))) { const v = Math.min(n, left, s.troops[t] - (a[t] || 0)); if (v > 0) { a[t] = (a[t] || 0) + v; n -= v; left -= v; } } };
+          ks.forEach(k => put(k, Math.floor(cap * w(k) / tw))); ks.sort((x, y) => w(y) - w(x)).forEach(k => put(k, left)); st.army = a; st.suggested = true; return;
+        }
         const cap = F.marchCap(st.hero), have = Object.keys(D.troops).filter(t => (s.troops[t] || 0) > 0);
         if (!have.length) return;
         // trọng số khắc chế theo thành phần địch
@@ -841,9 +850,14 @@
         st.army = best; st.suggested = true;
       };
       const preview = () => {
-        const tg = G.target(kind, id); if (!tg || kind === 'node' || kind === 'ruin') return '';
+        const tg = G.target(kind, id); if (!tg || isW) return '';
         const army = {}; for (const k in st.army) if (st.army[k] > 0) army[k] = st.army[k];
         if (!Object.keys(army).length) return '';
+        if (isH) {   // thử 9 trận máy tự đánh
+          const hl = st.hero ? s.heroes[st.hero].lv : 1, buffs = (st.hero ? Combat.heroBuffs(D, st.hero, hl) : []).concat(Combat.researchBuffs(D, s.research || {}), G.battleBuffs(st.hero)), pw = Hunt.armyStat(D, army, []).off; let w = 0;
+          for (let i = 1; i <= 9; i++) if (new Hunt.HuntSim(D, { army, hero: st.hero, heroLv: hl, buffs, sp: tg.sp, level: tg.level, lair: kind === 'lair', allies: kind === 'lair' ? [0, 1, 2].map(() => ({ pow: pw * D.hunt.lair.allyPow })) : [], seed: i * 997 }).run().win) w++;
+          const v = w >= 8 ? ['v-easy', 'Dễ hạ'] : w >= 4 ? ['v-even', 'Cân sức'] : w >= 1 ? ['v-even', 'Cần tự tay đánh'] : ['v-hard', 'Rất khó']; return `<span class="verdict ${v[0]}">${v[1]}</span>`;
+        }
         const r = Combat.battle(D, { army, heroId: st.hero, heroLevel: st.hero ? s.heroes[st.hero].lv : 1, enemyArmy: tg.army, enemyMult: tg.mult, research: s.research, extraBuffs: G.battleBuffs(st.hero) });
         const tot = Object.values(army).reduce((a, b) => a + b, 0), lost = Object.values(r.losses).reduce((a, b) => a + b, 0);
         const v = !r.win ? ['v-hard', 'Nguy hiểm — khó thắng'] : lost / tot < 0.15 ? ['v-easy', 'Thắng dễ'] : ['v-even', 'Cân sức — sẽ hao quân'];
@@ -866,9 +880,10 @@
           <div class="sub" style="margin:12px 0 0">Chọn quân · <b id="tot">${tot}/${cap}</b></div>${sl}
           <div class="actions">${kind !== 'node' && kind !== 'ruin' ? `<button class="btn blue sm" id="btn-suggest">⚡ Đề xuất đội hình</button>` : ''}<button class="btn ghost sm" id="btn-fill">Tối đa</button><button class="btn ghost sm" id="btn-clear">Bỏ chọn</button><span id="pv">${preview()}</span></div>
           ${UI.quickBuffs(kind !== 'node' && kind !== 'ruin' ? ['atk', 'def', 'hp', 'speed'] : ['speed'])}
-          ${kind !== 'node' && kind !== 'ruin' ? `<div class="sub" style="margin-top:6px">${UI.counterHint(tg)}${st.suggested ? ' · <b style="color:#9fd88a">Đã chọn đội hình tối ưu theo mô phỏng</b>' : ''}</div>` : ''}
+          ${kind === 'camp' && !tg.bounty ? `<div class="tabs" style="margin-top:8px"><span class="sub" style="margin:0 6px 0 0">Liên hoàn</span>${D.hunt.chain.map(n => `<button class="tab ${st.chain === n ? 'on' : ''}" data-ch="${n}">${n === 1 ? '1 trại' : '×' + n}</button>`).join('')}</div>` : ''}
+          ${!isW && !isH ? `<div class="sub" style="margin-top:6px">${UI.counterHint(tg)}${st.suggested ? ' · <b style="color:#9fd88a">Đã chọn đội hình tối ưu theo mô phỏng</b>' : ''}</div>` : ''}
           ${err ? `<div class="warn">${err}</div>` : ''}
-          <div class="actions"><button class="btn ${kind === 'node' || kind === 'ruin' ? 'green' : 'red'} big ${err ? 'off' : ''}" id="btn-go">${kind === 'node' ? 'Đi thu thập' : kind === 'ruin' ? 'Đi thám hiểm' : 'Hành quân!'}</button></div>`;
+          <div class="actions"><button class="btn ${kind === 'node' || kind === 'ruin' ? 'green' : 'red'} big ${err ? 'off' : ''}" id="btn-go">${kind === 'node' ? 'Đi thu thập' : kind === 'ruin' ? 'Đi thám hiểm' : kind === 'lair' ? '🚩 Phất cờ hội quân' : isH ? '🐾 Đi săn' : 'Hành quân!'}</button></div>`;
       };
       UI.open(render, { live: false });
       UI.cur.bind = p => {
@@ -882,15 +897,16 @@
           };
           r.onchange = () => UI.rerender();
         });
+        p.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { snd('click'); st.chain = +b.dataset.ch; UI.rerender(); });
         p.querySelector('#btn-fill').onclick = () => { fill(); st.suggested = false; UI.rerender(); };
         const sg = p.querySelector('#btn-suggest'); if (sg) sg.onclick = () => { snd('click'); suggest(); UI.rerender(); };
         p.querySelectorAll('[data-qb]').forEach(b => b.onclick = () => { const r = G.useItem(b.dataset.qb); if (!r.ok) UI.toast(r.msg, true); UI.rerender(); });
         p.querySelector('#btn-clear').onclick = () => { st.army = {}; UI.rerender(); };
         p.querySelector('#btn-go').onclick = () => {
           const army = {}; for (const k in st.army) if (st.army[k] > 0) army[k] = st.army[k];
-          const r = G.march(G.target(kind, id), army, st.hero);
+          const r = G.march(G.target(kind, id), army, st.hero, { chain: st.chain });
           if (!r.ok) return UI.toast(r.msg, true);
-          snd('march'); UI.close(); UI.toast(`🚩 Đoàn quân lên đường tới ${r.m.name}`);
+          snd('march'); UI.close(); UI.toast(kind === 'lair' ? `🚩 Phất cờ hội quân! Đồng minh đang kéo tới…` : `🚩 Đoàn quân lên đường tới ${r.m.name}`);
         };
       };
       UI.rerender();

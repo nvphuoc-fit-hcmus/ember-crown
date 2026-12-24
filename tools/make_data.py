@@ -588,10 +588,41 @@ sidequests = [
     sq("s_use20", "exp", "Nhà chiến lược", "Dùng 20 vật phẩm từ Túi đồ.", {"type": "stat", "stat": "used", "count": 20}, 3, 8, 0.6, ["sp60"]),
 ]
 
+# ---------- v3.0 Săn Quái Thú ----------
+hunt = {
+    "unlock": 3, "lairUnlock": 8, "count": 9, "respawnSec": 40, "engageSec": 90, "campSec": 75,
+    "stam": {"max": 120, "perVip": 2, "regenSec": 150, "beast": 10, "chainCut": 2, "min": 4, "lair": 25, "gem": 40, "gemStam": 60},
+    "species": {
+        "treant":   {"name": "Cổ Thụ Oán Hồn", "img": "x_treant", "hp": 1.12, "atk": 0.92, "cast": 0.45, "mark": "heal", "moves": ["Rễ Đập Đất", "Hút Nhựa Sống"], "weak": "mage", "seal": {"cls": "all", "stat": "hp", "v": 0.01}, "lore": "Rễ cây hút máu của cả một chiến trường."},
+        "scorpion": {"name": "Nữ Hoàng Bọ Cạp", "img": "x_scorpion", "hp": 0.92, "atk": 1.08, "cast": 0.35, "mark": "burn", "moves": ["Ngòi Đỏ Bổ Xuống", "Nọc Cháy"], "weak": "infantry", "seal": {"cls": "archer", "stat": "atk", "v": 0.02}, "lore": "Vỏ giáp đỏ rực dưới cát Hẻm Núi Đỏ."},
+        "griffin":  {"name": "Sư Ưng Lôi Vũ", "img": "x_griffin", "hp": 0.9, "atk": 1.1, "cast": 0.5, "mark": "burn", "moves": ["Bổ Nhào", "Triệu Lôi"], "weak": "archer", "seal": {"cls": "cavalry", "stat": "atk", "v": 0.02}, "lore": "Mỗi lần vỗ cánh là một tiếng sấm."},
+        "frost":    {"name": "Băng Khổng Lồ", "img": "x_frost", "hp": 1.08, "atk": 1.0, "cast": 0.4, "mark": "chill", "moves": ["Búa Băng", "Gió Buốt"], "weak": "mage", "seal": {"cls": "all", "stat": "def", "v": 0.01}, "lore": "Kẻ canh giữ đỉnh tuyết từ trước khi có vương quốc."},
+        "hydra":    {"name": "Đầm Lầy Ngũ Đầu", "img": "x_hydra", "hp": 1.05, "atk": 1.05, "cast": 0.5, "mark": "heal", "moves": ["Năm Hàm Táp", "Mọc Đầu"], "weak": "cavalry", "seal": {"cls": "mage", "stat": "atk", "v": 0.02}, "lore": "Chặt một đầu, hai đầu khác nhìn bạn."},
+        "golem":    {"name": "Dung Nham Cự Thạch", "img": "x_golem", "hp": 1.2, "atk": 0.95, "cast": 0.3, "mark": "burn", "moves": ["Nắm Đấm Núi", "Phun Trào"], "weak": "archer", "seal": {"cls": "infantry", "stat": "atk", "v": 0.02}, "lore": "Trái tim lò rèn của Vyrmax còn đập."},
+    },
+    "seals": [1, 4, 10, 22, 45], "sRankSeal": 2,
+    "ult": {"aldric": "guard", "sylra": "storm", "morwen": "fire"},
+    "combat": {"armyHp": 34, "beastHp": 110, "armyDps": 0.62, "beastDps": 0.32, "poise": 100, "breakSec": 5, "breakMult": 1.7, "limit": 100, "limitLair": 130, "enrageAt": 0.3, "smashDmg": 0.36, "castDmg": 0.306,
+               "smashWind": 1.5, "castWind": 2.3, "counter": 1.6, "tapDmg": 1.3, "rage": 2.6, "aiSkill": 0.62,
+               "skills": {"infantry": {"cd": 4.2, "dur": 0.95, "name": "Dựng Khiên"}, "archer": {"cd": 9, "dmg": 2.16, "name": "Mưa Tên"}, "cavalry": {"cd": 8, "dmg": 1.44, "name": "Xung Phong"}, "mage": {"cd": 13, "dmg": 3.12, "name": "Ấn Lửa"}}},
+    "reward": {"mult": 1.6, "grade": {"S": 1.35, "A": 1.15, "B": 1.0}, "firstGems": 8, "firstGemsPer": 2, "bag": 0.6, "gear": 0.3},
+    "loss": {"win": 0.35, "lose": 0.6},
+    "lair": {"power": 1.6, "rallySec": 40, "allies": 3, "allyPow": 0.3, "cooldownSec": 14400, "reward": 4, "gems": 40, "spots": [["Hang Sọ Trắng", [1690, 1760], 0], ["Hang Sọ Đỏ", [3560, 1080], 2], ["Hang Vua Thú", [5180, 1720], 4]],
+             "lords": [["Lãnh chúa Brannoc", "u_cavalry2"], ["Nữ tước Ysolde", "u_archer3"], ["Hầu tước Dorn", "u_infantry3"], ["Tu viện trưởng Elwin", "u_mage2"], ["Đội trưởng Karsa", "u_infantry2"], ["Kỵ sĩ Tamsin", "u_cavalry3"]]},
+    "chain": [1, 3, 5],
+}
+consumables["stam"] = {"name": "Bình Tinh Lực", "icon": "i_stam", "kind": "stam", "v": 50, "price": 500, "desc": "Hồi ngay 50 thể lực săn quái"}
+bag["start"]["stam"] = 1; bag["buffPool"].append("stam")
+events["daily"] += [{"id": "d_beast", "text": "Hạ {n} quái thú", "stat": "beasts", "base": 2, "per": 0.08, "pts": 25, "castle": 3}]
+def hunt_need():
+    f = os.path.join(os.path.dirname(OUT), "hunt_need.json")
+    return json.load(open(f)) if os.path.exists(f) else [100] * 30
+hunt["need"] = hunt_need()
+
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
         "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "sidequests": sidequests, "cityZones": cityZones, "vip": vip, "gems": gems, "topup": topup, "gemShop": gemShop, "avatars": avatars, "frames": frames, "badges": badges, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
-        "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
+        "hunt": hunt, "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

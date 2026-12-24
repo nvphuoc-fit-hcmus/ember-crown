@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   G.load();
   Snd.muted = !!G.s.muted;
-  UI.init();
+  UI.init(); UI.huntInit();
   setInterval(() => { G.tick(); }, 250);
   setInterval(() => G.save(), 5000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(); else G.tick(); });

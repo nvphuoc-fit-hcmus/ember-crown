@@ -255,6 +255,7 @@
       }
       // hành quân
       for (const m of s.marches.slice()) this.stepMarch(m, t, offline);
+      this.huntTick(t);
       // hồi sinh trại
       if (s.world.respawn.length) {
         const ready = s.world.respawn.filter(r => r.at <= t);
@@ -516,6 +517,7 @@
         return { kind, id: 'trial', pos, level: 10, wave: w, name: `${T.name} · Đợt ${w}`, army, mult: +(T.multBase + T.multPer * (w - 1)).toFixed(2), reward,
                  hold: { id: 'trial', img: 'm_citadel', story: T.story } };
       }
+      if (kind === 'beast' || kind === 'lair') return this.huntTarget(kind, id);
       if (kind === 'hold') { const h = D.strongholds.find(x => x.id === id); return { kind, id, pos: h.pos, level: h.level, name: h.name, army: h.army, mult: h.statMult, reward: h.reward, hold: h }; }
       return null;
     },
@@ -531,33 +533,46 @@
       if (tg.kind === 'hold' && this.holdLocked(tg.hold)) return 'Thành trì chưa mở khóa';
       if (tg.kind === 'hold' && this.s.cleared[tg.id]) return 'Đã chinh phục';
       if (this.s.marches.some(m => m.tid === tg.id && m.phase === 'go')) return 'Đã có đoàn quân đang tới mục tiêu này';
+      if (tg.kind === 'beast' || tg.kind === 'lair') { const e = this.huntCheck(tg); if (e) return e; }
       if (tg.kind === 'ruin' && tg.explored) return 'Di tích đã được thám hiểm';
       return null;
     },
-    march(tg, army, hero) {
+    march(tg, army, hero, opt = {}) {
       const err = this.marchCheck(tg, army, hero);
       if (err) return { ok: false, msg: err };
       for (const k in army) this.s.troops[k] -= army[k];
       const t = now(), dur = F.marchTime(tg.pos) * 1000;
       const m = { id: 'm' + this.s.seq++, kind: tg.kind, tid: tg.id, pos: tg.pos, name: tg.name, army: Object.assign({}, army), hero: hero || null,
                   start: t, arrive: t + dur, phase: 'go', back: null, home: null, loot: null, xp: 0 };
+      if (opt.chain > 1 && tg.kind === 'camp' && !tg.bounty) { m.chain = opt.chain - 1; m.chainN = 1; }
+      if (tg.kind === 'beast' || tg.kind === 'lair') this.huntDepart(m, tg);
       this.s.marches.push(m);
       this.save(); this.emit('march', m);
       return { ok: true, m };
     },
     recall(mid) {
       const m = this.s.marches.find(x => x.id === mid);
+      if (m && (m.phase === 'rally' || m.phase === 'camp' || (m.phase === 'go' && m.from))) return this.goHome(m);
       if (!m || m.phase !== 'go') return;
       const t = now(), gone = t - m.start;
       m.phase = 'back'; m.back = t; m.home = t + gone; m.recalled = true;
       this.save(); this.emit('march', m);
     },
+    // về thành từ vị trí hiện tại (dùng cho đoàn quân đã đi nhiều chặng)
+    goHome(m) { const p = this.marchPos(m), t = now(); m.phase = 'back'; m.bf = p; m.back = t; m.home = t + F.marchTime(p) * 1000; this.save(); this.emit('march', m); },
+    // chuyển sang mục tiêu kế tiếp mà không về thành
+    redirect(m, tg, t) {
+      m.from = m.pos.slice(); m.pos = tg.pos; m.kind = tg.kind; m.tid = tg.id; m.name = tg.name; m.start = t; m.phase = 'go'; m.back = m.home = null;
+      m.arrive = t + Math.max(2.5, F.dist(m.from, tg.pos) / (D.world.speed * (1 + F.eco('speed') + F.buff('speed')))) * 1000;
+    },
+    keepLoot(m, loot, xp) { m.loot = m.loot || {}; for (const k in loot || {}) if (k !== 'xp') m.loot[k] = (m.loot[k] || 0) + loot[k]; m.xp = (m.xp || 0) + (xp || 0); },
     stepMarch(m, t, offline) {
       const s = this.s;
+      if (this.huntStep(m, t, offline)) return;
       if (m.phase === 'go' && m.arrive <= t) {
         const tg = this.target(m.kind, m.tid);
-        const dur = m.arrive - m.start;
-        if (!tg) { m.phase = 'back'; m.back = m.arrive; m.home = m.arrive + dur; this.emit('toast', `${m.name} đã biến mất, quân quay về.`); return; }
+        const dur = m.from ? F.marchTime(m.pos) * 1000 : m.arrive - m.start;
+        if (!tg) { m.phase = 'back'; m.back = m.arrive; m.home = m.arrive + dur; m.bf = m.pos; this.emit('toast', `${m.name} đã biến mất, quân quay về.`); return; }
         if (m.kind === 'node' || m.kind === 'ruin') {
           m.phase = 'gather'; m.gatherEnd = m.arrive + (m.kind === 'ruin' ? D.world.exploreSec : D.world.gatherSec) * 1000;
           this.emit('march', m);
@@ -576,7 +591,7 @@
           s.stats.wins++;
           rep.reward = Object.assign({}, tg.reward); delete rep.reward.xp;
           rep.xp = tg.reward.xp || 0;
-          m.loot = rep.reward; m.xp = rep.xp;
+          this.keepLoot(m, rep.reward, rep.xp);
           if (m.kind === 'camp' && tg.bounty) {
             s.stats.bounties = (s.stats.bounties || 0) + 1;
             s.world.camps = s.world.camps.filter(c => c.id !== m.tid);
@@ -591,12 +606,19 @@
           rep.item = this.dropItem(tg.bounty ? 'bounty' : (m.kind === 'hold' || m.kind === 'trial') ? 'hold' : 'camp', tg.level);
           rep.bag = this.dropBag(tg.bounty ? 'bounty' : (m.kind === 'hold' || m.kind === 'trial') ? 'hold' : 'camp');
         } else {
-          m.xp = Math.round((tg.reward.xp || 0) * 0.25);
+          m.xp = (m.xp || 0) + Math.round((tg.reward.xp || 0) * 0.25);
         }
-        m.army = r.survivors; m.phase = 'back'; m.back = m.arrive; m.home = m.arrive + dur; m.report = rep.id;
+        const at0 = m.arrive;
+        m.army = r.survivors; m.phase = 'back'; m.back = m.arrive; m.home = m.arrive + dur; m.bf = m.pos; m.report = rep.id;
+        // đánh trại liên hoàn: còn khoẻ thì tự đi tiếp tới trại gần nhất cùng cấp trở xuống
+        if (r.win && m.chain > 0) {
+          const left = Object.values(m.army).reduce((a, b) => a + b, 0), was = Object.values(rep.army).reduce((a, b) => a + b, 0);
+          const nx = left > was * 0.55 && s.world.camps.filter(c => !c.bounty && c.level <= tg.level && c.level >= tg.level - 2 && !s.marches.some(x => x !== m && x.tid === c.id)).sort((a, b) => F.dist(m.pos, [a.x, a.y]) - F.dist(m.pos, [b.x, b.y]))[0];
+          if (nx) { m.chain--; m.chainN = (m.chainN || 1) + 1; this.redirect(m, this.target('camp', nx.id), at0); rep.chained = true; this.emit('toast', `⚔️ Liên hoàn ${m.chainN - 1}: thắng ${rep.name}! Quân tiến thẳng tới trại kế tiếp.`); }
+        }
         s.reports.unshift(rep); s.reports = s.reports.slice(0, 15); s.unread++;
         this.save();
-        this.emit('battle', rep, m, offline);
+        this.emit('battle', rep, m, offline || rep.chained);
         this.emit('world');
         return;
       }
@@ -639,7 +661,11 @@
       }
     },
     marchPos(m) {
-      const t = now(), H = D.world.home, P = m.pos;
+      const t = now(), H = D.world.home, P = m.pos, mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      if (m.phase === 'rally') return [H[0] + 90, H[1] + 60];
+      if (m.phase === 'engage' || m.phase === 'camp') return P;
+      if (m.phase === 'back' && m.bf) return mix(m.bf, H, Math.min(1, (t - m.back) / Math.max(1, m.home - m.back)));
+      if (m.phase === 'go' && m.from) return mix(m.from, P, Math.min(1, (t - m.start) / (m.arrive - m.start)));
       let f;
       if (m.phase === 'go') f = Math.min(1, (t - m.start) / (m.arrive - m.start));
       else if (m.phase === 'gather') f = 1;
@@ -690,8 +716,10 @@
       this.s.items = this.s.items.filter(x => x !== it); this.gain({ gold }); this.save(); return gold;
     },
     // trang bị + vật phẩm buff đang chạy tại thời điểm giao chiến
+    // các móc của Săn Quái Thú (src/hunt.js ghi đè)
+    huntTarget() { return null; }, huntCheck() { return null; }, huntDepart() { }, huntStep() { return false; }, huntTick() { }, sealBuffs() { return []; }, addStam() { },
     battleBuffs(hid, at) {
-      const out = this.gearBuffs(hid);
+      const out = this.gearBuffs(hid).concat(this.sealBuffs());
       for (const st of ['atk', 'def', 'hp']) { const v = F.buff(st, at); if (v) out.push({ cls: 'all', stat: st, v, src: 'item' }); }
       for (const st of ['atk', 'def', 'hp']) { const v = F.vipVal(st); if (v) out.push({ cls: 'all', stat: st, v, src: 'vip' }); }
       return out;
@@ -887,6 +915,7 @@
         const q = s.queue.slice().sort((a, b) => a.end - b.end)[0] || s.rq || s.train;
         if (!q) return { ok: false, msg: 'Không có công việc nào đang chạy' };
         q.end = Math.max(t, q.end - c.sec * 1000); if (q.start > q.end) q.start = q.end; got = { job: q.id };
+      } else if (c.kind === 'stam') { this.addStam(c.v); got = { stam: c.v };
       } else if (c.kind === 'chest') {
         const base = F.castleReward(s.b.castle || 1); got = {};
         for (const r in base) got[r] = base[r] * c.mult;
