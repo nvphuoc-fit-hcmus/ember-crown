@@ -20,7 +20,7 @@ async def main():
         ck('H-02 mở ở cấp 10, bản đồ có 9 quái thú', await ev(SET % 10) and await ev("G.hs().beasts.length") == 9)
         await ev("Scenes.go('World')"); await W(2500); await shot('1_world'); ck('H-03 nút Săn quái hiện trên bản đồ', await ev("!!document.querySelector('#huntbtn')"))
         await ev("G.hs().lv=2;G.hs().beasts=[];G.tick()"); ck('H-04 không săn được quá cấp cho phép', 'cấp 4 trước' in (await ev("(()=>{const b=G.spawnBeast('golem',5);return G.huntCheck(G.target('beast',b.id))})()") or ''))
-        await cl('#huntbtn'); await shot('2_panel'); await cl('[data-sp="frost"]'); await cl('#h-find'); await W(1900); await shot('3_target')
+        ck('H-28 lần đầu mở khóa: nút săn nhấp nháy, xem rồi thì thôi', await ev("document.querySelector('#huntbtn').classList.contains('new')")); await cl('#huntbtn'); await W(300); ck('H-28b hết nhấp nháy sau khi mở', await ev("(UI.refresh(),!document.querySelector('#huntbtn').classList.contains('new'))")); await shot('2_panel'); await cl('[data-sp="frost"]'); await cl('#h-find'); await W(1900); await shot('3_target')
         ck('H-05 kính lúp tìm đúng loài + cấp', await ev("(()=>{const t=document.querySelector('.hbt h3');return t&&t.textContent})()") == 'Băng Khổng Lồ' and await ev("document.querySelector('.hbt-lv').textContent") == '3')
         s0 = await ev('G.stam()'); await cl('#btn-act'); await cl('#btn-suggest'); await W(500); await shot('4_march'); v = await ev("(document.querySelector('#pv')||{}).textContent"); await cl('#btn-go')
         ck('H-06 xuất quân trừ 10 thể lực, có dự báo', s0 - await ev('G.stam()') == 10 and len(v or '') > 2, v)
