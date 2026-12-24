@@ -4075,19 +4075,27 @@
     "stats": {
      "buildPts": 10
     },
-    "goal": 3600,
+    "n": 7,
+    "unit": 10,
+    "a": 1,
+    "b": 0.7,
+    "cap": 40,
     "go": "castle"
    },
    "tech": {
     "name": "Nghiên Cứu",
     "icon": "📜",
     "img": "h_maren",
-    "how": "Nghiên cứu ở Học Viện",
+    "how": "Nghiên cứu và nâng công trình",
     "stats": {
      "researchPts": 40,
      "buildPts": 4
     },
-    "goal": 2400,
+    "n": 3,
+    "unit": 40,
+    "a": 1.5,
+    "b": 0.42,
+    "cap": 40,
     "go": "tech"
    },
    "train": {
@@ -4098,7 +4106,9 @@
     "stats": {
      "trainPts": 1
     },
-    "goal": 6000,
+    "n": 6,
+    "unit": 1,
+    "train": true,
     "go": "train"
    },
    "hunt": {
@@ -4109,7 +4119,11 @@
     "stats": {
      "beastPts": 25
     },
-    "goal": 4200,
+    "n": 6,
+    "unit": 25,
+    "a": 1,
+    "b": 0.72,
+    "cap": 40,
     "go": "hunt"
    },
    "raid": {
@@ -4120,7 +4134,11 @@
     "stats": {
      "campPts": 20
     },
-    "goal": 4200,
+    "n": 9,
+    "unit": 20,
+    "a": 1,
+    "b": 0.72,
+    "cap": 40,
     "go": "camp"
    },
    "gather": {
@@ -4129,12 +4147,29 @@
     "img": "b_farm",
     "how": "Thu hoạch, thu thập mỏ",
     "stats": {
-     "harvests": 6,
+     "harvMin": 1,
      "gathers": 60
     },
-    "goal": 3600,
+    "n": 2,
+    "unit": 1,
+    "harvest": true,
     "go": "gather"
    }
+  },
+  "weeklyK": {
+   "of": {
+    "w_hunt": "raid",
+    "w_build": "build",
+    "w_train": "train",
+    "w_beast": "hunt"
+   },
+   "k": [
+    1,
+    3,
+    6,
+    11,
+    18
+   ]
   },
   "race": {
    "hours": 4,
@@ -4147,9 +4182,9 @@
     "tech"
    ],
    "goals": [
-    0.03,
-    0.09,
-    0.2
+    0.15,
+    0.45,
+    1.0
    ],
    "double": 2,
    "rewards": [
@@ -4231,8 +4266,8 @@
     3,
     4
    ],
-   "goal": 0.16,
-   "allGoal": 0.3,
+   "goal": 2.0,
+   "allGoal": 0.8,
    "houses": [
     {
      "name": "Gia Tộc Sói Bạc",

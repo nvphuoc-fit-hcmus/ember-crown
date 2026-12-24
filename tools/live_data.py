@@ -37,27 +37,29 @@ tet = {str(y): lunar2solar(1, 1, y).isoformat() for y in YEARS}
 midautumn = {str(y): lunar2solar(15, 8, y).isoformat() for y in YEARS}
 
 # ---------- Chủ đề điểm: dùng chung cho Đua Lửa và Đấu Gia Tộc ----------
-# goal = điểm một người chơi đều tay kiếm được trong một tuần ở Lâu Đài 1 (nhân 1+0,06×(cấp−1) khi cấp tăng)
+# Độ khó: mốc cuối của một pha 4 giờ = n lượt × unit × (a + b×cấp thành, trần cap), tức "người chơi chăm" ở đúng cấp đó.
+# n: số lượt trong pha (trại, quái, lần nâng…). train tính từ sức chứa Doanh Trại và bậc quân thật.
 themes = {
-    "build":  {"name": "Xây Dựng", "icon": "🏗️", "img": "b_castle5", "how": "Nâng công trình", "stats": {"buildPts": 10}, "goal": 3600, "go": "castle"},
-    "tech":   {"name": "Nghiên Cứu", "icon": "📜", "img": "h_maren", "how": "Nghiên cứu ở Học Viện", "stats": {"researchPts": 40, "buildPts": 4}, "goal": 2400, "go": "tech"},
-    "train":  {"name": "Luyện Binh", "icon": "⚔️", "img": "u_infantry3", "how": "Luyện quân, bậc cao điểm cao", "stats": {"trainPts": 1}, "goal": 6000, "go": "train"},
-    "hunt":   {"name": "Săn Thú", "icon": "🐾", "img": "x_griffin", "how": "Hạ quái thú và hang ổ", "stats": {"beastPts": 25}, "goal": 4200, "go": "hunt"},
-    "raid":   {"name": "Chinh Phạt", "icon": "💀", "img": "m_camp", "how": "Phá trại quái", "stats": {"campPts": 20}, "goal": 4200, "go": "camp"},
-    "gather": {"name": "Khai Thác", "icon": "⛏️", "img": "b_farm", "how": "Thu hoạch, thu thập mỏ", "stats": {"harvests": 6, "gathers": 60}, "goal": 3600, "go": "gather"},
+    "build":  {"name": "Xây Dựng", "icon": "🏗️", "img": "b_castle5", "how": "Nâng công trình", "stats": {"buildPts": 10}, "n": 7, "unit": 10, "a": 1, "b": 0.7, "cap": 40, "go": "castle"},
+    "tech":   {"name": "Nghiên Cứu", "icon": "📜", "img": "h_maren", "how": "Nghiên cứu và nâng công trình", "stats": {"researchPts": 40, "buildPts": 4}, "n": 3, "unit": 40, "a": 1.5, "b": 0.42, "cap": 40, "go": "tech"},
+    "train":  {"name": "Luyện Binh", "icon": "⚔️", "img": "u_infantry3", "how": "Luyện quân, bậc cao điểm cao", "stats": {"trainPts": 1}, "n": 6, "unit": 1, "train": True, "go": "train"},
+    "hunt":   {"name": "Săn Thú", "icon": "🐾", "img": "x_griffin", "how": "Hạ quái thú và hang ổ", "stats": {"beastPts": 25}, "n": 6, "unit": 25, "a": 1, "b": 0.72, "cap": 40, "go": "hunt"},
+    "raid":   {"name": "Chinh Phạt", "icon": "💀", "img": "m_camp", "how": "Phá trại quái", "stats": {"campPts": 20}, "n": 9, "unit": 20, "a": 1, "b": 0.72, "cap": 40, "go": "camp"},
+    "gather": {"name": "Khai Thác", "icon": "⛏️", "img": "b_farm", "how": "Thu hoạch, thu thập mỏ", "stats": {"harvMin": 1, "gathers": 60}, "n": 2, "unit": 1, "harvest": True, "go": "gather"},
 }
 race = {  # Đua Lửa: 6 pha × 4 giờ mỗi ngày
-    "hours": 4, "order": ["build", "train", "hunt", "gather", "raid", "tech"], "goals": [0.03, 0.09, 0.2], "double": 2,
+    "hours": 4, "order": ["build", "train", "hunt", "gather", "raid", "tech"], "goals": [0.15, 0.45, 1.0], "double": 2,
     "rewards": [{"res": 0.4, "bag": ["sp5"], "xp": 8}, {"res": 0.7, "bag": ["speed"], "xp": 12}, {"res": 1.0, "bag": ["sp60"], "gems": 10, "xp": 20}],
     "day": [{"n": 3, "reward": {"res": 0.8, "bag": ["chest"], "xp": 15}}, {"n": 6, "reward": {"res": 1.2, "bag": ["atk", "def"], "gems": 15, "xp": 20}}, {"n": 9, "reward": {"res": 2.0, "bag": ["chest2"], "gems": 25, "xp": 30}}],
 }
 duel = {  # Đấu Gia Tộc: 7 ngày, mỗi ngày một chủ đề, đối thủ là máy
-    "days": ["gather", "build", "tech", "hunt", "train", "raid", "all"], "worth": [1, 2, 2, 2, 2, 3, 4], "goal": 0.16, "allGoal": 0.3,
+    "days": ["gather", "build", "tech", "hunt", "train", "raid", "all"], "worth": [1, 2, 2, 2, 2, 3, 4], "goal": 2.0, "allGoal": 0.8,
     "houses": [{"name": "Gia Tộc Sói Bạc", "icon": "🐺", "img": "e_wolf", "k": 0.7}, {"name": "Gia Tộc Quạ Đen", "icon": "🐦‍⬛", "img": "h_sylra", "k": 0.85}, {"name": "Gia Tộc Búa Sắt", "icon": "🔨", "img": "u_infantry2", "k": 1.0},
                {"name": "Gia Tộc Hồng Liên", "icon": "🪷", "img": "u_mage4", "k": 1.1}, {"name": "Gia Tộc Hải Long", "icon": "🌊", "img": "x_hydra", "k": 1.25}],
     "chests": [0.35, 1.0], "chestReward": [{"res": 0.6, "bag": ["sp5", "speed"], "xp": 10}, {"res": 1.2, "bag": ["chest"], "gems": 10, "xp": 20}],
     "win": {"res": 4.0, "bag": ["chest2", "sp60", "sp60"], "gems": 100, "gear": True, "xp": 80}, "lose": {"res": 1.5, "bag": ["chest", "sp60"], "gems": 30, "xp": 40},
 }
+weeklyK = {"of": {"w_hunt": "raid", "w_build": "build", "w_train": "train", "w_beast": "hunt"}, "k": [1, 3, 6, 11, 18]}   # mốc tuần = bội số mốc pha
 rank = {  # bảng xếp hạng sự kiện tuần: 29 lãnh chúa máy
     "n": 30, "top": 1.35, "low": 0.02,
     "names": ["Ravenna", "Bá Tước Orlan", "Thiết Kỵ Dorn", "Nữ Hầu Tước Ysolde", "Lão Tướng Bram", "Kael Mắt Đỏ", "Vua Biển Tharos", "Lyra Gió Bấc", "Garrick Rìu Đôi", "Công Nương Elowen", "Mục Sư Aldous", "Thợ Săn Finn", "Ông Trùm Magnus", "Sera Lửa Lam", "Hiệp Sĩ Cedric",
@@ -116,7 +118,7 @@ _f, _p = pass_rewards()
 season = {"levels": 30, "xpPer": 100, "names": passNames, "free": _f, "prem": _p, "login": 20, "actXp": 1}
 month = [{"n": 7, "reward": {"res": 1, "bag": ["chest"], "gems": 30}}, {"n": 14, "reward": {"res": 2, "bag": ["chest2"], "gems": 50}}, {"n": 21, "reward": {"res": 3, "bag": ["chest2", "sp60"], "gems": 80}}, {"n": 28, "reward": {"res": 5, "bag": ["chest2", "chest2"], "gems": 150, "gear": True}}]
 
-live = {"themes": themes, "race": race, "duel": duel, "rank": rank, "weekend": weekend, "holidays": holidays, "holiday": holiday, "lunar": {"tet": tet, "midautumn": midautumn}, "season": season, "month": month, "minQuest": 6}
+live = {"themes": themes, "weeklyK": weeklyK, "race": race, "duel": duel, "rank": rank, "weekend": weekend, "holidays": holidays, "holiday": holiday, "lunar": {"tet": tet, "midautumn": midautumn}, "season": season, "month": month, "minQuest": 6}
 
 frames = [
     {"id": "f_season", "name": "Khung Sổ Mùa", "need": {"own": "Sổ Mùa cao cấp cấp 30"}, "css": "conic-gradient(#7affd0,#2a8aff,#ffe08a,#7affd0)"},

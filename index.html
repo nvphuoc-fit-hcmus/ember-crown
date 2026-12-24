@@ -409,6 +409,14 @@ canvas.rigc{display:block;pointer-events:none}
 body:has(#modal:not(.hidden)) #lbar{visibility:hidden}
 @media (max-height:480px){.tabs button.tab{padding-right:20px}.tab .pill{top:50%;transform:translateY(-50%)}}
 .offer.s-card .of-in>b{padding-right:74px;line-height:1.15}
+/* ---- v4.0 sân khấu nhân vật, rương vector, màn đầu theo mùa ---- */
+.stg{position:relative;flex:0 0 42%;height:270px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#7a3a18,#1a0c06 75%);border:1px solid #8c6424}.stg canvas,.stg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px #000a)}.stg .rays{left:50%;top:50%;opacity:.55}.stg.dim canvas{filter:grayscale(.85) brightness(.6)}.stg.sm{flex:0 0 118px;height:118px}.trow{display:flex;gap:12px;align-items:center;margin-top:10px}.art canvas,.hbt-art canvas{width:96%;height:96%;z-index:1;filter:drop-shadow(0 8px 10px #000a)}.tierup canvas{width:100%;aspect-ratio:1}.cards.heroes{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.cards.heroes .card img{height:70px}
+#tut .bubble canvas.mrn{width:118px;height:118px;margin-right:-14px;position:relative;z-index:2;filter:drop-shadow(0 6px 10px #000c)}
+#tfx{position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none}.tseason{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:4px 16px 4px 8px;border-radius:20px;background:#0007;border:1px solid #ffd98a88;color:#ffe9c0;font-weight:700;font-size:15px}.tseason img{width:30px;height:30px}
+svg.rv-c{width:230px;height:212px;overflow:visible;z-index:1}.rv-c .lid{transform-box:fill-box;transform-origin:8% 100%;animation:lid 1s .1s cubic-bezier(.3,1.4,.5,1) both}.rv-c .glow{opacity:0;animation:glw .5s .75s ease-out forwards}@keyframes lid{0%,70%{transform:none}100%{transform:translate(-8px,-14px) rotate(-26deg)}}@keyframes glw{to{opacity:1}}
+@media (max-width:640px){.stg{flex:none;height:230px}.stg.sm{flex:0 0 92px;height:104px}#tut .bubble canvas.mrn{width:88px;height:88px}}
+@media (max-height:480px){.tseason{display:none}.stg{height:210px}}
+@media (max-width:640px){.cards.troops{grid-template-columns:repeat(4,1fr);gap:6px}.cards.troops .card{padding:18px 3px 5px}.cards.troops .card img{height:58px}.cards.troops .st{display:none}.cards.troops .nm{font-size:11.5px;line-height:1.15}.cards.troops .badge{top:3px;right:3px;left:3px;text-align:center;font-size:10px;padding:0 2px;white-space:nowrap}}
 </style>
 </head>
 <body>

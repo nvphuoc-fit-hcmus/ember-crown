@@ -156,7 +156,7 @@
     UI.open(() => {
       const tg = G.target(kind, id); if (!tg) return '<h3>Quái thú đã rời đi</h3>'; const sp = H.species[tg.sp], lair = kind === 'lair', err = G.huntCheck(tg), going = G.s.marches.find(m => m.tid === id && m.phase !== 'back' && m.phase !== 'camp'), v = winHint(tg);
       const w = G.hs().lairs[id], rest = lair && w && w.until > G.now() ? w.until - G.now() : 0;
-      return `<div class="hbt"><div class="hbt-art ${lair ? 'lair' : ''}">${lair ? `<img class="bk" src="${IMG('m_lair')}">` : ''}<img src="${IMG(sp.img)}"><span class="hbt-lv">${tg.level}</span></div>
+      return `<div class="hbt"><div class="hbt-art ${lair ? 'lair' : ''}">${lair ? `<img class="bk" src="${IMG('m_lair')}">` : ''}${Rig.html(sp.img, '', 2600)}<span class="hbt-lv">${tg.level}</span></div>
         <div class="hbt-in"><h3>${tg.name}</h3><div class="sub">${lair ? `Hang ổ của ${sp.name} · đánh bằng hội quân` : sp.lore}</div>
         <div class="hbt-row"><span class="chip">⚔️ ${fmt(tg.need)}</span><span class="verdict ${v[0]}">${v[1]}</span><span class="chip" title="Binh chủng nên mang nhiều"><img src="${IMG('u_' + sp.weak)}"> nên mang</span></div>
         <div class="hbt-row mv"><span class="chip red">🛡️ ${sp.moves[0]}</span><span class="chip blue">🐎 ${sp.moves[1]}</span></div>

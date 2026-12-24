@@ -322,7 +322,7 @@
       const got = Math.floor(Math.min(amt, room));
       if (got <= 0) return { full: true, res: e.res, got: 0 };
       this.s.res[e.res] += got; this.s.pending[bid] = amt - got;
-      this.s.stats.harvested = (this.s.stats.harvested || 0) + got; this.s.stats.harvests = (this.s.stats.harvests || 0) + 1;
+      this.s.stats.harvested = (this.s.stats.harvested || 0) + got; this.s.stats.harvests = (this.s.stats.harvests || 0) + 1; this.s.stats.harvMin = +((this.s.stats.harvMin || 0) + got / Math.max(1, F.prodOf(bid, this.s.b[bid] || 0))).toFixed(3);
       this.emit('res'); this.emit('harvest', bid, e.res, got);
       return { res: e.res, got, full: amt - got > 1 };
     },
@@ -720,7 +720,7 @@
     },
     // trang bị + vật phẩm buff đang chạy tại thời điểm giao chiến
     // các móc của Săn Quái Thú (src/hunt.js ghi đè)
-    liveTick() { }, passXp() { }, huntTarget() { return null; }, huntCheck() { return null; }, huntDepart() { }, huntStep() { return false; }, huntTick() { }, sealBuffs() { return []; }, addStam() { },
+    weekGoals(w) { return w.goals.map(g => Math.round(g * (1 + D.events.weeklyScale * ((this.s.b.castle || 1) - 1)))); }, liveTick() { }, passXp() { }, huntTarget() { return null; }, huntCheck() { return null; }, huntDepart() { }, huntStep() { return false; }, huntTick() { }, sealBuffs() { return []; }, addStam() { },
     battleBuffs(hid, at) {
       const out = this.gearBuffs(hid).concat(this.sealBuffs());
       for (const st of ['atk', 'def', 'hp']) { const v = F.buff(st, at); if (v) out.push({ cls: 'all', stat: st, v, src: 'item' }); }
@@ -751,7 +751,7 @@
       const wk = this.weekKey(t);
       if (s.ev.week !== wk) {
         const w = E.weekly[((this.weekIndex(t) % E.weekly.length) + E.weekly.length) % E.weekly.length];
-        s.ev.week = wk; s.ev.wk = { id: w.id, base: this.achStat(w.stat), mult: 1 + E.weeklyScale * (L - 1), claimed: [] };
+        s.ev.week = wk; s.ev.wk = { id: w.id, base: this.achStat(w.stat), mult: 1 + E.weeklyScale * (L - 1), goals: this.weekGoals(w), claimed: [] };
       }
     },
     evReward(spec, mult = 1) {
@@ -789,7 +789,7 @@
     weekInfo() {
       const s = this.s; if (!s.ev || !s.ev.wk) return null;
       const w = D.events.weekly.find(x => x.id === s.ev.wk.id), pts = this.achStat(w.stat) - s.ev.wk.base;
-      const goals = w.goals.map(g => Math.round(g * s.ev.wk.mult));
+      const goals = s.ev.wk.goals || w.goals.map(g => Math.round(g * s.ev.wk.mult));
       const end = new Date(this.weekKey() + 'T00:00:00').getTime() + 6048e5;
       return { w, pts, goals, claimed: s.ev.wk.claimed, left: (end - now()) / 1000 };
     },

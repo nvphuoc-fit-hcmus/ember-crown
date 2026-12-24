@@ -280,6 +280,7 @@
         if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y.cloneNode(true), x); continue; }
         if (x.nodeType === 3) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
         if (x.nodeType !== 1) continue;
+        if (x.tagName === 'CANVAS') { if (x.dataset.rig !== y.dataset.rig || x.dataset.fx !== y.dataset.fx || x.className !== y.className) a.replaceChild(y.cloneNode(true), x); continue; }   // canvas tự vẽ: không đụng kích thước
         for (const at of Array.from(x.attributes)) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
         for (const at of Array.from(y.attributes)) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
         if (x.tagName === 'INPUT') { if (document.activeElement !== x && x.value !== y.getAttribute('value')) x.value = y.getAttribute('value') || ''; continue; }
@@ -485,7 +486,7 @@
               ${window.Acct && Acct.current() ? '<button class="btn ghost sm" id="pf-logout">Đăng xuất</button>' : '<span class="tag">Đang chơi khách — đăng ký ở màn hình đầu để giữ tiến trình</span>'}</div></div>
             <div class="r2-h">Ảnh đại diện</div><div class="grid-pick">${D.avatars.map(a => `<button class="${p.avatar === a ? 'on' : ''}" data-av="${a}"><img src="${IMG(a)}"></button>`).join('')}</div>
             <div class="r2-h">Khung</div><div class="grid-pick">${D.frames.map(f => { const ok = G.unlocked('frame', f), buy = f.need && f.need.gems && !ok;
-              return `<button class="${p.frame === f.id ? 'on' : ''} ${ok ? '' : 'lk'}" data-fr="${f.id}" title="${f.name}"><div class="fr-sw" style="background:${f.css}"></div>${ok ? f.name.replace('Khung ', '') : buy ? '💎' + f.need.gems : f.need.vip ? 'VIP ' + f.need.vip : '🏯 ' + f.need.castle}</button>`; }).join('')}</div>
+              return `<button class="${p.frame === f.id ? 'on' : ''} ${ok ? '' : 'lk'}" data-fr="${f.id}" title="${f.name}"><div class="fr-sw" style="background:${f.css}"></div>${ok ? f.name.replace('Khung ', '') : buy ? '💎' + f.need.gems : f.need.vip ? 'VIP ' + f.need.vip : f.need.own ? '🔒 ' + f.name.replace('Khung ', '') : '🏯 ' + f.need.castle}</button>`; }).join('')}</div>
             <div class="r2-h">Huy hiệu</div><div class="grid-pick">${D.badges.map(b => { const ok = G.unlocked('badge', b);
               return `<button class="${p.badge === b.id ? 'on' : ''} ${ok ? '' : 'lk'}" data-bd="${b.id}" title="${b.name}"><span class="bd-ic">${b.icon}</span>${b.name}</button>`; }).join('')}</div>`;
         } else if (st.tab === 'power') {
@@ -519,7 +520,7 @@
         p.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.pt; UI.rerender(); });
         p.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { G.setProfile('avatar', b.dataset.av); snd('click'); UI.refresh(); UI.rerender(); });
         p.querySelectorAll('[data-fr]').forEach(b => b.onclick = () => { const f = D.frames.find(x => x.id === b.dataset.fr);
-          if (G.unlocked('frame', f)) G.setProfile('frame', f.id); else if (f.need.gems) { const r = G.buyFrame(f.id); if (!r.ok) UI.toast(r.msg || 'Chưa mở', true); else snd('coin'); } else UI.toast(`🔒 ${f.name}: cần ${f.need.vip ? 'VIP ' + f.need.vip : 'Lâu Đài ' + f.need.castle}`, true);
+          if (G.unlocked('frame', f)) G.setProfile('frame', f.id); else if (f.need.gems) { const r = G.buyFrame(f.id); if (!r.ok) UI.toast(r.msg || 'Chưa mở', true); else snd('coin'); } else UI.toast(`🔒 ${f.name}: cần ${f.need.vip ? 'VIP ' + f.need.vip : f.need.own ? 'có từ ' + f.need.own : 'Lâu Đài ' + f.need.castle}`, true);
           UI.refresh(); UI.rerender(); });
         p.querySelectorAll('[data-bd]').forEach(b => b.onclick = () => { if (!G.setProfile('badge', b.dataset.bd)) UI.toast('🔒 Chưa đạt huy hiệu này', true); UI.refresh(); UI.rerender(); });
         p.querySelectorAll('[data-vg]').forEach(b => b.onclick = () => { const r = G.claimVipGift(+b.dataset.vg); if (r.ok) { snd('coin'); UI.toast(`👑 Quà VIP: 💎${r.got.gems} + ${UI.gotHtml(r.got)}`); } UI.refresh(); UI.rerender(); });
@@ -679,7 +680,7 @@
     tierUp(tier) {
       const ids = ['infantry', 'archer', 'cavalry', 'mage'].map(c => c + tier);
       UI.open(() => `<div class="tierwrap"><h3 style="text-align:center;margin:0;letter-spacing:2px;color:#ffd06a">MỞ KHÓA QUÂN BẬC T${tier}</h3>
-        <div class="tierup">${ids.map(id => `<div><img src="${IMG(D.troops[id].img)}"><b>${D.troops[id].name}</b><small>⚔ ${D.troops[id].atk} · ❤ ${D.troops[id].hp}</small></div>`).join('')}</div>
+        <div class="tierup">${ids.map(id => `<div>${Rig.html(D.troops[id].img, '', 2200)}<b>${D.troops[id].name}</b><small>⚔ ${D.troops[id].atk} · ❤ ${D.troops[id].hp}</small></div>`).join('')}</div>
         <div class="sub" style="text-align:center">Chỉ số ×${D.troopTier.stat} so với bậc trước, kèm nội tại mới. ${D.troops[ids[0]].traits.sig ? 'Mỗi binh chủng T4 có tuyệt kỹ riêng.' : ''}</div>
         <div class="actions" style="justify-content:center"><button class="btn" id="btn-ok">Tới Doanh Trại</button></div></div>`, { live: false });
       UI.cur.bind = p => p.querySelector('#btn-ok').onclick = () => { UI.close(); UI.openBuilding('barracks', 'train', { troop: 'infantry' + tier }); };
@@ -715,10 +716,10 @@
           <button class="btn sm ${c ? 'blue' : 'green pulse'}" id="btn-tspeed">${c ? `🪙${fmt(c)}` : 'Miễn phí'}</button></div>`;
       }
       const vs = D.counter[u.cls] ? D.troops[D.counter[u.cls]].name : 'mọi đội hình (đánh lan)';
-      return `<div class="cards">${cards}</div>
+      return `<div class="cards troops">${cards}</div>
         <div class="tchips">${chips}</div>
-        <div style="margin-top:8px"><b>${u.name}</b> ${tierTag(st.troop)} <span class="counter">· Khắc chế: ${vs}</span>
-          <div class="sub" style="margin:2px 0 0">⚔ ${u.atk} · 🛡 ${u.def} · ❤ ${u.hp} · Sức mang ${u.load}/lính. ${u.tier > 1 ? `Mạnh gấp ${(u.atk / D.troops[curCls].atk).toFixed(1)}× bậc T1.` : ''}</div>${UI.traitHtml(u)}</div>
+        <div class="trow"><div class="stg sm">${Rig.html(u.img, '', 2600)}</div><div style="flex:1;min-width:0"><b>${u.name}</b> ${tierTag(st.troop)} <span class="counter">· Khắc chế: ${vs}</span>
+          <div class="sub" style="margin:2px 0 0">⚔ ${u.atk} · 🛡 ${u.def} · ❤ ${u.hp} · Sức mang ${u.load}/lính. ${u.tier > 1 ? `Mạnh gấp ${(u.atk / D.troops[curCls].atk).toFixed(1)}× bậc T1.` : ''}</div>${UI.traitHtml(u)}</div></div>
         ${lock ? `<div class="warn">Cần Doanh Trại cấp ${u.unlock} để luyện ${u.name}.</div>` : `
         <div class="slider">${TI(st.troop)}<input id="train-n" type="range" min="0" max="${F.batch()}" value="${st.n}"><span class="n" id="train-n-v">${st.n}</span></div>
         <div id="train-lab">${UI.trainLabel(st)}</div>
@@ -737,8 +738,8 @@
       const bf = h.skill.buffs, a = Math.round(Math.abs(bf[0].base + bf[0].per * (lv - 1)) * 100), b2 = bf[bf.length - 1], bb = Math.round(Math.abs(b2.base + b2.per * (lv - 1)) * 100);
       const ri = G.recruitInfo(st.hero);
       const busy = own && G.heroBusy(st.hero);
-      return `<div class="cards">${cards}</div>
-        <div class="row" style="margin-top:12px"><div style="flex:1">
+      return `<div class="cards heroes">${cards}</div>
+        <div class="row stage" style="margin-top:12px"><div class="stg ${own ? '' : 'dim'}"><div class="rays"></div>${Rig.html(h.img, '', 3000)}<span class="hbt-lv">${own ? lv : '🔒'}</span></div><div style="flex:1;min-width:0">
           <b style="font-size:17px">${h.name}</b> <span class="tag">${h.title}</span>
           <div class="sub" style="margin:4px 0">${h.lore}</div>
           <div class="kv"><span>Kỹ năng</span><span><b>${h.skill.name}</b>: ${h.skill.desc.replace('{a}', a).replace('{b}', bb)}</span>
@@ -804,7 +805,7 @@
         const h = tg.hold, locked = kind === 'hold' && G.holdLocked(h), cleared = kind === 'hold' && G.s.cleared[h.id];
         const img = kind === 'camp' ? 'm_camp' : h.img;
         return `<h3>${tg.name}</h3><div class="sub">${kind === 'trial' ? `🔥 Thử Thách Tro Tàn · kỷ lục: đợt ${G.s.stats.bestWave || 0}${tg.wave % D.trial.bossEvery === 0 ? ' · <b style="color:#ff9a7a">Đợt trùm!</b>' : ''}` : tg.bounty ? `<span style="color:#ff9a7a">☠️ Mục tiêu truy nã cấp ${tg.level} · rời đi sau ${fmtT((tg.expires - G.now()) / 1000)} · thưởng ×${D.bounty.rewardMult}</span>` : kind === 'camp' ? `Trại quái cấp ${tg.level}` : `Thành trì · cấp ${tg.level}`}${cleared ? ' · ✅ Đã chinh phục' : ''}</div>
-          <div class="row"><div class="art"><img src="${IMG(img)}"></div><div style="flex:1;min-width:0">
+          <div class="row"><div class="art">${Rig.html(img, '', 3000)}</div><div style="flex:1;min-width:0">
           ${h ? `<div class="sub" style="color:#e8dcc0">${h.story}</div>` : ''}
           <div style="margin:6px 0"><span class="sub">Quân địch (trinh sát):</span><br>${UI.armyHtml(tg.army, D.enemies)}</div>
           <div class="kv"><span>Sức mạnh</span><span>⚔️ ${fmt(Combat.power(D, tg.army, D.enemies, tg.mult))}</span>
@@ -1249,7 +1250,7 @@
       const key = say + (rect ? Math.round(rect.x) + ',' + Math.round(rect.y) + ',' + Math.round(rect.w) : '');
       el.classList.remove('hidden');
       if (UI._tk === key) return; UI._tk = key;
-      el.innerHTML = `<div class="bubble"><img src="${IMG('h_maren')}"><div class="say"><button class="skip" id="tut-skip">ẩn</button><b>Cố vấn Maren</b>${esc(say)}</div></div>
+      el.innerHTML = `<div class="bubble">${Rig.html('h_maren', 'mrn')}<div class="say"><button class="skip" id="tut-skip">ẩn</button><b>Cố vấn Maren</b>${esc(say)}</div></div>
         ${rect ? `<div class="ring" style="left:${rect.x - 6}px;top:${rect.y - 6}px;width:${rect.w + 12}px;height:${rect.h + 12}px"></div>
         <svg class="arrow" viewBox="0 0 54 54" style="left:${rect.x + rect.w / 2}px;top:${rect.y - 4}px"><path d="M27 52 L6 26 H18 V3 H36 V26 H48 Z" fill="#ffd06a" stroke="#7a3e0a" stroke-width="3" stroke-linejoin="round"/></svg>` : ''}`;
       const sk = $('#tut-skip'); if (sk) sk.onclick = () => { if (hv) G.s.tipHarvest = 1; else UI.tutHidden[q.id] = true; UI.updateTut(); };

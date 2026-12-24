@@ -3,8 +3,11 @@ global.window = global; global.GAME_DATA = require('../data/gamedata.json');
 const store = {}; global.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
 global.Combat = require('../src/combat.js');
 require('../src/core.js');
+const LIVE = process.argv.includes('live'); if (LIVE) { global.LiveCal = null; require('../src/live.js'); }
 const G = global.G, D = G.D, F = G.F;
 G.load();
+// 'live': đo điểm sự kiện bot kiếm được mỗi pha 4 giờ so với mốc → chỉnh độ khó sự kiện
+const EV = []; if (LIVE) { const lt = G.liveTick; G.liveTick = function (x) { const v = this.s.live, k = v && v.race.key, i = k ? this.raceInfo() : null, d = k ? this.duelInfo() : null; lt.call(this, x); if (k && this.s.live.race.key !== k) EV.push({ L: this.s.b.castle, th: i.id, r: +(i.pts / i.goals[2]).toFixed(2), d: d ? +(d.my / d.goal).toFixed(2) : 0 }); }; }
 const LONG = process.argv.includes('long');
 const STEP = LONG ? 10 : 5, LIMIT = (LONG ? 1200 : 120) * 60;
 const milestones = {};  // bước 5 giây, tối đa 120 phút
@@ -22,7 +25,7 @@ function fullArmy(hero) {
 }
 const sum = a => Object.values(a).reduce((x, y) => x + y, 0);
 
-while (t < LIMIT && (LONG ? (G.s.b.castle || 0) < 40 : !G.s.won)) {
+while (t < LIMIT && (LONG ? (G.s.b.castle || 0) < 40 || process.argv.includes("full") : !G.s.won)) {
   for (const m of [10, 15, 20, 25, 30, 35, 40]) if (!milestones[m] && (G.s.b.castle || 0) >= m) milestones[m] = (t / 60).toFixed(0);
   const s = G.s, q = G.questDef();
   for (const b of G.prodIds()) G.harvest(b);
@@ -105,4 +108,5 @@ console.log(log.filter(l => /✔|✨|⚔|KẾT|Công trình|Thành tựu|·/.tes
 if (LONG) { if ((G.s.b.castle || 0) >= 40) milestones[40] = (t / 60).toFixed(0); console.log('Mốc Lâu Đài (phút):', JSON.stringify(milestones), '· phá đảo lúc', questAt.q20 ? (questAt.q20 / 60).toFixed(0) : '-'); }
 const ok = LONG ? true : G.s.won && t <= 60 * 60;
 console.log(`\nDoD-09: ${ok ? 'PASS' : 'FAIL'} — ${(t / 60).toFixed(1)} phút chơi (bot, không cheat)`);
+if (LIVE) { console.log('Pha (cấp thành · chủ đề · điểm / mốc cuối · điểm gia tộc ngày / mốc):'); EV.forEach(e => console.log(`  L${e.L} ${e.th.padEnd(7)} ×${e.r}  ngày ×${e.d}`)); console.log('Sổ Mùa cấp', G.passLv(), 'xếp hạng', G.rankInfo() && G.rankInfo().me.rank); }
 process.exit(ok ? 0 : 1);

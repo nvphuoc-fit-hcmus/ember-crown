@@ -63,7 +63,15 @@
     if (!G.s || !G.s.live) return 0; const t = G.now(), we = Cal.weekend(t), ho = Cal.holiday(t);
     return ((we.on && we.w.buff[k]) || 0) + ((ho && ho.h.buff[k]) || 0);
   };
-  const lvMul = () => 1 + D.events.weeklyScale * ((G.s.b.castle || 1) - 1);
+  // mốc cuối của một pha theo đúng năng lực ở cấp thành hiện tại
+  const nice = v => { const p = v >= 1000 ? 50 : v >= 200 ? 10 : 5; return Math.max(p, Math.round(v / p) * p); };
+  const goal3 = id => {
+    const T = theme(id), c = Math.min(T.cap || 40, G.s.b.castle || 1); let v;
+    if (T.train) { const b = G.s.b.barracks || 1; let t = 1; for (const k in D.troops) if (b >= D.troops[k].unlock) t = Math.max(t, D.troops[k].tier || 1); v = T.n * Math.max(20, F.batch()) * t; }
+    else if (T.harvest) v = T.n * D.harvest.capMinutes * Math.max(2, G.prodIds().filter(x => G.s.b[x]).length) * 0.8 + 60;
+    else v = T.n * T.unit * (T.a + T.b * c);
+    return v;
+  };
   const snap = () => { const o = {}; for (const k of SRC) o[k] = G.achStat(k); return o; };
   const ptsOf = (th, base) => { const ids = th === 'all' ? Object.keys(L.themes) : [th]; let p = 0; for (const id of ids) { const S = theme(id).stats; for (const k in S) p += Math.max(0, G.achStat(k) - (base[k] || 0)) * S[k]; } return Math.floor(p); };
 
@@ -98,7 +106,7 @@
       if (v.race.key !== ph.key) {
         if (v.race.key) { const i = this.raceInfo(), it = i.goals.map((g, k) => i.pts >= g && !v.race.got.includes(k) ? L.race.rewards[k] : null).filter(Boolean); if (it.length) { v.day.n = (v.day.n || 0) + it.length; this.mail({ ic: theme(v.race.theme).icon, title: `Đua Lửa · ${theme(v.race.theme).name}`, text: 'Rương pha trước chưa nhận.', items: it }); } }
         if (v.day.key !== dk) { if (v.day.key) this.dayChestMail(); v.day = { key: dk, n: 0, got: [] }; }
-        v.race = { key: ph.key, theme: ph.theme, base: snap(), got: [], dbl: Cal.duelDay(t).theme === ph.theme, mul: lvMul() };
+        v.race = { key: ph.key, theme: ph.theme, base: snap(), got: [], dbl: Cal.duelDay(t).theme === ph.theme, g: L.race.goals.map(x => nice(goal3(ph.theme) * x)) };
         this.emit('evNew', 'race');
       }
       // Đấu Gia Tộc
@@ -108,9 +116,9 @@
         const H = L.duel.houses, lvl = Math.min(H.length - 1, v.duel.next || 0);
         v.duel = { week: wk, foe: lvl, next: lvl, days: [], day: null };
       }
-      if (v.duel.day !== dk) { if (v.duel.day) this.duelDayEnd(); Object.assign(v.duel, { day: dk, d: dd.d, theme: dd.theme, base: snap(), got: [], mul: lvMul() }); this.emit('evNew', 'duel'); }
+      if (v.duel.day !== dk) { if (v.duel.day) this.duelDayEnd(); Object.assign(v.duel, { day: dk, d: dd.d, theme: dd.theme, base: snap(), got: [], g: nice(dd.theme === 'all' ? Object.keys(L.themes).reduce((a, k) => a + goal3(k), 0) * L.duel.allGoal : goal3(dd.theme) * L.duel.goal) }); this.emit('evNew', 'duel'); }
       // Xếp hạng tuần
-      if (s.ev.wk && (!v.rank || v.rank.week !== s.ev.week)) { if (v.rank) this.rankSettle(); v.rank = { week: s.ev.week, id: s.ev.wk.id, base: s.ev.wk.base, mult: s.ev.wk.mult, pts: 0 }; }
+      if (s.ev.wk && (!v.rank || v.rank.week !== s.ev.week)) { if (v.rank) this.rankSettle(); v.rank = { week: s.ev.week, id: s.ev.wk.id, base: s.ev.wk.base, top: (s.ev.wk.goals || [0, 0, 0, 0, 300])[4], pts: 0 }; }
       if (v.rank) { const w = D.events.weekly.find(x => x.id === v.rank.id); v.rank.pts = Math.max(v.rank.pts, this.achStat(w.stat) - v.rank.base); }
       // Sổ Mùa + điểm danh tháng
       const se = Cal.season(t);
@@ -125,13 +133,14 @@
     raceInfo() {
       const r = this.s.live && this.s.live.race; if (!r || !r.key) return null; const T = theme(r.theme), ph = Cal.phase(this.now());
       const pts = ptsOf(r.theme, r.base) * (r.dbl ? L.race.double : 1);
-      return { T, id: r.theme, pts, dbl: r.dbl, goals: L.race.goals.map(g => Math.round(T.goal * g * r.mul / 5) * 5), got: r.got, left: (ph.end - this.now()) / 1000, day: ph.day, p: ph.p, dayN: this.s.live.day.n || 0, dayGot: this.s.live.day.got || [] };
+      return { T, id: r.theme, pts, dbl: r.dbl, goals: r.g || L.race.goals.map(x => nice(goal3(r.theme) * x)), got: r.got, left: (ph.end - this.now()) / 1000, day: ph.day, p: ph.p, dayN: this.s.live.day.n || 0, dayGot: this.s.live.day.got || [] };
     },
     claimRace(k) { const i = this.raceInfo(); if (!i || i.pts < i.goals[k] || i.got.includes(k) || !(k in i.goals)) return { ok: false }; const v = this.s.live; v.race.got.push(k); v.day.n++; const got = this.give(L.race.rewards[k]); this.save(); return { ok: true, got }; },
     claimRaceDay(k) { const v = this.s.live, d = L.race.day[k]; if (!v || !d || v.day.n < d.n || v.day.got.includes(k)) return { ok: false }; v.day.got.push(k); const got = this.give(d.reward); this.save(); return { ok: true, got }; },
     dayChestMail() { const v = this.s.live, it = L.race.day.filter((d, k) => v.day.n >= d.n && !(v.day.got || []).includes(k)).map(d => d.reward); if (it.length) this.mail({ ic: '🔥', title: 'Đua Lửa · Rương ngày', text: 'Rương ngày hôm trước chưa nhận.', items: it }); },
     // ----- Đấu Gia Tộc: đối thủ là máy, điểm tăng dần theo giờ trong ngày -----
-    duelGoal(d) { const id = d.theme, T = id === 'all' ? { goal: Object.values(L.themes).reduce((a, x) => a + x.goal, 0) * L.duel.allGoal } : theme(id); return Math.round(T.goal * L.duel.goal * d.mul / 5) * 5; },
+    duelGoal(d) { return d.g || 500; },
+    weekGoals(w) { const K = L.weeklyK, th = K.of[w.id], u = theme(th).unit; return K.k.map(k => nice(goal3(th) / u * k)); },
     duelFoePts(d, t) { const H = L.duel.houses[d.foe], day = iso(d.day), x = Math.min(1, Math.max(0, (t - day) / DAY)), c = x < 0.25 ? x * 0.4 : 0.1 + (x - 0.25) * 1.2; return Math.floor(this.duelGoal(d) * H.k * (0.8 + 0.4 * rnd('duel', d.day, d.foe)) * Math.min(1, c)); },
     duelInfo() {
       const d = this.s.live && this.s.live.duel; if (!d || !d.day) return null; const goal = this.duelGoal(d);
@@ -151,7 +160,7 @@
     },
     // ----- Xếp hạng tuần: 29 lãnh chúa máy -----
     rankRows(r, x) {
-      const w = D.events.weekly.find(q => q.id === r.id), top = w.goals[4] * r.mult * L.rank.top, n = L.rank.names.length;
+      const w = D.events.weekly.find(q => q.id === r.id), top = (r.top || w.goals[4]) * L.rank.top, n = L.rank.names.length;
       const rows = L.rank.names.map((nm, i) => { const q = rnd('rk', r.week, nm), pw = 0.7 + 0.8 * rnd('rs', r.week, nm), f = L.rank.low + (1 - L.rank.low) * Math.pow(q, 1.9); return { name: nm, pts: Math.floor(top * f * Math.pow(x, pw)), i }; });
       rows.push({ me: 1, name: (window.UI && UI.myName && UI.myName()) || 'Bạn', pts: r.pts }); rows.sort((a, b) => b.pts - a.pts || (a.me ? -1 : 1)); rows.forEach((o, k) => { o.rank = k + 1; }); return rows;
     },
