@@ -59,7 +59,7 @@
     burst(got) { if (!got) return; const e = document.createElement('div'); e.className = 'burst'; e.innerHTML = UI.rewIcons(Object.assign({}, got, { res: 0, gear: !!got.item, xp: 0 }), 1, 46) || ''; const r = ['food', 'wood', 'gold'].filter(k => got[k]).map(k => `<span class="ric"><i style="font-size:26px">${{ food: '🌾', wood: '🪵', gold: '🪙' }[k]}</i><b>${fmt(got[k])}</b></span>`).join(''); if (r) e.insertAdjacentHTML('beforeend', `<span class="rics">${r}</span>`); if (!e.textContent) return; document.querySelectorAll('.burst').forEach(x => x.remove()); document.body.appendChild(e); setTimeout(() => e.remove(), 1700); },
     // tự mở popup: tối đa 1 lần mỗi 10 phút, chỉ khi người chơi đang rảnh ở thành/bản đồ, mỗi gói chỉ tự bật một lần
     auto() {
-      if (!G.s || document.hidden || !Store.canPay() || UI.isOpen() || !['city', 'world'].includes(UI.mode) || $('#reveal') || $('#tut:not(.hidden) .ring') || document.querySelector('#title:not(.hidden)')) return; const v = Store.st(), t = G.now(); v.pop = v.pop || { last: 0, seen: {} }; if (t - v.pop.last < 6e5 || (G.s.raid && G.s.raid.at)) return;
+      if (!G.s || window.EC_QA || document.hidden || !Store.canPay() || UI.isOpen() || !['city', 'world'].includes(UI.mode) || $('#reveal') || $('#tut:not(.hidden) .ring') || document.querySelector('#title:not(.hidden)')) return; const v = Store.st(), t = G.now(); v.pop = v.pop || { last: 0, seen: {} }; if (t - v.pop.last < 6e5 || (G.s.raid && G.s.raid.at)) return;
       const b = Store.boostNow(), id = b && !v.pop.seen[b.id] ? b.id : !v.once.first && !v.pop.seen.first && (G.s.quest || 0) >= 8 && (G.s.stats.play || 0) >= 900 ? 'first' : null; if (!id) return; v.pop.seen[id] = 1; v.pop.last = t; G.save(); StoreUI.offer(id);
     },
   };

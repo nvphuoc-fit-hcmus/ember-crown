@@ -10,7 +10,7 @@ SET = """(()=>{const s=G.s;s.quest=8;s.b.castle=%d;for(const b in s.b)if(b!='cas
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
-        c = await b.new_context(viewport={'width': 390, 'height': 844} if mob else {'width': 1280, 'height': 760}, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob); g = await c.new_page()
+        c = await b.new_context(viewport={'width': 390, 'height': 844} if mob else {'width': 1280, 'height': 760}, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob); g = await c.new_page(); await g.add_init_script('window.EC_QA=1')
         g.on('console', lambda m: E.append(m.text) if m.type == 'error' and 'ERR_' not in m.text else None); g.on('pageerror', lambda e: E.append('PAGE ' + str(e)))
         await g.route('**/cdn.jsdelivr.net/**', lambda r: r.fulfill(path=ROOT + '/tools/node/node_modules/phaser/dist/phaser.min.js') if 'phaser' in r.request.url else r.fulfill(body='', content_type='text/css'))
         ev, W = g.evaluate, g.wait_for_timeout; shot = lambda n: g.screenshot(path=f'{ROOT}/qa/h{V[0]}_{n}.png'); sc = "Scenes.game.scene.getScene('Hunt')"

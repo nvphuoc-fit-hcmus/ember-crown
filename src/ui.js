@@ -280,6 +280,7 @@
         if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y.cloneNode(true), x); continue; }
         if (x.nodeType === 3) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
         if (x.nodeType !== 1) continue;
+        if (x.dataset.keep && x.dataset.keep === y.dataset.keep) continue;   // khối tự điều khiển (sân khấu viễn chinh)
         if (x.tagName === 'CANVAS') { if (x.dataset.rig !== y.dataset.rig || x.dataset.fx !== y.dataset.fx || x.className !== y.className) a.replaceChild(y.cloneNode(true), x); continue; }   // canvas tự vẽ: không đụng kích thước
         for (const at of Array.from(x.attributes)) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
         for (const at of Array.from(y.attributes)) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);

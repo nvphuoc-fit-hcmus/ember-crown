@@ -175,6 +175,17 @@ boost = {str(L): P(f"boost{L}", f"Gói Đột Phá {L}", v, img, r, "once", at=L
     (25, 219000, "b_castle6", {"res": 8, "gems": 1000, "bag": ["chest2"] * 3 + ["sp60"] * 10, "gear": True}), (30, 219000, "b_castle7", {"res": 9, "gems": 1100, "bag": ["chest2"] * 3 + ["sp60"] * 12, "gear": True}), (35, 349000, "b_castle8", {"res": 10, "gems": 1800, "bag": ["chest2"] * 5 + ["sp60"] * 16, "gear": True})]}
 shop = {"packs": packs, "boost": boost, "fund": fund, "chain": chain, "freeDaily": {"res": 0.4, "gems": 5, "bag": ["sp5"]}, "limits": [0, 200000, 500000, 1000000], "builderMax": 1}
 
+# ---------- Viễn Chinh: 100 ải treo máy ----------
+expedition = {
+    "stages": 100, "minQuest": 8, "maxHours": 12, "vipHours": 0.4,   # rương đầy sau 12 giờ, mỗi cấp VIP thêm 24 phút
+    "res": 0.05, "resPer": 0.0012, "gems": 0.35, "gemsPer": 0.012, "xpCamp": 0.25, "itemHours": [["sp5", 1.5], ["sp60", 6], ["stam", 8]],
+    "quickHours": 2, "quickGems": [0, 30, 60], "boss": 1.18,
+    "chapters": ["Đồng Cỏ Tro", "Rừng Thì Thầm", "Hẻm Bọ Cạp", "Đầm Lầy Xanh", "Đỉnh Gió Hú", "Cổng Băng", "Thành Hoang", "Hồ Dung Nham", "Ngai Xương", "Tim Rồng"],
+    "boss_img": ["e_wolf", "x_treant", "x_scorpion", "x_hydra", "x_griffin", "x_frost", "e_shaman", "x_golem", "e_gorthak", "e_dragon"],
+    "mob_img": ["e_orc", "e_skeleton", "e_wolf", "e_shaman"],
+    "win": {"res": 0.12, "gems": 4}, "winBag": {"3": "sp5", "5": "sp60", "10": "chest2"}, "bossGems": 40,
+}
+
 if __name__ == "__main__":
     print("Tết", tet); print("Trung Thu", midautumn)
     for p in packs + list(boost.values()): print(p["id"], p["vnd"], p["value"], "%", p["vip"])

@@ -6071,6 +6071,78 @@
   ],
   "builderMax": 1
  },
+ "expedition": {
+  "stages": 100,
+  "minQuest": 8,
+  "maxHours": 12,
+  "vipHours": 0.4,
+  "res": 0.05,
+  "resPer": 0.0012,
+  "gems": 0.35,
+  "gemsPer": 0.012,
+  "xpCamp": 0.25,
+  "itemHours": [
+   [
+    "sp5",
+    1.5
+   ],
+   [
+    "sp60",
+    6
+   ],
+   [
+    "stam",
+    8
+   ]
+  ],
+  "quickHours": 2,
+  "quickGems": [
+   0,
+   30,
+   60
+  ],
+  "boss": 1.18,
+  "chapters": [
+   "Đồng Cỏ Tro",
+   "Rừng Thì Thầm",
+   "Hẻm Bọ Cạp",
+   "Đầm Lầy Xanh",
+   "Đỉnh Gió Hú",
+   "Cổng Băng",
+   "Thành Hoang",
+   "Hồ Dung Nham",
+   "Ngai Xương",
+   "Tim Rồng"
+  ],
+  "boss_img": [
+   "e_wolf",
+   "x_treant",
+   "x_scorpion",
+   "x_hydra",
+   "x_griffin",
+   "x_frost",
+   "e_shaman",
+   "x_golem",
+   "e_gorthak",
+   "e_dragon"
+  ],
+  "mob_img": [
+   "e_orc",
+   "e_skeleton",
+   "e_wolf",
+   "e_shaman"
+  ],
+  "win": {
+   "res": 0.12,
+   "gems": 4
+  },
+  "winBag": {
+   "3": "sp5",
+   "5": "sp60",
+   "10": "chest2"
+  },
+  "bossGems": 40
+ },
  "hunt": {
   "unlock": 3,
   "lairUnlock": 8,
