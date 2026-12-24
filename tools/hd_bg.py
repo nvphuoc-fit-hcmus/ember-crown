@@ -29,6 +29,8 @@ def world():
         for i in range(3): r = C[y:y + h, x:x + w, i]; r[:] = (im[..., i] * A + r * (1 - A)).astype(np.uint8)
     sh = NH - H0 + fe; s = cv2.imread(R + '/hd_south.png'); s = cv2.resize(s, (W0, round(s.shape[0] * W0 / s.shape[1])), interpolation=cv2.INTER_AREA); s = s[s.shape[0] - sh:]
     blend(s, 0, H0 - fe, 0, 1); blend(rs('east', NW - W0 + fe, NH), W0 - fe, 0, 1, 0)
+    # xoá con trỏ chuột dính trong ảnh chụp vùng nam: vá bằng mảng đất ngay bên trái
+    p = C[2575:2695, 2140:2240].copy(); C[:] = cv2.seamlessClone(p, C, np.full(p.shape[:2], 255, np.uint8), (2328, 2635), cv2.NORMAL_CLONE)
     cv2.imwrite(R + '/hd_worldmap.png', C, [cv2.IMWRITE_PNG_COMPRESSION, 1]); tot = 0
     for r in range(3):
         for c in range(4): tot += webp(C[r * 1300:(r + 1) * 1300, c * 1650:(c + 1) * 1650], f'w_{r}{c}', 82)

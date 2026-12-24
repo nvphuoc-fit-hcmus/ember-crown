@@ -52,6 +52,7 @@ def main():
     way = [hm] + [h['pos'] for h in D['strongholds']]
     for i in range(len(way) - 1):
         (x0, y0), (x1, y1) = way[i], way[i + 1]; cx, cy = (x0 + x1) / 2 + (120 if i % 2 else -120), (y0 + y1) / 2 + (-90 if i % 2 else 90); q = np.linspace(0, 1, 60)[:, None]; b = (1 - q) ** 2 * np.array([x0, y0 + 30]) + 2 * q * (1 - q) * np.array([cx, cy]) + q ** 2 * np.array([x1, y1 + 30]); cv2.polylines(clear, [(b / 4).astype(np.int32)], False, 0, 34)
+    dens[2330 // 4:] = 0   # dải hoà với vùng nam: không trồng cây để khỏi mờ nửa chừng
     dens *= cv2.GaussianBlur(clear, (0, 0), 3)
     S = sprites(); names = ['pine', 'pine2', 'pine3', 'oak', 'oak2']; base = {'pine': 118, 'pine2': 104, 'pine3': 82, 'oak': 86, 'oak2': 96}; bank = []
     for nm in names:

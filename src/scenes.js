@@ -119,6 +119,19 @@
     return key;
   }
 
+  // đưa sprite vào khung luỹ thừa 2 để GPU tạo mipmap: thu nhỏ mịn, không răng cưa
+  function potTextures(sc) {
+    const cl = (G.s && G.s.b.castle) || 1, li = D.castleLooks.indexOf(F.look(cl)), touch = navigator.maxTouchPoints > 0;
+    const near = [li, li + 1].map(i => D.castleLooks[i] && D.castleLooks[i].img);
+    for (const k of IMGS) {
+      if (/^(bg_|w_\d|i_)/.test(k) || !sc.textures.exists(k)) continue;
+      const im = sc.textures.get(k).getSourceImage(), big = /^(x_|h_|e_dragon|e_gorthak)/.test(k) || (/^b_castle/.test(k) && (!touch || near.includes(k)));
+      const mx = big ? 1020 : 508, q = Math.min(1, mx / Math.max(im.width, im.height)), w = Math.round(im.width * q), h = Math.round(im.height * q), p2 = v => Math.pow(2, Math.ceil(Math.log2(v + 4)));
+      const c = document.createElement('canvas'); c.width = p2(w); c.height = p2(h); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 2, 2, w, h);
+      sc.textures.remove(k); const t = sc.textures.addCanvas(k, c); t.get().setSize(w, h, 2, 2);
+    }
+  }
+
   // ======================= BOOT =======================
   class Boot extends Phaser.Scene {
     constructor() { super('Boot'); }
@@ -130,6 +143,7 @@
       MUSIC.forEach(k => this.load.audio(k, [`assets/audio/${k}.ogg`, `assets/audio/${k}.mp3`]));
     }
     create() {
+      try { potTextures(this); } catch (e) { console.warn('mipmap', e); }
       // texture sinh bằng code
       const g = this.make.graphics({ x: 0, y: 0, add: false });
       for (let r = 16; r > 0; r--) { g.fillStyle(0xffffff, (1 - r / 16) ** 1.6 * 0.9); g.fillCircle(16, 16, r); }
@@ -935,7 +949,7 @@
       this.game = new Phaser.Game({
         type: Phaser.AUTO, parent: 'game', backgroundColor: '#0b0907',
         scale: { mode: Phaser.Scale.NONE, width: Math.round(window.innerWidth * GFX.R), height: Math.round(window.innerHeight * GFX.R), zoom: 1 / GFX.R },
-        render: { antialias: true, roundPixels: false },
+        render: { antialias: true, roundPixels: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
         input: { activePointers: 3 },
         scene: [Boot, City, World, Battle].concat(window.ExtraScenes || []),
       });

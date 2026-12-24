@@ -127,6 +127,12 @@
         const sh = add(sc.add.ellipse(b.x, b.y + 4, 150, 46, 0x000000, 0.42)), im = add(sc.add.image(b.x, b.y + 14, sp.img).setOrigin(0.5, 0.97)); const k = 178 / im.height; im.setScale(k);
         sc.tweens.add({ targets: im, scaleY: k * 1.035, scaleX: k * 0.985, yoyo: true, repeat: -1, duration: 1100 + (b.x % 5) * 90, ease: 'Sine.inOut' });
         const bg = add(label(sc, b.x, b.y + 36, `${hot ? '🔒 ' : ''}${b.lv}`, { size: 22, bg: hot ? '#333333e6' : b.lv === mx ? '#b0181ce6' : '#6a2a9ae6', stroke: 3 })); clickable(sc, im, () => UI.openTarget('beast', b.id)); if (hot) im.setTint(0x999999);
+        // lảng vảng quanh chỗ ở, quay mặt theo hướng đi (tranh gốc quay trái); đứng lại khi có quân đang tới đánh
+        if (!this.s.marches.some(m => m.tid === b.id)) {
+          const d = 46 + (b.y % 4) * 9, go = 5200 + (b.x % 7) * 420; [im, sh, bg].forEach(o => { o.x -= d; }); im.flipX = true;
+          sc.tweens.add({ targets: [im, sh, bg], x: `+=${d * 2}`, duration: go, hold: 1400, yoyo: true, repeat: -1, repeatDelay: 1400, ease: 'Sine.inOut', onYoyo: (t, o) => { if (o === im) im.flipX = false; }, onRepeat: (t, o) => { if (o === im) im.flipX = true; } });
+          sc.tweens.add({ targets: im, angle: { from: -1.6, to: 1.6 }, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        }
         if (b.fresh) { b.fresh = false; [im, bg, sh].forEach(o => { o.alpha = 0; }); sc.tweens.add({ targets: [im, bg], alpha: 1, duration: 700 }); sc.tweens.add({ targets: sh, alpha: 1, duration: 700 }); }
       }
     },
