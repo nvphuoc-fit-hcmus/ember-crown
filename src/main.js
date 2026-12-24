@@ -9,6 +9,11 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(); else G.tick(); });
   window.addEventListener('pagehide', () => G.save());
 
+  // hai thẻ cùng mở một bản lưu sẽ ghi đè lẫn nhau: thẻ cũ tự khóa lại
+  const TAB = Math.random().toString(36).slice(2), claim = () => { try { localStorage.setItem('ec_tab', TAB); } catch (e) { } };
+  window.addEventListener('storage', e => { if (e.key !== 'ec_tab' || !e.newValue || e.newValue === TAB || G.frozen) return; G.save(); G.frozen = true; const d = document.createElement('div'); d.id = 'tablock'; d.innerHTML = '<div><h3>Game đang mở ở thẻ khác</h3><p>Thẻ này đã tạm dừng để không ghi đè tiến trình.</p><button class="btn big">Chơi ở đây</button></div>'; d.querySelector('button').onclick = () => location.reload(); document.body.appendChild(d); if (window.Snd) Snd.mute(true); });
+  if (G.restored) setTimeout(() => UI.toast('🛟 Bản lưu bị lỗi, đã khôi phục từ bản dự phòng gần nhất'), 2500);
+
   G.on('battle', (rep, m, offline) => Scenes.onBattleEvent(rep, offline || document.hidden));
 
   const start = () => {
@@ -46,7 +51,7 @@
       draw();
       try { Snd.game.sound.unlock(); } catch (e) { }
       Snd.music('music_title');
-      $('#btn-start').onclick = () => {
+      $('#btn-start').onclick = () => { claim();
         Snd.mute(G.s.muted);
         Snd.play('click');
         t.classList.add('hidden');

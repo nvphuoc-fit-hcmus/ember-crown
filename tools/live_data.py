@@ -197,6 +197,18 @@ arena = {
     "daily": {"win": {"res": 0.12, "medal": 1}},
 }
 
+# ---------- Trùm Thế Giới (T7–CN) ----------
+boss = {
+    "minQuest": 12, "tries": 3, "limit": 75, "power": 0.8, "barHp": 34,     # một lớp máu = 34 giây sát thương thường của đoàn quân
+    "list": [
+        {"sp": "dragon", "name": "Vyrmax Tái Sinh", "img": "e_dragon", "hp": 1, "atk": 1.0, "cast": 0.5, "mark": "burn", "moves": ["Vuốt Tro Tàn", "Biển Lửa"], "weak": "archer", "color": "#5a1408", "fx": "firefly", "lore": "Tro tàn tụ lại. Nó nhớ mặt kẻ đã giết mình."},
+        {"sp": "gorthak", "name": "Bạo Chúa Gorthak", "img": "e_gorthak", "hp": 1, "atk": 1.05, "cast": 0.35, "mark": "burn", "moves": ["Búa Địa Chấn", "Gầm Cuồng Nộ"], "weak": "mage", "color": "#4a2408", "fx": "firefly", "lore": "Cây búa còn nóng từ lò rèn địa ngục."},
+        {"sp": "ancient", "name": "Cổ Thụ Nguyên Thủy", "img": "x_treant", "hp": 1, "atk": 0.95, "cast": 0.5, "mark": "heal", "moves": ["Rễ Xuyên Tâm", "Ôm Trọn Sinh Mệnh"], "weak": "mage", "color": "#1a3a14", "fx": "firefly", "lore": "Khu rừng đầu tiên chưa từng ngủ."},
+        {"sp": "queen", "name": "Nữ Hoàng Sa Mạc", "img": "x_scorpion", "hp": 1, "atk": 1.05, "cast": 0.45, "mark": "burn", "moves": ["Ngòi Tử Thần", "Bão Cát Độc"], "weak": "infantry", "color": "#5a1424", "fx": "petal", "lore": "Mỗi giọt nọc là một vương quốc đã mất."}],
+    "ref": 1.0, "attempt": {"res": 0.25, "resBar": 0.12, "gems": 4, "gemsMax": 28, "medal": 1, "medalMax": 8},
+    "rank": [{"to": 1, "reward": {"res": 6, "bag": ["chest2", "chest2", "chest2"], "gems": 260, "medal": 60, "gear": True, "xp": 60}}, {"to": 3, "reward": {"res": 4.5, "bag": ["chest2", "chest2"], "gems": 180, "medal": 42, "xp": 50}}, {"to": 10, "reward": {"res": 3, "bag": ["chest2", "sp60"], "gems": 100, "medal": 26, "xp": 40}}, {"to": 20, "reward": {"res": 2, "bag": ["chest", "sp60"], "gems": 50, "medal": 14, "xp": 25}}, {"to": 30, "reward": {"res": 1, "bag": ["chest"], "gems": 20, "medal": 8, "xp": 15}}],
+}
+
 if __name__ == "__main__":
     print("Tết", tet); print("Trung Thu", midautumn)
     for p in packs + list(boost.values()): print(p["id"], p["vnd"], p["value"], "%", p["vip"])

@@ -21,23 +21,23 @@
     // o: {army, hero, heroLv, buffs, sp, level, lair, allies:[{pow}], seed, auto}
     constructor(D, o) {
       const H = D.hunt; this.D = D; this.o = o; this.H = H; this.C = H.combat; this.rnd = mulberry(o.seed || 1);
-      this.sp = H.species[o.sp]; this.P = H.need[o.level - 1] * (o.lair ? H.lair.power : 1);
+      this.sp = o.spd || H.species[o.sp]; this.P = o.P || H.need[o.level - 1] * (o.lair ? H.lair.power : 1); this.dealt = 0; this.bars = 0;
       this.st = armyStat(D, o.army, o.buffs || []);
       const wk = this.st.cls[this.sp.weak]; if (wk) this.st.off += wk.off * 0.25;   // binh chủng khắc chế loài này
       this.ally = (o.allies || []).reduce((a, x) => a + x.pow, 0);
       const C = this.C;
       this.hpMax = this.hp = (this.st.def + this.ally) * C.armyHp;
-      this.bMax = this.b = this.P * C.beastHp * this.sp.hp;
-      this.poiseMax = C.poise; this.poise = this.poiseMax; this.t = 0; this.limit = o.lair ? C.limitLair : C.limit;
+      this.bMax = this.b = o.barHp ? this.st.off * C.armyDps * o.barHp : this.P * C.beastHp * this.sp.hp;
+      this.poiseMax = C.poise; this.poise = this.poiseMax; this.t = 0; this.limit = o.limit || (o.lair ? C.limitLair : C.limit);
       this.rage = 0; this.cd = {}; CLS.concat('ult').forEach(k => { this.cd[k] = 0; });
       this.shield = 0; this.burn = 0; this.volley = 0; this.slow = 0; this.buff = 0; this.broken = 0; this.weak = []; this.recover = 0; this.chill = 0;
       this.nextSp = 3.2; this.cast = null; this.over = null; this.ev = []; this.stat = { perfect: 0, breaks: 0, interrupts: 0, taps: 0, hits: 0 }; this.auto = !!o.auto; this.ai = {}; this.petCd = o.pet ? 6 : 0;
     }
     has(k) { return k === 'ult' ? !!this.o.hero : !!(this.st.cls[k] && this.st.cls[k].n > 0); }
     eff(k) { const c = this.st.cls[k]; return c ? this.st.off * (0.45 + 1.1 * Math.min(1, c.off / Math.max(1, this.st.off) * 1.6)) : 0; }
-    get enraged() { return this.b < this.bMax * this.C.enrageAt; }
+    get enraged() { return this.o.barHp ? this.t > this.limit * 0.6 : this.b < this.bMax * this.C.enrageAt; }
     emit(type, d) { this.ev.push(Object.assign({ type, t: this.t }, d)); }
-    hit(dmg, src) { const v = dmg * (this.broken > 0 ? this.C.breakMult : 1) * (this.buff > 0 ? 1.35 : 1); this.b = Math.max(0, this.b - v); if (src) this.emit('dmg', { v, src, crit: this.broken > 0 }); return v; }
+    hit(dmg, src) { const v = dmg * (this.broken > 0 ? this.C.breakMult : 1) * (this.buff > 0 ? 1.35 : 1); this.dealt += v; this.b = Math.max(0, this.b - v); if (src) this.emit('dmg', { v, src, crit: this.broken > 0 }); return v; }
     hurtPoise(v) { if (this.over || this.broken > 0) return; this.poise -= v; if (this.poise <= 0) { this.poiseMax *= 1.2; this.poise = this.poiseMax; this.broken = this.C.breakSec; this.cast = null; this.nextSp = this.C.breakSec + 2.4; this.stat.breaks++; this.weak = [0, 1, 2].map(i => ({ id: i, x: 0.34 + 0.32 * this.rnd(), y: 0.18 + 0.2 * i + 0.1 * this.rnd() })); this.emit('break'); } }
     // người chơi bấm kỹ năng
     use(k) {
@@ -80,7 +80,7 @@
       if (this.volley > 0) { this.volley -= dt; this.hit(this.eff('archer') * C.skills.archer.dmg / 2 * dt); this.hurtPoise(5 * dt); }
       if (this.burn > 0) { this.burn -= dt; this.hit(this.eff('mage') * C.skills.mage.dmg / 6 * dt); }
       this.rage = Math.min(100, this.rage + C.rage * dt);
-      if (this.b <= 0) return this.end(true);
+      if (this.b <= 0) { if (!this.o.barHp) return this.end(true); this.bars++; this.b = this.bMax; this.emit('bar', { n: this.bars }); }   // trùm thế giới: hết lớp máu này tới lớp khác
       if (this.broken > 0) { this.broken -= dt; if (this.broken <= 0) { this.weak = []; this.emit('recover'); } }
       else {
         this.hurt(this.P * C.beastDps * this.sp.atk * (this.enraged ? 1.3 : 1) * (this.slow > 0 ? 0.7 : 1) * (this.shield > 0 ? 0.5 : 1) * dt); if (this.over) return;
@@ -88,7 +88,7 @@
         if (this.cast) { this.cast.t += dt; if (this.cast.t >= this.cast.dur) this.land(); }
         else if ((this.nextSp -= dt) <= 0) { const kind = this.rnd() < this.sp.cast ? 'cast' : 'smash'; this.cast = { kind, t: 0, dur: (kind === 'cast' ? C.castWind : C.smashWind) * (this.enraged ? 0.85 : 1), name: this.sp.moves[kind === 'cast' ? 1 : 0] }; this.ai = { ok: this.rnd() < C.aiSkill }; this.emit('wind', { kind, dur: this.cast.dur, name: this.cast.name }); }
       }
-      if (this.t >= this.limit) return this.end(false, 'time');
+      if (this.t >= this.limit) return this.end(!!this.o.barHp, 'time');
       if (this.auto) this.think(dt);
     }
     think(dt) {

@@ -436,6 +436,14 @@ svg.rv-c{width:230px;height:212px;overflow:visible;z-index:1}.rv-c .lid{transfor
 body:has(#tut:not(.hidden) .bubble) #modal:not(.hidden){box-sizing:border-box;padding-top:calc(env(safe-area-inset-top) + 100px)}body:has(#tut:not(.hidden) .bubble) #modal .panel{max-height:calc(100vh - 124px)}
 @media (max-height:480px){body:has(#tut:not(.hidden) .bubble) #modal:not(.hidden){padding-top:0}body:has(#tut:not(.hidden) .bubble) #modal .panel{max-height:94vh}}
 @media (max-height:480px){#tut .bubble{left:12px;transform:none;width:min(430px,50vw);bottom:calc(env(safe-area-inset-bottom) + 6px)}#tut .say{font-size:13px}}
+#lateload{position:fixed;inset:0;z-index:45;background:#0a0604cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ffe9c0}
+/* ---- v4.2 trùm thế giới ---- */
+.bsa{position:relative;height:280px;border-radius:16px;overflow:hidden;border:2px solid #ff6a3a;background:var(--c1);box-shadow:inset 0 0 60px #000}.bsa .hb-bg{inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:none;right:auto;bottom:auto}.bsa>canvas[data-fx]{position:absolute;inset:0;width:100%;height:100%}.bsa .bsa-i{position:absolute;left:12%;right:12%;top:26px;width:76%;height:236px;object-fit:contain;filter:drop-shadow(0 10px 20px #000)}.bsa-t{position:absolute;left:0;right:0;top:0;padding:12px 16px 26px;background:linear-gradient(180deg,#000c,transparent);z-index:2}.bsa-t b{font:700 25px/1.1 "Playfair Display SC",serif;color:#ffd9a0;text-shadow:0 2px 8px #000}.bsa-t small{display:block;font-size:12.5px;color:#ffe6cc;text-shadow:0 1px 4px #000}.bsa-b{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(0deg,#000c,transparent);z-index:2}
+.bsa-b .btn{white-space:nowrap;font-size:17px;padding:11px 20px}.bss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.bss div{padding:7px 4px;border-radius:12px;background:#1d1610;border:1px solid #4a3a26;text-align:center}.bss small{display:block;font-size:11px;color:var(--mute)}.bss b{font-size:17px;color:#ffd98a}.bss img{height:30px}
+.bstrip{position:relative;width:100%;display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:6px 14px 6px 6px;border-radius:14px;border:1px solid #8a3a1a;background:linear-gradient(100deg,var(--c1),#1a0d08 75%);color:#ffe9d0;font:inherit;text-align:left;cursor:pointer}.bstrip.on{border-color:#ff6a3a;box-shadow:0 0 18px #ff4a2066}.bstrip .bst-i{width:86px;height:66px;object-fit:contain}.bstrip span{flex:1}.bstrip b,.bstrip small{display:block}.bstrip b{font-size:15px}.bstrip small{font-size:12px;color:#ffc8a8}.bstrip em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}.bstrip u{position:absolute;top:-5px;right:-4px;text-decoration:none}
+.bsr-i{width:210px;height:150px;object-fit:contain}.bdmg{font:800 46px/1 "Be Vietnam Pro";color:#ffd23a;text-shadow:0 0 22px #ff8a20}.ares .up{color:#8fe06a}
+@media (max-height:480px){.bsa{height:200px}.bsa .bsa-i{height:170px;top:20px}}
+#tablock{position:fixed;inset:0;z-index:99;background:#0a0604e6;display:grid;place-items:center;text-align:center;color:#ffe9c0}#tablock h3{font-size:22px;color:#ffd98a}
 </style>
 </head>
 <body>
@@ -478,6 +486,7 @@ body:has(#tut:not(.hidden) .bubble) #modal:not(.hidden){box-sizing:border-box;pa
 <script src="src/glory.js"></script>
 <script src="src/scenes.js"></script>
 <script src="src/hunt.js"></script>
+<script src="src/boss.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 """QA · Quét UI: mở mọi bảng × cỡ màn hình × giai đoạn chơi, tự tìm lỗi bố cục. python3 tools/qa/ui_audit.py [view,view] [state,state] [bảng]"""
 from common import *
 PANELS = {
- 'dau_truong': "UI.openArena()", 'vien_chinh': "UI.openExp()",
+ 'ev_trum': "UI.openEvents('boss')", 'dau_truong': "UI.openArena()", 'vien_chinh': "UI.openExp()",
  'ev_hub': "UI.openEvents('hub')", 'ev_le': "UI.openEvents('holiday')", 'ev_dua': "UI.openEvents('race')", 'ev_giatoc': "UI.openEvents('duel')", 'ev_somua': "UI.openEvents('pass')", 'ev_lich': "UI.openEvents('cal')", 'ev_diemdanh': "UI.openEvents('login')", 'hom_thu': "UI.openReports('mail')",
  'ch_noibat': "StoreUI.open('hot')", 'ch_ngay': "StoreUI.open('day')", 'ch_chuoi': "StoreUI.open('chain')", 'ch_the': "StoreUI.open('card')", 'ch_gem': "StoreUI.open('gem')", 'ch_ls': "StoreUI.open('log')", 'pop_dau': "StoreUI.offer('first')", 'pop_dp': "(Store.onCastle(15),StoreUI.offer('boost15'))", 'xacnhan': "StoreUI.confirm('builder')",
 
