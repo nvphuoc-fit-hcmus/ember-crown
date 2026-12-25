@@ -10,7 +10,7 @@
     'b_castle', 'b_castle1', 'b_castle2', 'b_castle3', 'b_castle4', 'b_castle5', 'b_castle6', 'b_castle7', 'b_castle8', 'b_castle9', 'b_farm', 'b_sawmill', 'b_mine', 'b_barracks', 'b_tavern', 'b_warehouse', 'b_market', 'b_watch', 'b_forge', 'b_gate', 'b_hospital',
     'm_camp', 'm_ruin', 'm_stronghold', 'm_citadel', 'm_node_food', 'm_node_wood', 'm_node_gold',
     'x_treant', 'x_frost', 'x_golem', 'x_griffin', 'x_hydra', 'x_scorpion', 'm_lair', 'i_stam',
-    'w_00', 'w_01', 'w_02', 'w_03', 'w_10', 'w_11', 'w_12', 'w_13', 'w_20', 'w_21', 'w_22', 'w_23',
+    'w_all', 'm_pass', 'm_big_food', 'm_big_wood', 'm_big_gold', 'm_big_gem', 'x_panther', 'x_crab', 'x_worm', 'x_fox', 'x_mammoth', 'x_stag', 'x_toad', 'x_phoenix',
     'bg_city', 'bg_battle', 'bg_title'];
   const SFX = ['chest', 'star', 'token', 'popup', 'click', 'build', 'complete', 'coin', 'train', 'sword', 'arrow', 'magic', 'hit', 'error', 'levelup', 'victory', 'defeat', 'march', 'roar', 'quest',
     'shield', 'meteor', 'cutin', 'harvest', 'breath'];
@@ -24,10 +24,10 @@
       [li, li + 1].forEach(i => D.castleLooks[i] && ok.add(D.castleLooks[i].img)); for (const id in D.buildings) if (id !== 'castle') ok.add(D.buildings[id].img);
       for (const k in (G.s && G.s.troops) || {}) if (G.s.troops[k] > 0 && D.troops[k]) ok.add(D.troops[k].img); return [...ok];
     },
-    need: { get World() { return G.huntOpen && G.huntOpen() ? /^(w_[01][01]|m_|e_|x_|h_)/ : /^(w_[01][01]|m_|e_|h_)/; }, Battle: /^(bg_battle|e_|u_|h_)/, Hunt: /^(bg_battle|x_|u_|h_)/ },
+    need: { get World() { return G.huntOpen && G.huntOpen() ? /^(w_all|m_|e_|x_(treant|frost|golem|griffin|hydra|scorpion)|h_)/ : /^(w_all|m_|e_|h_)/; }, Battle: /^(bg_battle|e_|u_|h_)/, Hunt: /^(bg_battle|x_|u_|h_)/ },
     q: [], total: 0, done: 0, wait: [], cbs: {}, when(k, f) { (this.cbs[k] = this.cbs[k] || []).push(f); },
     start(game) {
-      this.game = game; const T = game.textures, rank = k => /^w_[01][01]/.test(k) ? 0 : /^(m_|e_|h_|w_)/.test(k) ? 1 : k === 'bg_battle' ? 2 : /^(x_|u_)/.test(k) ? 3 : 4;
+      this.game = game; const T = game.textures, rank = k => k === 'w_all' ? 0 : /^(m_|e_|h_|w_)/.test(k) ? 1 : k === 'bg_battle' ? 2 : /^(x_|u_)/.test(k) ? 3 : 4;
       this.q = IMGS.filter(k => !T.exists(k) && k !== 'bg_title').sort((a, b) => rank(a) - rank(b)).map(k => ({ k, n: 0 })); this.total = this.q.length; for (let i = 0; i < 4; i++) this.next(); this.audio();
     },
     left(name) { const r = this.need[name]; return !r ? 0 : IMGS.filter(k => r.test(k) && !this.game.textures.exists(k) && !(this.bad || {})[k]).length; },
@@ -51,7 +51,7 @@
   // diện mạo thành: nếu ảnh chưa tải kịp thì dùng bậc gần nhất đã có
   function castleTex(sc, k) { k = k || F.look(G.s.b.castle || 1).img; if (sc.textures.exists(k)) return k; const f = D.castleLooks.map(x => x.img).filter(x => sc.textures.exists(x)); return f[f.length - 1] || 'b_castle1'; }
   function addPot(T, k, im) {
-    if (/^(bg_|w_\d|i_)/.test(k)) return T.addImage(k, im);
+    if (/^(bg_|w_|i_)/.test(k)) return T.addImage(k, im);
     const cl = (G.s && G.s.b.castle) || 1, li = D.castleLooks.indexOf(F.look(cl)), near = [li, li + 1].map(i => D.castleLooks[i] && D.castleLooks[i].img), touch = navigator.maxTouchPoints > 0;
     const big = /^(x_|h_|e_dragon|e_gorthak)/.test(k) || (/^b_castle/.test(k) && (!touch || near.includes(k)));
     const mx = big ? 1020 : 508, q = Math.min(1, mx / Math.max(im.width, im.height)), w = Math.round(im.width * q), h = Math.round(im.height * q), p2 = v => Math.pow(2, Math.ceil(Math.log2(v + 4)));
@@ -174,7 +174,7 @@
   // chớp sáng dịu: tối đa 45% để không gây khó chịu cho người nhạy ánh sáng (tắt rung = 15%)
   (() => { const C = Phaser.Cameras.Scene2D.Camera.prototype, f0 = C.flash; C.flash = function (...a) { this.flashEffect.alpha = G.s && G.s.lessShake ? 0.15 : 0.45; return f0.apply(this, a); }; })();
   function potTextures(sc) {
-    for (const k of IMGS) { if (/^(bg_|w_\d|i_)/.test(k) || !sc.textures.exists(k)) continue; const im = sc.textures.get(k).getSourceImage(); sc.textures.remove(k); addPot(sc.textures, k, im); }
+    for (const k of IMGS) { if (/^(bg_|w_|i_)/.test(k) || !sc.textures.exists(k)) continue; const im = sc.textures.get(k).getSourceImage(); sc.textures.remove(k); addPot(sc.textures, k, im); }
   }
 
   // ======================= BOOT =======================
@@ -470,6 +470,29 @@
   }
 
   // ======================= WORLD =======================
+  // bản đồ 9900×7800 chia 6×6 ô vẽ đúng 1:1. Luôn có ảnh toàn cảnh nhẹ ở dưới; ô nét chỉ tải khi lọt vào khung nhìn và trả bộ nhớ khi đi xa
+  class Tiles {
+    constructor(sc, pipe) {
+      this.sc = sc; this.pipe = pipe; this.m = new Map(); this.busy = 0; this.t = 0; const W = D.world, T = sc.textures, base = () => {
+        if (!T.exists('w_all') || Scenes.world !== sc) return; const tx = T.get('w_all'), src = tx.getSourceImage(), bw = Math.round(src.width * W.baseW / W.w), bh = Math.round(src.height * W.baseH / W.h);
+        if (!tx.has('old')) { tx.add('old', 0, 0, 0, bw, bh); tx.add('east', 0, bw, 0, src.width - bw, bh); tx.add('south', 0, 0, bh, src.width, src.height - bh); }
+        const a = sc.add.image(0, 0, 'w_all', 'old').setOrigin(0).setDisplaySize(W.baseW + 1, W.baseH + 1).setDepth(-3); if (pipe) a.setPipeline(pipe); sc.add.image(W.baseW, 0, 'w_all', 'east').setOrigin(0).setDisplaySize(W.w - W.baseW, W.baseH + 1).setDepth(-3); sc.add.image(0, W.baseH, 'w_all', 'south').setOrigin(0).setDisplaySize(W.w, W.h - W.baseH).setDepth(-3);
+      };
+      if (T.exists('w_all')) base(); else Late.when('w_all', base);
+      sc.events.once('shutdown', () => { this.dead = true; for (const [k, o] of this.m) if (o.im) { o.im.destroy(); if (!/^w_[01][01]$/.test(k) && T.exists(k)) T.remove(k); } this.m.clear(); });
+    }
+    update(now) {
+      if (now - this.t < 140) return; this.t = now; const cam = this.sc.cameras.main, v = cam.worldView, px = cam.zoom, T = this.sc.textures; if (!v.width) return; const want = [], cx = v.centerX, cy = v.centerY, pad = 260;
+      // thu quá nhỏ thì ảnh toàn cảnh đã đủ nét, khỏi tải ô
+      if (px > .19) for (let r = Math.max(0, Math.floor((v.y - pad) / 1300)); r <= Math.min(5, Math.floor((v.bottom + pad) / 1300)); r++) for (let c = Math.max(0, Math.floor((v.x - pad) / 1650)); c <= Math.min(5, Math.floor((v.right + pad) / 1650)); c++) want.push([`w_${r}${c}`, r, c, Math.hypot(c * 1650 + 825 - cx, r * 1300 + 650 - cy)]);
+      want.sort((a, b) => a[3] - b[3]); const W = new Set(want.map(w => w[0])); for (const w of want) { const o = this.m.get(w[0]); if (o) { o.used = now; continue; } if (this.busy >= 3) break; this.load(w[0], w[1], w[2], now); }
+      const cap = Math.max(want.length + 3, 13); if (this.m.size > cap) { const old = [...this.m].filter(([k, o]) => o.im && !W.has(k)).sort((a, b) => a[1].used - b[1].used).slice(0, this.m.size - cap); for (const [k, o] of old) { o.im.destroy(); T.remove(k); this.m.delete(k); } }
+    }
+    load(k, r, c, now) {
+      const o = { used: now, im: null }, T = this.sc.textures; this.m.set(k, o); const put = () => { if (this.dead || !this.m.has(k)) return; o.im = this.sc.add.image(c * 1650, r * 1300, k).setOrigin(0).setDisplaySize(1651, 1301).setDepth(-1); if (this.pipe && r < 3 && c < 4) o.im.setPipeline(this.pipe); o.im.setAlpha(0); this.sc.tweens.add({ targets: o.im, alpha: 1, duration: 220 }); };
+      if (T.exists(k)) return put(); this.busy++; const im = new Image(); im.onload = () => { this.busy--; if (this.dead) return; if (!T.exists(k)) T.addImage(k, im); put(); }; im.onerror = () => { this.busy--; this.m.delete(k); }; im.src = `assets/img/${k}.webp`;
+    }
+  }
   // mùa đông: shader phủ tuyết lên cỏ và tán cây, giữ nét tranh gốc, không tốn thêm ảnh tải
   const SNOW_FS = `precision mediump float; uniform sampler2D uMainSampler; varying vec2 outTexCoord; varying float outTintEffect; varying vec4 outTint;
     void main(){ vec4 c = texture2D(uMainSampler, outTexCoord); float l = dot(c.rgb, vec3(.3,.59,.11)); float g = smoothstep(-.02,.10, c.g - max(c.r*.92, c.b)); float w = smoothstep(.10,.34,l);
@@ -480,10 +503,7 @@
     create() {
       Scenes.world = this; Scenes.cur = 'World'; UI.show('world'); Snd.music('music_city'); Snd.ambience('amb_world');
       const W = D.world.w, H = D.world.h;
-      const sp = SNOW() && this.renderer.pipelines ? snowPipe(this) : null;
-      // bản đồ chia 4×3 ô 1650×1300, vẽ đúng 1:1 (không phóng ảnh); chồng mép 1px tránh kẽ hở
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const k = `w_${r}${c}`, put = () => { const im = this.add.image(c * 1650, r * 1300, k).setOrigin(0).setDisplaySize(1651, 1301).setDepth(-1); if (sp) im.setPipeline(sp); };
-        if (this.textures.exists(k)) put(); else { this.add.rectangle(c * 1650, r * 1300, 1651, 1301, r === 2 || c > 1 ? 0x5a4632 : 0x5f7a34).setOrigin(0).setDepth(-2); Late.when(k, () => { if (Scenes.world === this) put(); }); } }
+      const BW = D.world.baseW, BH = D.world.baseH; this.tiles = new Tiles(this, SNOW() && this.renderer.pipelines ? snowPipe(this) : null);
       // vignette + lớp màu gợi hướng đông tro tàn
 
       camControls(this, W, H);
@@ -502,15 +522,16 @@
       }
       // sương mù vùng chưa khám phá
       const fx = D.fog.keep <= 3300 && G.s.cleared.keep ? D.fog.keep : G.s.cleared.ashfort ? D.fog.ashfort : G.s.cleared.thorn ? D.fog.thorn : D.fog.base;
-      this.fogX = G.s.cleared.citadel ? W + 200 : G.s.cleared.keep ? D.world.oldW + 150 : fx;
-      if (this.fogX < W) {
+      this.fogX = G.s.cleared.citadel ? BW + 200 : G.s.cleared.keep ? D.world.oldW + 150 : fx;
+      if (this.fogX < BW) {
         const fog = this.add.graphics();
-        fog.fillGradientStyle(0x0d0a12, 0x0d0a12, 0x0d0a12, 0x0d0a12, 0, 0.72, 0, 0.72); fog.fillRect(this.fogX - 380, 0, 380, H);
-        fog.fillStyle(0x0d0a12, 0.72); fog.fillRect(this.fogX, 0, W - this.fogX, H);
-        this.add.particles(0, 0, 'smoke', { x: { min: this.fogX - 200, max: W }, y: { min: 0, max: H }, lifespan: 9000, speedX: { min: -8, max: 8 }, speedY: { min: -5, max: 5 },
+        fog.fillGradientStyle(0x0d0a12, 0x0d0a12, 0x0d0a12, 0x0d0a12, 0, 0.72, 0, 0.72); fog.fillRect(this.fogX - 380, 0, 380, BH);
+        fog.fillStyle(0x0d0a12, 0.72); fog.fillRect(this.fogX, 0, BW - this.fogX, BH);
+        this.add.particles(0, 0, 'smoke', { x: { min: this.fogX - 200, max: BW }, y: { min: 0, max: BH }, lifespan: 9000, speedX: { min: -8, max: 8 }, speedY: { min: -5, max: 5 },
           scale: { start: 2.5, end: 4.5 }, alpha: { start: 0, end: 0.5, ease: 'Sine.inOut' }, tint: 0x9a8aa8, frequency: 420 });
-        label(this, this.fogX + 160, H * 0.5, '— Vùng chưa khám phá —', { size: 30, color: '#c8b8d8', stroke: 6 }).setAlpha(0.75);
+        label(this, this.fogX + 160, BH * 0.5, '— Vùng chưa khám phá —', { size: 30, color: '#c8b8d8', stroke: 6 }).setAlpha(0.75);
       }
+      this.lockLands();
       // tên vùng đất
       for (const r of D.regions) {
         const t = this.add.text(r.x, r.y, r.name.toUpperCase(), { fontFamily: FONT, fontSize: '40px', fontStyle: 'bold', color: '#fff4dc', stroke: '#2a1a0a', strokeThickness: 6, letterSpacing: 6 })
@@ -522,22 +543,38 @@
       this.layer = this.add.container(0, 0);
       this.lines = this.add.graphics().setDepth(9000);
       this.tokens = {};
-      this.add.particles(0, 0, 'spark', { x: { min: W * 0.6, max: W }, y: { min: 0, max: H }, lifespan: 3500, speedY: { min: -30, max: -10 }, scale: { start: 0.5, end: 0 }, tint: [0xff7a20, 0xffb040], blendMode: 'ADD', frequency: 90 }).setDepth(9500);
+      this.add.particles(0, 0, 'spark', { x: { min: BW * 0.6, max: BW }, y: { min: 0, max: BH }, lifespan: 3500, speedY: { min: -30, max: -10 }, scale: { start: 0.5, end: 0 }, tint: [0xff7a20, 0xffb040], blendMode: 'ADD', frequency: 90 }).setDepth(9500);
       this.build();
-      this._h = [['world', () => this.build()], ['march', () => { }]];
+      this._h = [['world', () => this.build()], ['march', () => { }], ['land', () => this.lockLands()]];
       this._h.forEach(([e, f]) => G.on(e, f));
       this.events.once('shutdown', () => { this._h.forEach(([e, f]) => { G.listeners[e] = (G.listeners[e] || []).filter(x => x !== f); }); Scenes.world = null; });
     }
+    // mây che vùng chưa khai phá: thấy lờ mờ đất bên dưới để muốn tới
+    lockLands() {
+      (this.veil || []).forEach(o => o.destroy()); this.veil = []; const add = o => { this.veil.push(o); return o; };
+      for (const l of D.lands) {
+        const [c, r] = l.cell, x = c * 3300, y = r * 1950, on = G.landOn(l.id);
+        const t = add(this.add.text(x + 1650, y + (on ? 150 : 900), l.name.toUpperCase(), { fontFamily: FONT, fontSize: on ? '44px' : '84px', fontStyle: 'bold', color: '#fff4dc', stroke: '#1a0f08', strokeThickness: 8, letterSpacing: 6 }).setOrigin(.5).setAlpha(on ? .5 : .92).setDepth(on ? 1 : 9450));
+        if (on) continue; t.setInteractive({ useHandCursor: true }); clickable(this, t, () => UI.openLands(l.id)); t.removeAllListeners('pointerover'); t.removeAllListeners('pointerout');
+        const e = G.landReq(l); add(this.add.rectangle(x, y, 3301, 1951, 0x0c1018, e ? .5 : .28).setOrigin(0).setDepth(20)); add(this.add.text(x + 1650, y + 1010, e ? `🔒  ${e}` : '⚔️  Cửa ải đang mở', { fontFamily: FONT, fontSize: '46px', fontStyle: 'bold', color: e ? '#ffd9a0' : '#a8ff9a', stroke: '#1a0f08', strokeThickness: 7 }).setOrigin(.5).setDepth(9450));
+        for (let i = 0; i < 9; i++) { const q = add(this.add.image(x + 250 + (i % 3) * 1400 + Math.random() * 260, y + 250 + Math.floor(i / 3) * 720, 'smoke').setScale(16 + Math.random() * 7, 8 + Math.random() * 3).setTint(e ? 0x8a93a8 : 0xc8c0b0).setAlpha(.34).setDepth(21)); this.tweens.add({ targets: q, x: `+=${160 + Math.random() * 160}`, yoyo: true, repeat: -1, duration: 9000 + i * 900, ease: 'Sine.inOut' }); }
+      }
+    }
+    // vật ngoài khung nhìn không gửi cho GPU
+    cull(now) {
+      if (now - (this._ct || 0) < 180) return; this._ct = now; const v = this.cameras.main.worldView, p = 420; if (!v.width) return; const x0 = v.x - p, x1 = v.right + p, y0 = v.y - p, y1 = v.bottom + p;
+      for (const o of this.layer.list) { if (o.type === 'ParticleEmitter') continue; const s = o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1; if (o.visible !== s) o.visible = s; }
+    }
     build() {
-      this.layer.removeAll(true);
+      this.layer.removeAll(true); this._ct = 0;
       this.camps = {};
       const add = (o) => { this.layer.add(o); return o; };
       // nhà
       const [hx, hy] = D.world.home;
       const CL = G.s.b.castle || 1, lk = F.look(CL), li = D.castleLooks.indexOf(lk), hw = 170 + 24 * li;
       if (li >= 4) {   // hào quang uy quyền cho các bậc cao
-        const aura = add(this.add.ellipse(hx, hy + 10, hw * 1.5, hw * 0.6, li >= 7 ? 0xffd34a : 0xffa53a, 0.18 + 0.03 * li).setBlendMode('ADD'));
-        this.tweens.add({ targets: aura, alpha: 0.45, scaleX: 1.08, scaleY: 1.08, yoyo: true, repeat: -1, duration: 1300 });
+        const aura = add(this.add.ellipse(hx, hy + 10, hw * 1.5, hw * 0.6, li >= 7 ? 0xffd34a : 0xffa53a, (0.18 + 0.03 * li) * (SNOW() ? 0.35 : 1)).setBlendMode('ADD'));
+        this.tweens.add({ targets: aura, alpha: SNOW() ? 0.2 : 0.45, scaleX: 1.08, scaleY: 1.08, yoyo: true, repeat: -1, duration: 1300 });
       }
       if (li >= 6) add(this.add.particles(hx, hy - hw * 0.3, 'spark', { lifespan: 1800, speedY: { min: -50, max: -15 }, x: { min: -hw * 0.5, max: hw * 0.5 }, scale: { start: 0.7, end: 0 }, tint: [0xffe08a, 0xfff6c8], blendMode: 'ADD', frequency: 120 }));
       const home = add(this.add.image(hx, hy, castleTex(this, lk.img)).setOrigin(0.5, 0.7)); home.setScale(hw / home.width);
@@ -596,8 +633,8 @@
         clickable(this, im, () => UI.openTarget('ruin', r.id));
       }
       for (const n of G.s.world.nodes) {
-        const im = add(this.add.image(n.x, n.y, D.nodes[n.type].img).setOrigin(0.5, 0.7)); im.setScale(110 / im.width);
-        add(label(this, n.x, n.y + 40, `${{ food: '🌾', wood: '🪵', gold: '🪙' }[n.type]} ${fmt(n.amount)}`, { size: 17, bg: '#00000099', stroke: 2 }));
+        const lv = n.lv || 1, im = add(this.add.image(n.x, n.y, D.nodes[n.type].img).setOrigin(0.5, 0.7)); im.setScale((100 + lv * 6) / im.width);
+        add(label(this, n.x, n.y + 42 + lv, `${{ food: '🌾', wood: '🪵', gold: '🪙' }[n.type]} ${lv} · ${fmt(n.amount)}`, { size: 17, bg: ['#00000099', '#1d4a1ccc', '#1d3a6acc', '#5a1d7acc'][Math.min(3, Math.floor((lv - 1) / 3))], stroke: 2 }));
         clickable(this, im, () => UI.openTarget('node', n.id));
         if (n.fresh) { im.setAlpha(0); this.tweens.add({ targets: im, alpha: 1, duration: 800 }); n.fresh = false; }
       }
@@ -613,14 +650,15 @@
       const cam = this.cameras.main, z = cam.zoom / GFX.R;
       return { x: (best.x - 65 - cam.worldView.x) * z, y: (best.y - 90 - cam.worldView.y) * z, w: 130 * z, h: 120 * z };
     }
-    update() {
+    update(tm) {
+      this.tiles.update(tm); this.cull(tm);
       if (this.bounty) this.bounty.t.setText('⏳ ' + G.fmtT((this.bounty.c.expires - G.now()) / 1000));
       const g = this.lines; g.clear();
       const alive = new Set();
       for (const m of G.s.marches) {
         alive.add(m.id);
         const [x, y] = G.marchPos(m), [hx, hy] = D.world.home;
-        const col = m.phase === 'back' ? 0x8fd0ff : m.kind === 'node' ? 0x9be07a : 0xff6a4a;
+        const col = m.phase === 'back' ? 0x8fd0ff : m.kind === 'node' || m.kind === 'mine' ? 0x9be07a : 0xff6a4a;
         // đường nét đứt
         const tx = m.phase === 'back' ? hx : m.pos[0], ty = m.phase === 'back' ? hy : m.pos[1];
         const len = Math.hypot(tx - x, ty - y), n = Math.floor(len / 26);

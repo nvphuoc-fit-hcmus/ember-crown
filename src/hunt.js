@@ -29,7 +29,7 @@
     huntTarget(kind, id) {
       const h = this.hs();
       if (kind === 'beast') { const b = h.beasts.find(x => x.id === id); if (!b) return null; const sp = H.species[b.sp]; return { kind, id, pos: [b.x, b.y], level: b.lv, name: sp.name, sp: b.sp, need: H.need[b.lv - 1], reward: this.huntReward(b.lv) }; }
-      const i = +id, L = H.lair.spots[i]; if (!L) return null; const lv = this.lairLevel(i), sp = SP[(i * 2 + (h.lairs[i] ? h.lairs[i].n : 0)) % SP.length];
+      const i = +id, L = H.lair.spots[i]; if (!L) return null; const lv = this.lairLevel(i), SA = this.spAvail(), sp = SA[(i * 2 + (h.lairs[i] ? h.lairs[i].n : 0)) % SA.length];
       return { kind, id, pos: L[1], level: lv, name: L[0], sp, need: Math.round(H.need[lv - 1] * H.lair.power), reward: this.huntReward(lv, H.lair.reward) };
     },
     lairLevel(i) { const h = this.hs(), w = h.lairs[i]; return Math.max(3, Math.min(D.camps.length, (w && w.lv) || h.lv + H.lair.spots[i][2])); },
@@ -95,8 +95,8 @@
     huntNext(m) { const mx = this.huntMax(); return this.hs().beasts.filter(b => b.lv <= mx && b.lv >= mx - 3 && !this.s.marches.some(x => x.tid === b.id)).sort((a, b) => F.dist(m.pos, [a.x, a.y]) - F.dist(m.pos, [b.x, b.y]))[0] || null; },
     huntOn(m) { const b = this.huntNext(m); if (!b) return { ok: false, msg: 'Chưa có quái thú phù hợp quanh đây' }; const tg = this.target('beast', b.id), e = this.huntCheck(tg); if (e) return { ok: false, msg: e }; this.pay1(tg); this.redirect(m, tg, this.now()); this.save(); this.emit('march', m); return { ok: true, tg }; },
     freeSpot(near, r0, r1) {
-      const W = D.world, s = this.s, h = this.hs(), used = s.world.camps.concat(s.world.nodes, h.beasts).map(c => [c.x, c.y]).concat(D.strongholds.map(x => x.pos), D.ruins.map(r => r.pos), H.lair.spots.map(l => l[1]), [W.home]);
-      for (let k = 0; k < 500; k++) { const a = Math.random() * 6.283, d = r0 + Math.random() * (r1 - r0) + k * 2, x = near[0] + Math.cos(a) * d, y = near[1] + Math.sin(a) * d * 0.8; if (x < 170 || y < 170 || x > W.w - 170 || y > W.h - 150) continue; if (used.every(p => Math.hypot(p[0] - x, p[1] - y) > 185)) return [Math.round(x), Math.round(y)]; }
+      const W = D.world, s = this.s, h = this.hs(), used = s.world.camps.concat(s.world.nodes, h.beasts).map(c => [c.x, c.y]).concat(D.strongholds.map(x => x.pos), D.ruins.map(r => r.pos), H.lair.spots.map(l => l[1]), D.mines.filter(m => !m.land).map(m => m.pos), [W.home]);
+      for (let k = 0; k < 500; k++) { const a = Math.random() * 6.283, d = r0 + Math.random() * (r1 - r0) + k * 2, x = near[0] + Math.cos(a) * d, y = near[1] + Math.sin(a) * d * 0.8; if (x < 170 || y < 170 || x > W.baseW - 170 || y > W.baseH - 150) continue; if (used.every(p => Math.hypot(p[0] - x, p[1] - y) > 185)) return [Math.round(x), Math.round(y)]; }
       return null;
     },
     spawnBeast(sp, lv, near) {
@@ -106,11 +106,11 @@
     },
     // kính lúp: tìm con gần nhất đúng loài + cấp, không có thì dụ một con tới
     huntFind(sp, lv) { const h = this.hs(); let b = h.beasts.filter(x => x.lv === lv && (!sp || x.sp === sp) && !this.s.marches.some(m => m.tid === x.id)).sort((a, c) => F.dist(D.world.home, [a.x, a.y]) - F.dist(D.world.home, [c.x, c.y]))[0];
-      if (!b) { const drop = h.beasts.find(x => x.lv !== lv && !this.s.marches.some(m => m.tid === x.id)); if (drop && h.beasts.length >= H.count + 3) h.beasts = h.beasts.filter(x => x !== drop); b = this.spawnBeast(sp, lv); if (b) this.emit('world'); } return b; },
+      if (!b) { const drop = h.beasts.find(x => x.lv !== lv && !this.s.marches.some(m => m.tid === x.id)); if (drop && h.beasts.length >= H.count + 2 * this.landCount() + 3) h.beasts = h.beasts.filter(x => x !== drop); b = this.spawnBeast(sp, lv); if (b) this.emit('world'); } return b; },
     huntTick(t) {
       if (!this.huntOpen() || !this.s.world) return; const h = this.hs();
       if (h.respawn.length) h.respawn = h.respawn.filter(x => x > t);
-      const want = H.count - h.respawn.length; let add = false;
+      const want = H.count + 2 * this.landCount() - h.respawn.length; let add = false;
       while (h.beasts.length < want) { if (!this.spawnBeast()) break; add = true; }
       // thợ săn lên cấp: thay dần những con quá yếu
       const mx = this.huntMax(), weak = h.beasts.find(b => b.lv < mx - 5 && !this.s.marches.some(m => m.tid === b.id)); if (weak) { h.beasts = h.beasts.filter(b => b !== weak); add = true; }
@@ -177,7 +177,7 @@
       const h = G.hs(), tabs = UI.tabRow([['hunt', '🐾', 'Săn'], ['lair', '🚩', 'Hang ổ'], ['camp', '⛺', 'Trại quái'], ['book', '📖', 'Sổ tay']], st.tab, 'ht');
       const step = (v, mx, k) => `<div class="stepr"><button class="btn sm ghost" data-st="${k}-1">−</button><b>Cấp ${v}</b><button class="btn sm ghost" data-st="${k}+1">+</button><small>tối đa ${mx}</small></div>`;
       let body = '';
-      if (st.tab === 'hunt') body = `${stamBar()}<div class="bgrid">${SP.map(k => { const x = H.species[k]; return `<div class="bcard ${st.sp === k ? 'sel' : ''}" data-sp="${k}"><img src="${IMG(x.img)}"><b>${x.name}</b><small>${'◆'.repeat(G.sealRank(k))}${'◇'.repeat(H.seals.length - G.sealRank(k))}</small></div>`; }).join('')}</div>
+      if (st.tab === 'hunt') body = `${stamBar()}<div class="bgrid">${SP.map(k => { const x = H.species[k], lk = x.land && !G.landOn(x.land); if (lk) return `<div class="bcard unk" data-lk="${x.land}"><img src="${IMG(x.img)}"><b>🔒</b><small>${D.lands.find(l => l.id === x.land).name}</small></div>`; return `<div class="bcard ${st.sp === k ? 'sel' : ''}" data-sp="${k}"><img src="${IMG(x.img)}"><b>${x.name}</b><small>${'◆'.repeat(G.sealRank(k))}${'◇'.repeat(H.seals.length - G.sealRank(k))}</small></div>`; }).join('')}</div>
         ${step(st.lv, G.huntMax(), 'lv')}<div class="actions" style="justify-content:center"><button class="btn big" id="h-find">🔍 Tìm ${st.sp ? H.species[st.sp].name : 'quái thú'} cấp ${st.lv}</button></div><div class="sub" style="text-align:center">Săn liên tiếp trong 10 phút: mỗi lần giảm ${H.stam.chainCut} thể lực. Lần tới tốn <b>${G.huntCost('beast')}</b>.</div>`;
       if (st.tab === 'lair') body = (G.s.b.castle || 1) < H.lairUnlock ? `<div class="sub">Mở khi Lâu Đài đạt cấp ${H.lairUnlock}.</div>` : `${stamBar()}<div class="list">${H.lair.spots.map((L, i) => { const t = G.target('lair', String(i)), rd = G.lairReady(i); return `<div class="rep"><img src="${IMG(H.species[t.sp].img)}" style="width:64px;height:64px;object-fit:contain"><div class="rt"><b>${L[0]} · cấp ${t.level}</b><div class="sub" style="margin:0">${H.species[t.sp].name} · ⚔️ ${fmt(t.need)}</div></div>${rd ? `<button class="btn sm" data-lair="${i}">Đến</button>` : `<small>${fmtT((h.lairs[i].until - G.now()) / 1000)}</small>`}</div>`; }).join('')}</div><div class="sub">Phất cờ hội quân, chờ ${H.lair.rallySec} giây, ${H.lair.allies} lãnh chúa đồng minh (máy điều khiển) sẽ mang quân tới đánh cùng bạn.</div>`;
       if (st.tab === 'camp') body = `<div style="text-align:center"><img src="${IMG('m_camp')}" style="height:130px"></div>${step(st.cl, D.camps.length, 'cl')}<div class="actions" style="justify-content:center"><button class="btn big" id="c-find">🔍 Tìm trại cấp ${st.cl}</button></div><div class="sub" style="text-align:center">Trại quái không tốn thể lực. Khi xuất quân có thể chọn <b>Liên hoàn</b> để đánh 3–5 trại liền không về thành.</div>`;
@@ -191,6 +191,7 @@
       p.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const k = b.dataset.st.slice(0, 2), d = b.dataset.st.endsWith('+1') ? 1 : -1; st[k] = Math.max(1, Math.min(k === 'lv' ? G.huntMax() : D.camps.length, st[k] + d)); snd('click'); UI.rerender(); });
       const f = p.querySelector('#h-find'); if (f) f.onclick = () => { const b = G.huntFind(st.sp, st.lv); if (!b) return UI.toast('Chưa tìm thấy dấu vết', true); snd('march'); goSee(b.x, b.y, () => UI.openTarget('beast', b.id)); };
       const c = p.querySelector('#c-find'); if (c) c.onclick = () => { const l = G.s.world.camps.filter(x => !x.bounty).sort((a, b) => Math.abs(a.level - st.cl) - Math.abs(b.level - st.cl) || F.dist(D.world.home, [a.x, a.y]) - F.dist(D.world.home, [b.x, b.y]))[0]; if (!l) return; if (l.level !== st.cl) UI.toast(`Không còn trại cấp ${st.cl}, gần nhất là cấp ${l.level}`); goSee(l.x, l.y, () => UI.openTarget('camp', l.id)); };
+      p.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => UI.openLands(b.dataset.lk));
       p.querySelectorAll('[data-lair]').forEach(b => b.onclick = () => { const i = b.dataset.lair, q = H.lair.spots[+i][1]; goSee(q[0], q[1], () => UI.openTarget('lair', i)); });
     };
     UI.rerender();
@@ -201,8 +202,8 @@
     snd('click');
     UI.open(() => { const m = G.s.marches.find(x => x.id === mid); if (!m) return '<h3>Đoàn quân đã về thành</h3>'; const t = G.now(), end = { go: m.arrive, back: m.home, gather: m.gatherEnd, rally: m.rallyEnd, camp: m.holdUntil }[m.phase];
       return `<h3>${{ go: 'Đang tới', back: 'Đang về từ', gather: 'Đang làm việc tại', rally: 'Hội quân đánh', camp: 'Cắm trại gần', engage: 'Chạm trán' }[m.phase]} ${m.name}</h3><div class="sub">${m.hero ? D.heroes[m.hero].name + ' dẫn quân · ' : ''}${end ? '⏱ ' + fmtT((end - t) / 1000) : ''}</div><div style="margin:10px 0">${UI.armyHtml(m.army, D.troops)}</div>
-        ${m.phase === 'rally' ? `<div class="list">${m.allies.map(a => `<div class="rep"><img src="${IMG(a.img)}" style="width:48px;height:48px;object-fit:contain"><div class="rt"><b>${a.name}</b><div class="sub" style="margin:0">Đồng minh (máy) · ⚔️ ${fmt(a.pow)}</div></div>${a.at <= t ? '✅' : `<small>tới sau ${fmtT((a.at - t) / 1000)}</small>`}</div>`).join('')}</div>` : ''}${m.loot && total(m.loot) ? `<div class="sub">Đang mang: ${resHtml(m.loot)}</div>` : ''}
-        <div class="actions">${m.phase === 'engage' ? '<button class="btn red big" id="mm-f">⚔️ Vào trận</button>' : ''}${m.phase === 'camp' ? `<button class="btn red" id="mm-n">⚔️ Săn tiếp <small>−${G.huntCost('beast')} ⚡</small></button>` : ''}${['go', 'rally', 'camp'].includes(m.phase) ? '<button class="btn ghost" id="mm-r">↩ Thu quân</button>' : ''}</div>`; });
+        ${m.plan ? `<div class="mst"><div><small>Đã đào</small><b>${{ food: '🌾', wood: '🪵', gold: '🪙', gem: '💎' }[m.plan.res]} ${fmt(G.gatherSoFar(m))}</b></div><div><small>Tổng chuyến</small><b>${fmt(m.plan.got)}</b></div></div>` : ''}${m.phase === 'rally' ? `<div class="list">${m.allies.map(a => `<div class="rep"><img src="${IMG(a.img)}" style="width:48px;height:48px;object-fit:contain"><div class="rt"><b>${a.name}</b><div class="sub" style="margin:0">Đồng minh (máy) · ⚔️ ${fmt(a.pow)}</div></div>${a.at <= t ? '✅' : `<small>tới sau ${fmtT((a.at - t) / 1000)}</small>`}</div>`).join('')}</div>` : ''}${m.loot && total(m.loot) ? `<div class="sub">Đang mang: ${resHtml(m.loot)}</div>` : ''}
+        <div class="actions">${m.phase === 'engage' ? '<button class="btn red big" id="mm-f">⚔️ Vào trận</button>' : ''}${m.phase === 'camp' ? `<button class="btn red" id="mm-n">⚔️ Săn tiếp <small>−${G.huntCost('beast')} ⚡</small></button>` : ''}${['go', 'rally', 'camp'].includes(m.phase) || m.plan ? '<button class="btn ghost" id="mm-r">↩ Thu quân</button>' : ''}</div>`; });
     UI.cur.bind = p => { const m = () => G.s.marches.find(x => x.id === mid), on = (q, f) => { const b = p.querySelector(q); if (b) b.onclick = f; };
       on('#mm-r', () => { G.recall(mid); snd('march'); UI.close(); }); on('#mm-f', () => { UI.close(); startFight(m()); }); on('#mm-n', () => { const r = G.huntOn(m()); UI.close(); UI.toast(r.ok ? `🐾 Quân đuổi theo ${r.tg.name} cấp ${r.tg.level}` : r.msg, !r.ok); }); };
     UI.rerender();

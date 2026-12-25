@@ -470,6 +470,16 @@ body:has(#tut:not(.hidden) .bubble) #modal:not(.hidden){box-sizing:border-box;pa
 #lbar{max-width:calc(100vw - 20px);flex-wrap:wrap}
 @media (max-width:420px){.nkt>div{gap:6px;padding:6px 8px}.nkt .ic{font-size:20px;width:24px}#lbar{gap:6px}}
 @media (max-height:480px){svg.rv-c{width:132px;height:122px}#reveal{gap:8px}}
+.mst{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;margin:8px 0}.mst div{padding:6px 4px;border-radius:12px;background:#1d1610;border:1px solid #4a3a26;text-align:center}.mst small{display:block;font-size:11px;color:var(--mute)}.mst b{font-size:15px;color:#ffd98a;white-space:nowrap}
+.nkb{position:relative;height:13px;border-radius:7px;background:#0a0705;overflow:hidden}.nkb i{display:block;height:100%;background:linear-gradient(90deg,#c95a1a,#ffd36b)}.nkb span{position:absolute;inset:0;font-size:10px;line-height:13px;font-weight:700;text-align:center;text-shadow:0 1px 2px #000}.nkb.big{height:22px;border-radius:11px;border:1px solid #6a5030}.nkb.big span{font-size:13px;line-height:20px}
+.mtm{display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 10px;border-radius:12px;background:#1e2a14;border:1px solid #5a7a3a}.mtm b{white-space:nowrap;font-size:13px}.mtm .nkb{flex:1;height:16px}.mtm .nkb span{line-height:16px;font-size:11px}
+.mhero{position:relative;height:210px;display:grid;grid-template-rows:100%;place-items:center;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#4a5a2a,#16120a 75%);border:1px solid #6a5030}.mhero>img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 16px #000)}.mhero canvas[data-fx]{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.mhero.ps{background:radial-gradient(circle at 50% 60%,var(--c1),#16120a 78%);display:flex;justify-content:center;align-items:center}.mhero.ps>img:first-child{height:94%}.mhero .psb{height:86%;width:44%;object-fit:contain;margin-left:-6%}.mres{margin:8px 0}
+.pks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.pkc{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:2px 9px;border-radius:17px;border:1px solid #6a5030;background:#1d1610;color:#ffe9c0;font:inherit;font-size:13px}.pkc img{height:30px}button.pkc{cursor:pointer;min-height:38px}
+.gplan{display:flex;gap:8px;justify-content:space-around;padding:8px;border-radius:12px;background:#1e2a14;border:1px solid #5a7a3a;margin:6px 0}.gplan b{color:#ffd98a}.lim .tab{min-width:0}
+.lmap{position:relative;border-radius:14px;overflow:hidden;border:2px solid #c9a03a;aspect-ratio:9900/7800;width:min(100%,calc(58vh*1.27));margin:6px auto}.lmap>img{width:100%;height:100%;display:block}.lz{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid #0005;background:none;color:#fff;font:inherit;padding:2px;cursor:pointer;text-shadow:0 1px 3px #000,0 0 6px #000}.lz b{font-size:clamp(10px,2.5vw,14px);line-height:1.1}.lz>i:not(.pill){font-style:normal;font-size:12px;font-weight:700}.lz .pill{position:absolute;top:4px;right:4px}.lz.own{pointer-events:none;justify-content:flex-end;padding-bottom:6px}.lz.lk{background:#0b0f18a8;color:#c8c0b0}.lz.go{background:#0b0f1866;box-shadow:inset 0 0 0 2px #ff8a4a;animation:pulse 1.4s infinite}.lz.sel{box-shadow:inset 0 0 0 3px #ffd34a}.lhome{position:absolute;transform:translate(-50%,-50%);font-size:18px}
+.ldt{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:linear-gradient(100deg,var(--c1),#16100a 70%);border:1px solid #6a5030}.ldi{width:130px;height:130px;object-fit:contain;flex:none}.ldx{flex:1;min-width:0}.ldx>b{font-size:17px;display:block}.ldx>small{color:#ffe9c8;font-size:12px}.ldx .pks,.ldx .actions{justify-content:flex-start}.lst{display:flex;gap:8px}.lst>div{flex:1;text-align:center}.lst i:first-child{font-style:normal;font-size:16px}.lst .ok .nkb i{background:#5ac04a}
+@media (max-width:640px){.mhero{height:172px}.ldi{width:92px;height:104px}}@media (max-height:480px){.mhero{height:120px}.lmap{width:min(100%,calc(74vh*1.27))}}
+body:has(#modal:not(.hidden)) #raidbar{display:none}@media (max-width:640px){#raidbar{right:auto;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -515,6 +525,7 @@ body:has(#tut:not(.hidden) .bubble) #modal:not(.hidden){box-sizing:border-box;pa
 <script src="src/boss.js"></script>
 <script src="src/midweek.js"></script>
 <script src="src/newking.js"></script>
+<script src="src/lands.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>

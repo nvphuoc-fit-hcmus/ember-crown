@@ -1,6 +1,6 @@
 // QA · tua lịch sự kiện 3 năm: đúng một lễ mỗi lúc, không trống sự kiện, nhận quà không trùng, quà không mất khi đổi mùa.
 global.window = global; global.GAME_DATA = require('../../data/gamedata.json'); const store = {}; global.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
-global.Combat = require('../../src/combat.js'); require('../../src/core.js'); require('../../src/live.js'); require('../../src/store.js'); require('../../src/midweek.js'); require('../../src/newking.js');
+global.Combat = require('../../src/combat.js'); require('../../src/core.js'); require('../../src/live.js'); require('../../src/store.js'); require('../../src/midweek.js'); require('../../src/newking.js'); require('../../src/lands.js');
 const G = global.G, D = G.D, C = global.LiveCal; let bad = 0; const ok = (n, c, x) => { console.log(`${c ? 'PASS' : 'FAIL'} ${n}${x ? ' — ' + x : ''}`); if (!c) bad++; };
 process.env.TZ = process.env.TZ || 'Asia/Ho_Chi_Minh'; const T0 = new Date(2026, 11, 1).getTime(), N = 365 * 3;
 const seq = [], hol = {}, wk = {}, we = {}, th = {}; let gap = 0, maxGap = 0, badPh = 0;

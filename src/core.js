@@ -98,17 +98,20 @@
     return s;
   }
 
+  // mỏ có cấp: càng xa thành càng cao; trữ lượng = tốc độ khai thác × vài phút
+  const nodeLv = d => Math.max(1, Math.min(7, 1 + Math.floor(d / D.gather.distLv)));
+  function newNode(s, x, y, type, lv, q) { const g = D.gather, a = g.rate[lv - 1] / g.weight[type] * (g.mins[0] + (g.mins[1] - g.mins[0]) * q); return { id: 'n' + s.seq++, x: Math.round(x), y: Math.round(y), type, lv, amount: Math.round(a / 50) * 50 }; }
   function genWorld(s) {
     const W = D.world, rnd = seeded(1234);
     const camps = [], nodes = [];
-    const blocked = D.strongholds.map(x => x.pos).concat([W.home]).concat(D.ruins.map(r => r.pos));
+    const blocked = D.strongholds.map(x => x.pos).concat([W.home]).concat(D.ruins.map(r => r.pos), D.mines.filter(m => !m.land).map(m => m.pos));
     const ok = (x, y, minD) => blocked.every(p => Math.hypot(p[0] - x, p[1] - y) > minD) &&
       camps.concat(nodes).every(c => Math.hypot(c.x - x, c.y - y) > 150);
     // 2 trại cấp 1 cạnh thành cho tutorial
     for (const [dx, dy] of [[420, -170], [360, 280]]) camps.push({ id: 'c' + s.seq++, x: W.home[0] + dx, y: W.home[1] + dy, level: 1 });
     let guard = 0;
     while (camps.length < W.campCount && guard++ < 5000) {
-      const x = 200 + rnd() * (W.w - 400), y = 150 + rnd() * (W.h - 300);
+      const x = 200 + rnd() * (W.baseW - 400), y = 150 + rnd() * (W.baseH - 300);
       if (!ok(x, y, 170)) continue;
       const d = Math.hypot(x - W.home[0], y - W.home[1]);
       const level = d >= W.outerFrom ? Math.min(D.camps.length, 10 + Math.round((d - W.outerFrom) / W.outerPerLevel + (rnd() - 0.5) * 2)) : Math.max(1, Math.min(10, Math.round(1 + d / W.levelDist + (rnd() - 0.5) * 1.5)));
@@ -116,15 +119,14 @@
     }
     guard = 0;
     while (nodes.length < W.nodeCount && guard++ < 5000) {
-      const x = 200 + rnd() * (W.w - 400), y = 150 + rnd() * (W.h - 300);
+      const x = 200 + rnd() * (W.baseW - 400), y = 150 + rnd() * (W.baseH - 300);
       if (!ok(x, y, 170)) continue;
       const type = ['food', 'wood', 'gold'][nodes.length % 3];
       const d = Math.hypot(x - W.home[0], y - W.home[1]);
-      const [a0, a1] = D.nodes[type].amount;
-      nodes.push({ id: 'n' + s.seq++, x, y, type, amount: Math.round((a0 + (a1 - a0) * Math.min(1, d / 3600)) * (1 + Math.max(0, d - 3600) / 900) / 50) * 50 });
+      nodes.push(newNode(s, x, y, type, nodeLv(d), rnd()));
     }
     // 1 điểm tài nguyên gần nhà
-    nodes[0].x = W.home[0] - 80; nodes[0].y = W.home[1] - 420;
+    Object.assign(nodes[0], newNode(s, W.home[0] - 80, W.home[1] - 420, 'food', 1, 0.5));
     return { camps, nodes, respawn: [] };
   }
 
@@ -133,7 +135,7 @@
     for (let k = 0; k < 400; k++) {
       const ang = Math.random() * Math.PI * 2, d = level > 10 ? W.outerFrom + (level - 10) * W.outerPerLevel + (Math.random() - 0.5) * 200 : Math.max(330, (Math.min(level, 10) - 1) * W.levelDist + (Math.random() - 0.5) * 280);
       const x = W.home[0] + Math.cos(ang) * d, y = W.home[1] + Math.sin(ang) * d * 0.75;
-      if (x < 150 || y < 120 || x > W.w - 150 || y > W.h - 120) continue;
+      if (x < 150 || y < 120 || x > W.baseW - 150 || y > W.baseH - 120) continue;
       const all = s.world.camps.concat(s.world.nodes).map(c => [c.x, c.y]).concat(D.strongholds.map(x => x.pos)).concat(D.ruins.map(r => r.pos)).concat([W.home]);
       if (all.some(p => Math.hypot(p[0] - x, p[1] - y) < 160)) continue;
       s.world.camps.push({ id: 'c' + s.seq++, x, y, level, fresh: true });
@@ -144,12 +146,11 @@
   function respawnNode(type) {
     const W = D.world, s = G.s;
     for (let k = 0; k < 400; k++) {
-      const x = 200 + Math.random() * (W.w - 400), y = 150 + Math.random() * (W.h - 300);
+      const x = 200 + Math.random() * (W.baseW - 400), y = 150 + Math.random() * (W.baseH - 300);
       const all = s.world.camps.concat(s.world.nodes).map(c => [c.x, c.y]).concat(D.strongholds.map(x => x.pos)).concat([W.home]);
       if (all.some(p => Math.hypot(p[0] - x, p[1] - y) < 160)) continue;
       const d = Math.hypot(x - W.home[0], y - W.home[1]);
-      const [a0, a1] = D.nodes[type].amount;
-      s.world.nodes.push({ id: 'n' + s.seq++, x, y, type, amount: Math.round((a0 + (a1 - a0) * Math.min(1, d / 3600)) / 50) * 50, fresh: true });
+      s.world.nodes.push(Object.assign(newNode(s, x, y, type, nodeLv(d), Math.random()), { fresh: true }));
       return;
     }
   }
@@ -157,6 +158,7 @@
   // ---------- G: đối tượng game ----------
   window.F = F;
   const G = window.G = {
+    respawnNode: t => respawnNode(t), newNode,
     D, F, fmt, fmtT, now, s: null, warp: 0, listeners: {},
     on(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); },
     emit(ev, ...a) { (this.listeners[ev] || []).forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } }); },
@@ -505,9 +507,9 @@
           const B = D.bounty, rw = {}; for (const r in cd.reward) rw[r] = Math.round(cd.reward[r] * (r === 'xp' ? B.xpMult : B.rewardMult));
           return { kind, id, pos: [c.x, c.y], level: c.level, name: `Truy nã: ${c.bname}`, army: cd.army, mult: +(cd.statMult * B.armyMult).toFixed(2), reward: rw, bounty: true, expires: c.expires };
         }
-        return { kind, id, pos: [c.x, c.y], level: c.level, name: cd.name, army: cd.army, mult: cd.statMult, reward: cd.reward };
+        return { kind, id, pos: [c.x, c.y], level: c.level, name: cd.name, army: cd.army, mult: cd.statMult, reward: cd.reward, land: c.land };
       }
-      if (kind === 'node') { const n = s.world.nodes.find(x => x.id === id); if (!n) return null; return { kind, id, pos: [n.x, n.y], name: D.nodes[n.type].name, type: n.type, amount: n.amount }; }
+      if (kind === 'node') { const n = s.world.nodes.find(x => x.id === id); if (!n) return null; return { kind, id, pos: [n.x, n.y], name: D.nodes[n.type].name, type: n.type, amount: n.amount, lv: n.lv || 1 }; }
       if (kind === 'ruin') {
         const r = D.ruins.find(x => x.id === id); if (!r) return null;
         const cd = D.camps[r.level - 1], reward = {}; for (const k in cd.reward) reward[k] = cd.reward[k] * 2;
@@ -531,16 +533,17 @@
     marchCheck(tg, army, hero) {
       const total = Object.values(army).reduce((a, b) => a + b, 0);
       if (!tg) return 'Mục tiêu không còn tồn tại';
-      if (this.s.marches.length >= F.maxMarches()) return `Tối đa ${F.maxMarches()} đoàn quân cùng lúc (nâng Lâu Đài để thêm)`;
+      if (tg.kind !== 'mine' && this.marchUsed() >= F.maxMarches()) return `Tối đa ${F.maxMarches()} đoàn quân cùng lúc (nâng Lâu Đài để thêm)`;
       if (total <= 0) return 'Chọn quân để xuất chinh';
       if (total > F.marchCap(hero)) return `Vượt sức chứa hành quân (${F.marchCap(hero)})`;
       for (const k in army) if (army[k] > (this.s.troops[k] || 0)) return 'Không đủ quân';
       if (hero && this.heroBusy(hero)) return 'Anh hùng đang xuất chinh';
       if (tg.kind === 'hold' && this.holdLocked(tg.hold)) return 'Thành trì chưa mở khóa';
       if (tg.kind === 'hold' && this.s.cleared[tg.id]) return 'Đã chinh phục';
-      if (this.s.marches.some(m => m.tid === tg.id && m.phase === 'go')) return 'Đã có đoàn quân đang tới mục tiêu này';
+      if (tg.kind !== 'mine' && this.s.marches.some(m => m.tid === tg.id && (m.phase === 'go' || m.phase === 'gather'))) return 'Đã có đoàn quân đang tới mục tiêu này';
       if (tg.kind === 'beast' || tg.kind === 'lair') { const e = this.huntCheck(tg); if (e) return e; }
       if (tg.kind === 'ruin' && tg.explored) return 'Di tích đã được thám hiểm';
+      if (tg.kind === 'mine' || tg.kind === 'pass') { const e = this.landCheck(tg); if (e) return e; }
       return null;
     },
     march(tg, army, hero, opt = {}) {
@@ -551,7 +554,7 @@
       const m = { id: 'm' + this.s.seq++, kind: tg.kind, tid: tg.id, pos: tg.pos, name: tg.name, army: Object.assign({}, army), hero: hero || null,
                   start: t, arrive: t + dur, phase: 'go', back: null, home: null, loot: null, xp: 0 };
       if (opt.chain > 1 && tg.kind === 'camp' && !tg.bounty) { m.chain = opt.chain - 1; m.chainN = 1; }
-      if (tg.kind === 'beast' || tg.kind === 'lair') this.huntDepart(m, tg);
+      if (tg.kind === 'beast' || tg.kind === 'lair') this.huntDepart(m, tg); if (opt.mins && tg.kind === 'mine') m.mins = opt.mins;
       this.s.marches.push(m);
       this.save(); this.emit('march', m);
       return { ok: true, m };
@@ -559,6 +562,7 @@
     recall(mid) {
       const m = this.s.marches.find(x => x.id === mid);
       if (m && (m.phase === 'rally' || m.phase === 'camp' || (m.phase === 'go' && m.from))) return this.goHome(m);
+      if (m && m.phase === 'gather' && m.plan) return this.gatherStop(m);
       if (!m || m.phase !== 'go') return;
       const t = now(), gone = t - m.start;
       m.phase = 'back'; m.back = t; m.home = t + gone; m.recalled = true;
@@ -579,8 +583,9 @@
         const tg = this.target(m.kind, m.tid);
         const dur = m.from ? F.marchTime(m.pos) * 1000 : m.arrive - m.start;
         if (!tg) { m.phase = 'back'; m.back = m.arrive; m.home = m.arrive + dur; m.bf = m.pos; this.emit('toast', `${m.name} đã biến mất, quân quay về.`); return; }
-        if (m.kind === 'node' || m.kind === 'ruin') {
-          m.phase = 'gather'; m.gatherEnd = m.arrive + (m.kind === 'ruin' ? D.world.exploreSec : D.world.gatherSec) * 1000;
+        if (m.kind === 'node' || m.kind === 'ruin' || m.kind === 'mine') {
+          m.phase = 'gather'; if (m.kind !== 'ruin') m.plan = this.gatherPlan(tg, m.army, m.hero, m.mins, true);
+          m.gatherEnd = m.arrive + (m.kind === 'ruin' ? D.world.exploreSec : m.plan.sec) * 1000;
           this.emit('march', m);
           return;
         }
@@ -602,14 +607,18 @@
             s.stats.bounties = (s.stats.bounties || 0) + 1;
             s.world.camps = s.world.camps.filter(c => c.id !== m.tid);
             s.world.bountyNext = m.arrive + D.bounty.cooldownSec * 1000;
+          } else if (m.kind === 'camp' && tg.land) {
+            s.stats.campMax = Math.max(s.stats.campMax, tg.level); s.stats.campWins = (s.stats.campWins || 0) + 1; s.stats.campPts = (s.stats.campPts || 0) + tg.level;
+            s.world.camps = s.world.camps.filter(c => c.id !== m.tid); this.landNext(tg.land, m.arrive);
           } else if (m.kind === 'camp') {
             s.stats.campMax = Math.max(s.stats.campMax, tg.level); s.stats.campWins = (s.stats.campWins || 0) + 1; s.stats.campPts = (s.stats.campPts || 0) + tg.level;
             s.world.camps = s.world.camps.filter(c => c.id !== m.tid);
             s.world.respawn.push({ at: m.arrive + D.world.campRespawnSec * 1000, level: Math.min(D.camps.length, Math.max(Math.min(tg.level, 10), s.stats.campMax + 1 - Math.floor(Math.random() * 2))) });
           }
+          if (m.kind === 'pass') this.landOpen(m.tid);
           if (m.kind === 'hold') { s.cleared[m.tid] = true; if (tg.hold.final) s.won = true; }
           if (m.kind === 'trial') { s.trialWave = tg.wave; s.stats.bestWave = Math.max(s.stats.bestWave || 0, tg.wave); }
-          rep.item = this.dropItem(tg.bounty ? 'bounty' : (m.kind === 'hold' || m.kind === 'trial') ? 'hold' : 'camp', tg.level);
+          rep.item = this.dropItem(tg.bounty ? 'bounty' : (m.kind === 'hold' || m.kind === 'trial' || m.kind === 'pass') ? 'hold' : 'camp', tg.level);
           rep.bag = this.dropBag(tg.bounty ? 'bounty' : (m.kind === 'hold' || m.kind === 'trial') ? 'hold' : 'camp');
         } else {
           m.xp = (m.xp || 0) + Math.round((tg.reward.xp || 0) * 0.25);
@@ -641,15 +650,7 @@
         this.emit('march', m); this.emit('world'); return;
       }
       if (m.phase === 'gather' && m.gatherEnd <= t) {
-        const n = s.world.nodes.find(x => x.id === m.tid);
-        let load = 0; for (const k in m.army) load += m.army[k] * D.troops[k].load;
-        load *= m.hero ? 1.2 : 1;
-        if (n) {
-          const got = Math.min(n.amount, Math.round(load));
-          n.amount -= got; m.loot = { [n.type]: got };
-          if (n.amount <= 0) { s.world.nodes = s.world.nodes.filter(x => x.id !== n.id); respawnNode(n.type); }
-        } else m.loot = {};
-        s.stats.gathers++;
+        this.gatherDone(m, 1);
         const dur = m.arrive - m.start;
         m.phase = 'back'; m.back = m.gatherEnd; m.home = m.gatherEnd + dur;
         this.emit('march', m); this.emit('world');
@@ -659,7 +660,7 @@
         for (const k in m.army) s.troops[k] = (s.troops[k] || 0) + m.army[k];
         s.marches = s.marches.filter(x => x !== m);
         let got = {};
-        if (m.loot) got = this.gain(m.loot);
+        if (m.loot) got = this.gain(m.loot); if (m.gems) { s.gems += m.gems; got.gems = m.gems; this.emit('res'); }
         let ups = 0;
         if (m.hero && m.xp) ups = this.addXp(m.hero, m.xp);
         this.save();
@@ -968,7 +969,7 @@
       for (let k = 0; k < 300; k++) {
         const ang = Math.random() * Math.PI * 2, d = 420 + Math.random() * 700;
         const x = W.home[0] + Math.cos(ang) * d * 1.3, y = W.home[1] + Math.sin(ang) * d * 0.8;
-        if (x < 150 || y < 120 || x > W.w - 150 || y > W.h - 120) continue;
+        if (x < 150 || y < 120 || x > W.baseW - 150 || y > W.baseH - 120) continue;
         const all = s.world.camps.concat(s.world.nodes).map(c => [c.x, c.y]).concat(D.strongholds.map(h => h.pos)).concat([W.home]);
         if (all.some(p => Math.hypot(p[0] - x, p[1] - y) < 170)) continue;
         const bname = B.names[(s.stats.bounties || 0) % B.names.length];

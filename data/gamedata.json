@@ -1350,6 +1350,16 @@
     "cap": 0.05
    },
    "desc": "Tốc độ hành quân +10%, sức chứa +5% mỗi cấp"
+  },
+  "mining": {
+   "name": "Khai Khoáng",
+   "icon": "⛏️",
+   "max": 15,
+   "castle": 7,
+   "eco": {
+    "gather": 0.05
+   },
+   "desc": "Khai thác mỏ nhanh hơn 5% mỗi cấp"
   }
  },
  "consumables": {
@@ -2420,6 +2430,88 @@
      "sp60"
     ]
    }
+  },
+  {
+   "id": "s_mine1",
+   "cat": "exp",
+   "title": "Tiếng cuốc đầu tiên",
+   "text": "Gửi quân khai thác một đại mỏ.",
+   "goal": {
+    "type": "stat",
+    "stat": "mineTrips",
+    "count": 1
+   },
+   "castle": 7,
+   "reward": {
+    "food": 6220,
+    "wood": 6220,
+    "gold": 1860,
+    "bag": [
+     "stam"
+    ]
+   }
+  },
+  {
+   "id": "s_land1",
+   "cat": "exp",
+   "title": "Bên kia cửa ải",
+   "text": "Khai phá 1 vùng đất mới.",
+   "goal": {
+    "type": "stat",
+    "stat": "lands",
+    "count": 1
+   },
+   "castle": 8,
+   "reward": {
+    "food": 8580,
+    "wood": 8580,
+    "gold": 2570,
+    "bag": [
+     "stam"
+    ]
+   }
+  },
+  {
+   "id": "s_land3",
+   "cat": "exp",
+   "title": "Ba phương trời",
+   "text": "Khai phá 3 vùng đất mới.",
+   "goal": {
+    "type": "stat",
+    "stat": "lands",
+    "count": 3
+   },
+   "castle": 13,
+   "reward": {
+    "food": 42930,
+    "wood": 42930,
+    "gold": 12880,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_mine10",
+   "cat": "exp",
+   "title": "Đoàn xe quặng",
+   "text": "Hoàn thành 10 chuyến đại mỏ.",
+   "goal": {
+    "type": "stat",
+    "stat": "mineTrips",
+    "count": 10
+   },
+   "castle": 12,
+   "reward": {
+    "food": 31110,
+    "wood": 31110,
+    "gold": 9330,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
   }
  ],
  "cityZones": [
@@ -3116,6 +3208,42 @@
    "stat": "lairs",
    "need": 3,
    "gold": 15000
+  },
+  {
+   "id": "a_land1",
+   "name": "Người Mở Cõi",
+   "icon": "🗺️",
+   "desc": "Khai phá 1 vùng đất mới",
+   "stat": "lands",
+   "need": 1,
+   "gold": 8000
+  },
+  {
+   "id": "a_land4",
+   "name": "Bá Chủ Bốn Phương",
+   "icon": "🏔️",
+   "desc": "Khai phá 4 vùng đất",
+   "stat": "lands",
+   "need": 4,
+   "gold": 60000
+  },
+  {
+   "id": "a_land8",
+   "name": "Chủ Nhân Đại Lục",
+   "icon": "🌏",
+   "desc": "Khai phá cả 8 vùng đất",
+   "stat": "lands",
+   "need": 8,
+   "gold": 500000
+  },
+  {
+   "id": "a_mine",
+   "name": "Vua Mỏ",
+   "icon": "⛏️",
+   "desc": "Hoàn thành 20 chuyến khai thác đại mỏ",
+   "stat": "mineTrips",
+   "need": 20,
+   "gold": 40000
   }
  ],
  "bounty": {
@@ -6393,6 +6521,74 @@
     "color": "#5a1424",
     "fx": "petal",
     "lore": "Mỗi giọt nọc là một vương quốc đã mất."
+   },
+   {
+    "sp": "worm",
+    "name": "Thôn Thiên Trùng",
+    "img": "x_worm",
+    "hp": 1,
+    "atk": 1.0,
+    "cast": 0.4,
+    "mark": "burn",
+    "moves": [
+     "Nuốt Chửng",
+     "Bão Cát Đen"
+    ],
+    "weak": "archer",
+    "color": "#5a3a08",
+    "fx": "firefly",
+    "lore": "Sa mạc chỉ là lớp da nó thay."
+   },
+   {
+    "sp": "mammoth",
+    "name": "Tổ Tượng Băng Hà",
+    "img": "x_mammoth",
+    "hp": 1,
+    "atk": 0.98,
+    "cast": 0.35,
+    "mark": "chill",
+    "moves": [
+     "Húc Vỡ Núi",
+     "Kỷ Băng Hà"
+    ],
+    "weak": "archer",
+    "color": "#143a5a",
+    "fx": "snow",
+    "lore": "Mỗi bước chân là một mùa đông."
+   },
+   {
+    "sp": "toad",
+    "name": "Đại Cóc Nuốt Trăng",
+    "img": "x_toad",
+    "hp": 1,
+    "atk": 1.0,
+    "cast": 0.5,
+    "mark": "heal",
+    "moves": [
+     "Lưỡi Thần Sấm",
+     "Nuốt Trăng"
+    ],
+    "weak": "mage",
+    "color": "#2a3a10",
+    "fx": "firefly",
+    "lore": "Đêm không trăng là đêm nó no."
+   },
+   {
+    "sp": "phoenix",
+    "name": "Phượng Hoàng Tận Thế",
+    "img": "x_phoenix",
+    "hp": 1,
+    "atk": 1.05,
+    "cast": 0.55,
+    "mark": "burn",
+    "moves": [
+     "Vạn Vũ Quang Kiếm",
+     "Bình Minh Cuối"
+    ],
+    "weak": "archer",
+    "color": "#5a4a14",
+    "fx": "petal",
+    "lore": "Khi nó cháy hết, thế giới bắt đầu lại."
    }
   ],
   "ref": 1.0,
@@ -6471,6 +6667,1635 @@
      "xp": 15
     }
    }
+  ]
+ },
+ "lands": [
+  {
+   "id": "jungle",
+   "name": "Rừng Ngọc Xanh",
+   "cell": [
+    0,
+    2
+   ],
+   "castle": 8,
+   "req": null,
+   "pass": {
+    "pos": [
+     1090,
+     4240
+    ],
+    "level": 5
+   },
+   "camps": [
+    5,
+    9
+   ],
+   "nodes": [
+    5,
+    6
+   ],
+   "beast": "panther",
+   "perk": {
+    "prod": 0.05
+   },
+   "color": "#2f8a3a",
+   "lore": "Tượng đá nứt mắt nhìn theo từng bước chân.",
+   "spots": [
+    [
+     2240,
+     5080
+    ],
+    [
+     1720,
+     5240
+    ],
+    [
+     900,
+     4700
+    ],
+    [
+     1980,
+     5280
+    ],
+    [
+     1100,
+     4570
+    ],
+    [
+     2840,
+     4450
+    ],
+    [
+     2630,
+     5170
+    ],
+    [
+     2850,
+     5550
+    ],
+    [
+     720,
+     4560
+    ],
+    [
+     1810,
+     5610
+    ],
+    [
+     2060,
+     4940
+    ],
+    [
+     3050,
+     4340
+    ],
+    [
+     1120,
+     4850
+    ],
+    [
+     2870,
+     5100
+    ],
+    [
+     2230,
+     5320
+    ],
+    [
+     1890,
+     5090
+    ],
+    [
+     2700,
+     4270
+    ],
+    [
+     2050,
+     5470
+    ],
+    [
+     2460,
+     4980
+    ],
+    [
+     410,
+     5400
+    ],
+    [
+     2640,
+     5370
+    ],
+    [
+     440,
+     4140
+    ],
+    [
+     2420,
+     4290
+    ],
+    [
+     780,
+     4870
+    ],
+    [
+     470,
+     4520
+    ],
+    [
+     1860,
+     4420
+    ],
+    [
+     1300,
+     4450
+    ],
+    [
+     3050,
+     5430
+    ],
+    [
+     2950,
+     4630
+    ]
+   ],
+   "center": [
+    1650,
+    4875
+   ],
+   "stars": {
+    "hunt": 5,
+    "mine": 216000
+   },
+   "reward": {
+    "res": 3,
+    "gems": 100,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "xp": 20,
+    "medal": 10
+   }
+  },
+  {
+   "id": "coast",
+   "name": "Vịnh San Hô",
+   "cell": [
+    0,
+    3
+   ],
+   "castle": 11,
+   "req": "jungle",
+   "pass": {
+    "pos": [
+     1670,
+     6130
+    ],
+    "level": 7
+   },
+   "camps": [
+    8,
+    12
+   ],
+   "nodes": [
+    6,
+    7
+   ],
+   "beast": "crab",
+   "perk": {
+    "prod": 0.05
+   },
+   "color": "#1c9ab8",
+   "lore": "Thuỷ triều rút, lộ ra xác tàu và vàng.",
+   "spots": [
+    [
+     1850,
+     6820
+    ],
+    [
+     2300,
+     6160
+    ],
+    [
+     1650,
+     6540
+    ],
+    [
+     1910,
+     6540
+    ],
+    [
+     980,
+     6710
+    ],
+    [
+     2740,
+     7450
+    ],
+    [
+     2560,
+     6730
+    ],
+    [
+     2030,
+     6960
+    ],
+    [
+     2350,
+     6900
+    ],
+    [
+     2090,
+     6760
+    ],
+    [
+     2000,
+     7550
+    ],
+    [
+     1330,
+     6710
+    ],
+    [
+     2270,
+     7330
+    ],
+    [
+     1660,
+     7370
+    ],
+    [
+     2110,
+     7170
+    ],
+    [
+     2910,
+     6860
+    ],
+    [
+     1780,
+     7020
+    ],
+    [
+     1590,
+     6830
+    ],
+    [
+     2980,
+     6620
+    ],
+    [
+     1920,
+     7360
+    ],
+    [
+     2540,
+     6090
+    ],
+    [
+     2380,
+     7150
+    ],
+    [
+     2480,
+     7450
+    ],
+    [
+     3050,
+     7240
+    ],
+    [
+     830,
+     6870
+    ],
+    [
+     730,
+     6670
+    ],
+    [
+     2110,
+     6400
+    ],
+    [
+     2320,
+     6670
+    ],
+    [
+     2270,
+     7610
+    ],
+    [
+     1550,
+     7110
+    ],
+    [
+     2890,
+     6140
+    ],
+    [
+     2620,
+     6920
+    ]
+   ],
+   "center": [
+    1650,
+    6825
+   ],
+   "stars": {
+    "hunt": 5,
+    "mine": 360000
+   },
+   "reward": {
+    "res": 3,
+    "gems": 115,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "xp": 20,
+    "medal": 11
+   }
+  },
+  {
+   "id": "desert",
+   "name": "Sa Mạc Hoàng Kim",
+   "cell": [
+    1,
+    2
+   ],
+   "castle": 13,
+   "req": "jungle",
+   "pass": {
+    "pos": [
+     3640,
+     5060
+    ],
+    "level": 10
+   },
+   "camps": [
+    10,
+    14
+   ],
+   "nodes": [
+    6,
+    8
+   ],
+   "beast": "worm",
+   "perk": {
+    "speed": 0.1
+   },
+   "color": "#d09a2a",
+   "lore": "Cát chuyển động dù trời không gió.",
+   "spots": [
+    [
+     5860,
+     5200
+    ],
+    [
+     5200,
+     4720
+    ],
+    [
+     4660,
+     4960
+    ],
+    [
+     4730,
+     4150
+    ],
+    [
+     5450,
+     5090
+    ],
+    [
+     5290,
+     5440
+    ],
+    [
+     4440,
+     4850
+    ],
+    [
+     5100,
+     4450
+    ],
+    [
+     5550,
+     5440
+    ],
+    [
+     6230,
+     4670
+    ],
+    [
+     5250,
+     4970
+    ],
+    [
+     6080,
+     5310
+    ],
+    [
+     6300,
+     5470
+    ],
+    [
+     4570,
+     5640
+    ],
+    [
+     4880,
+     4860
+    ],
+    [
+     5850,
+     4240
+    ],
+    [
+     6130,
+     4980
+    ],
+    [
+     4450,
+     4650
+    ],
+    [
+     3900,
+     4270
+    ],
+    [
+     5700,
+     5040
+    ],
+    [
+     5230,
+     5640
+    ],
+    [
+     4800,
+     4400
+    ],
+    [
+     4200,
+     4780
+    ],
+    [
+     5870,
+     4440
+    ],
+    [
+     4810,
+     5580
+    ],
+    [
+     5100,
+     5310
+    ],
+    [
+     4960,
+     4660
+    ],
+    [
+     4820,
+     5120
+    ],
+    [
+     4570,
+     5200
+    ],
+    [
+     5210,
+     4220
+    ],
+    [
+     5510,
+     4900
+    ],
+    [
+     4410,
+     4140
+    ],
+    [
+     5800,
+     5390
+    ]
+   ],
+   "center": [
+    4950,
+    4875
+   ],
+   "stars": {
+    "hunt": 5,
+    "mine": 480000
+   },
+   "reward": {
+    "res": 3,
+    "gems": 125,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "xp": 20,
+    "medal": 12
+   }
+  },
+  {
+   "id": "autumn",
+   "name": "Cao Nguyên Lá Đỏ",
+   "cell": [
+    1,
+    3
+   ],
+   "castle": 16,
+   "req": "desert",
+   "pass": {
+    "pos": [
+     5050,
+     6140
+    ],
+    "level": 12
+   },
+   "camps": [
+    13,
+    17
+   ],
+   "nodes": [
+    7,
+    9
+   ],
+   "beast": "fox",
+   "perk": {
+    "gather": 0.15
+   },
+   "color": "#c8501c",
+   "lore": "Lá rơi quanh năm mà cây không bao giờ trụi.",
+   "spots": [
+    [
+     5010,
+     7060
+    ],
+    [
+     5230,
+     6900
+    ],
+    [
+     3950,
+     6920
+    ],
+    [
+     4760,
+     6980
+    ],
+    [
+     4880,
+     6730
+    ],
+    [
+     4530,
+     6890
+    ],
+    [
+     3720,
+     6830
+    ],
+    [
+     4950,
+     7550
+    ],
+    [
+     4500,
+     6340
+    ],
+    [
+     6160,
+     6700
+    ],
+    [
+     4190,
+     6530
+    ],
+    [
+     4730,
+     7450
+    ],
+    [
+     4670,
+     6620
+    ],
+    [
+     6160,
+     6320
+    ],
+    [
+     5240,
+     7160
+    ],
+    [
+     3770,
+     6570
+    ],
+    [
+     5950,
+     7610
+    ],
+    [
+     4920,
+     7250
+    ],
+    [
+     4680,
+     6150
+    ],
+    [
+     5830,
+     6360
+    ],
+    [
+     6320,
+     7470
+    ],
+    [
+     3540,
+     6690
+    ],
+    [
+     5480,
+     6940
+    ],
+    [
+     5870,
+     6850
+    ],
+    [
+     4270,
+     6910
+    ],
+    [
+     6350,
+     6460
+    ],
+    [
+     5950,
+     7040
+    ],
+    [
+     6200,
+     6090
+    ],
+    [
+     3890,
+     7110
+    ],
+    [
+     5200,
+     7610
+    ],
+    [
+     5690,
+     7610
+    ],
+    [
+     4240,
+     6330
+    ],
+    [
+     4760,
+     6370
+    ]
+   ],
+   "center": [
+    4950,
+    6825
+   ],
+   "stars": {
+    "hunt": 5,
+    "mine": 660000
+   },
+   "reward": {
+    "res": 3,
+    "gems": 140,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "xp": 20,
+    "medal": 14
+   }
+  },
+  {
+   "id": "tundra",
+   "name": "Băng Nguyên Vĩnh Dạ",
+   "cell": [
+    2,
+    0
+   ],
+   "castle": 19,
+   "req": "hold:citadel",
+   "pass": {
+    "pos": [
+     7140,
+     940
+    ],
+    "level": 15
+   },
+   "camps": [
+    17,
+    21
+   ],
+   "nodes": [
+    8,
+    9
+   ],
+   "beast": "mammoth",
+   "perk": {
+    "def": 0.04
+   },
+   "color": "#5a9ad0",
+   "lore": "Hơi thở đóng băng trước khi thành lời.",
+   "spots": [
+    [
+     8180,
+     1070
+    ],
+    [
+     7840,
+     1110
+    ],
+    [
+     8020,
+     840
+    ],
+    [
+     7410,
+     590
+    ],
+    [
+     8000,
+     630
+    ],
+    [
+     8590,
+     860
+    ],
+    [
+     7830,
+     1670
+    ],
+    [
+     8270,
+     1500
+    ],
+    [
+     7430,
+     790
+    ],
+    [
+     8280,
+     880
+    ],
+    [
+     7590,
+     1070
+    ],
+    [
+     8440,
+     1090
+    ],
+    [
+     7710,
+     780
+    ],
+    [
+     8010,
+     1500
+    ],
+    [
+     7290,
+     420
+    ],
+    [
+     7670,
+     580
+    ],
+    [
+     7540,
+     380
+    ],
+    [
+     8040,
+     1240
+    ],
+    [
+     9470,
+     830
+    ],
+    [
+     8150,
+     1670
+    ],
+    [
+     8690,
+     1050
+    ],
+    [
+     9410,
+     1470
+    ],
+    [
+     8200,
+     510
+    ],
+    [
+     9530,
+     1660
+    ],
+    [
+     8470,
+     1380
+    ],
+    [
+     7030,
+     440
+    ],
+    [
+     7140,
+     260
+    ],
+    [
+     7120,
+     1200
+    ],
+    [
+     8840,
+     330
+    ],
+    [
+     9650,
+     690
+    ],
+    [
+     6980,
+     1370
+    ],
+    [
+     9640,
+     1380
+    ]
+   ],
+   "center": [
+    8250,
+    975
+   ],
+   "stars": {
+    "hunt": 5,
+    "mine": 900000
+   },
+   "reward": {
+    "res": 3,
+    "gems": 155,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "xp": 20,
+    "medal": 15
+   }
+  },
+  {
+   "id": "crystal",
+   "name": "Thung Lũng Pha Lê",
+   "cell": [
+    2,
+    1
+   ],
+   "castle": 23,
+   "req": "tundra",
+   "pass": {
+    "pos": [
+     8160,
+     2340
+    ],
+    "level": 22
+   },
+   "camps": [
+    21,
+    25
+   ],
+   "nodes": [
+    9,
+    10
+   ],
+   "beast": "stag",
+   "perk": {
+    "cap": 0.05
+   },
+   "color": "#8a5ae0",
+   "lore": "Pha lê ngân lên khi có người nói dối.",
+   "spots": [
+    [
+     6910,
+     3160
+    ],
+    [
+     7260,
+     3030
+    ],
+    [
+     7080,
+     3670
+    ],
+    [
+     8560,
+     2570
+    ],
+    [
+     8790,
+     2400
+    ],
+    [
+     8430,
+     3310
+    ],
+    [
+     9080,
+     3190
+    ],
+    [
+     7020,
+     2970
+    ],
+    [
+     8170,
+     3600
+    ],
+    [
+     7740,
+     3590
+    ],
+    [
+     7550,
+     3010
+    ],
+    [
+     9380,
+     2310
+    ],
+    [
+     7110,
+     3290
+    ],
+    [
+     9350,
+     3140
+    ],
+    [
+     7440,
+     3190
+    ],
+    [
+     7840,
+     2770
+    ],
+    [
+     8100,
+     2700
+    ],
+    [
+     7940,
+     3710
+    ],
+    [
+     7500,
+     3670
+    ],
+    [
+     6850,
+     3350
+    ],
+    [
+     9580,
+     3040
+    ],
+    [
+     8400,
+     3510
+    ],
+    [
+     8280,
+     3140
+    ],
+    [
+     6840,
+     2810
+    ],
+    [
+     8830,
+     3130
+    ],
+    [
+     7590,
+     2810
+    ],
+    [
+     8620,
+     2250
+    ]
+   ],
+   "center": [
+    8250,
+    2925
+   ],
+   "stars": {
+    "hunt": 5,
+    "mine": 1560000
+   },
+   "reward": {
+    "res": 3,
+    "gems": 175,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "xp": 20,
+    "medal": 17
+   }
+  },
+  {
+   "id": "swamp",
+   "name": "Đầm Lầy U Hồn",
+   "cell": [
+    2,
+    2
+   ],
+   "castle": 27,
+   "req": "crystal",
+   "pass": {
+    "pos": [
+     8060,
+     4240
+    ],
+    "level": 26
+   },
+   "camps": [
+    25,
+    28
+   ],
+   "nodes": [
+    10,
+    11
+   ],
+   "beast": "toad",
+   "perk": {
+    "atk": 0.04
+   },
+   "color": "#5a7a2a",
+   "lore": "Nấm sáng lên ở nơi từng có người ngã xuống.",
+   "spots": [
+    [
+     8640,
+     5490
+    ],
+    [
+     7850,
+     4980
+    ],
+    [
+     8750,
+     5250
+    ],
+    [
+     8430,
+     5300
+    ],
+    [
+     9150,
+     5100
+    ],
+    [
+     8710,
+     4550
+    ],
+    [
+     9650,
+     5470
+    ],
+    [
+     7880,
+     4520
+    ],
+    [
+     7220,
+     4580
+    ],
+    [
+     8190,
+     4810
+    ],
+    [
+     8800,
+     4820
+    ],
+    [
+     9380,
+     4610
+    ],
+    [
+     7500,
+     4740
+    ],
+    [
+     9200,
+     5640
+    ],
+    [
+     7620,
+     4240
+    ],
+    [
+     8460,
+     4510
+    ],
+    [
+     7590,
+     4440
+    ],
+    [
+     8910,
+     5530
+    ],
+    [
+     9230,
+     5400
+    ],
+    [
+     9040,
+     4890
+    ],
+    [
+     7060,
+     5180
+    ],
+    [
+     8900,
+     5060
+    ],
+    [
+     7590,
+     4970
+    ],
+    [
+     9440,
+     4180
+    ],
+    [
+     9400,
+     4810
+    ],
+    [
+     6840,
+     5000
+    ],
+    [
+     9650,
+     4630
+    ],
+    [
+     8360,
+     5040
+    ],
+    [
+     7110,
+     5410
+    ],
+    [
+     6970,
+     4620
+    ],
+    [
+     8540,
+     4800
+    ]
+   ],
+   "center": [
+    8250,
+    4875
+   ],
+   "stars": {
+    "hunt": 5,
+    "mine": 1980000
+   },
+   "reward": {
+    "res": 3,
+    "gems": 195,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "xp": 20,
+    "medal": 19
+   }
+  },
+  {
+   "id": "sky",
+   "name": "Thánh Địa Mây Trắng",
+   "cell": [
+    2,
+    3
+   ],
+   "castle": 31,
+   "req": "swamp",
+   "pass": {
+    "pos": [
+     8140,
+     6090
+    ],
+    "level": 29
+   },
+   "camps": [
+    28,
+    30
+   ],
+   "nodes": [
+    11,
+    12
+   ],
+   "beast": "phoenix",
+   "perk": {
+    "hp": 0.05,
+    "prod": 0.05
+   },
+   "color": "#e0b84a",
+   "lore": "Nơi Lửa Mẹ được thắp lần đầu.",
+   "spots": [
+    [
+     8500,
+     6600
+    ],
+    [
+     8330,
+     6450
+    ],
+    [
+     8690,
+     6870
+    ],
+    [
+     7840,
+     6870
+    ],
+    [
+     8430,
+     6970
+    ],
+    [
+     8570,
+     6370
+    ],
+    [
+     7930,
+     7080
+    ],
+    [
+     8230,
+     6680
+    ],
+    [
+     8190,
+     7050
+    ],
+    [
+     9020,
+     6920
+    ],
+    [
+     9280,
+     6930
+    ],
+    [
+     8840,
+     7060
+    ],
+    [
+     7600,
+     6940
+    ],
+    [
+     8100,
+     6860
+    ],
+    [
+     8480,
+     6090
+    ],
+    [
+     9000,
+     6720
+    ],
+    [
+     7240,
+     7080
+    ],
+    [
+     6860,
+     7070
+    ],
+    [
+     7020,
+     6180
+    ],
+    [
+     8580,
+     7130
+    ],
+    [
+     9540,
+     6930
+    ],
+    [
+     7190,
+     7540
+    ],
+    [
+     9410,
+     7560
+    ]
+   ],
+   "center": [
+    8250,
+    6825
+   ],
+   "stars": {
+    "hunt": 5,
+    "mine": 3300000
+   },
+   "reward": {
+    "res": 3,
+    "gems": 215,
+    "bag": [
+     "chest2",
+     "sp60",
+     "sp60"
+    ],
+    "xp": 20,
+    "medal": 21
+   }
+  }
+ ],
+ "mines": [
+  {
+   "id": "home_wood",
+   "land": null,
+   "castle": 7,
+   "type": "wood",
+   "pos": [
+    2210,
+    3060
+   ],
+   "rate": 2400
+  },
+  {
+   "id": "home_food",
+   "land": null,
+   "castle": 7,
+   "type": "food",
+   "pos": [
+    560,
+    3380
+   ],
+   "rate": 2400
+  },
+  {
+   "id": "jungle_food",
+   "land": "jungle",
+   "type": "food",
+   "pos": [
+    2370,
+    4570
+   ],
+   "rate": 3600
+  },
+  {
+   "id": "jungle_wood",
+   "land": "jungle",
+   "type": "wood",
+   "pos": [
+    1310,
+    5500
+   ],
+   "rate": 3600
+  },
+  {
+   "id": "coast_food",
+   "land": "coast",
+   "type": "food",
+   "pos": [
+    2540,
+    6450
+   ],
+   "rate": 6000
+  },
+  {
+   "id": "coast_gold",
+   "land": "coast",
+   "type": "gold",
+   "pos": [
+    1310,
+    7490
+   ],
+   "rate": 6000
+  },
+  {
+   "id": "desert_gold",
+   "land": "desert",
+   "type": "gold",
+   "pos": [
+    5570,
+    4600
+   ],
+   "rate": 8000
+  },
+  {
+   "id": "desert_gem",
+   "land": "desert",
+   "type": "gem",
+   "pos": [
+    4050,
+    5290
+   ],
+   "rate": 0.8
+  },
+  {
+   "id": "autumn_wood",
+   "land": "autumn",
+   "type": "wood",
+   "pos": [
+    5590,
+    6560
+   ],
+   "rate": 11000
+  },
+  {
+   "id": "autumn_food",
+   "land": "autumn",
+   "type": "food",
+   "pos": [
+    4360,
+    7210
+   ],
+   "rate": 11000
+  },
+  {
+   "id": "tundra_wood",
+   "land": "tundra",
+   "type": "wood",
+   "pos": [
+    9200,
+    460
+   ],
+   "rate": 15000
+  },
+  {
+   "id": "tundra_gem",
+   "land": "tundra",
+   "type": "gem",
+   "pos": [
+    7500,
+    1390
+   ],
+   "rate": 1.0
+  },
+  {
+   "id": "crystal_gem",
+   "land": "crystal",
+   "type": "gem",
+   "pos": [
+    9030,
+    2620
+   ],
+   "rate": 1.3
+  },
+  {
+   "id": "crystal_gold",
+   "land": "crystal",
+   "type": "gold",
+   "pos": [
+    7810,
+    3320
+   ],
+   "rate": 26000
+  },
+  {
+   "id": "swamp_wood",
+   "land": "swamp",
+   "type": "wood",
+   "pos": [
+    9010,
+    4340
+   ],
+   "rate": 33000
+  },
+  {
+   "id": "swamp_gold",
+   "land": "swamp",
+   "type": "gold",
+   "pos": [
+    7550,
+    5280
+   ],
+   "rate": 33000
+  },
+  {
+   "id": "sky_food",
+   "land": "sky",
+   "type": "food",
+   "pos": [
+    9070,
+    6460
+   ],
+   "rate": 55000
+  },
+  {
+   "id": "sky_gem",
+   "land": "sky",
+   "type": "gem",
+   "pos": [
+    7600,
+    7310
+   ],
+   "rate": 1.6
+  },
+  {
+   "id": "sky_gold",
+   "land": "sky",
+   "type": "gold",
+   "pos": [
+    9040,
+    7360
+   ],
+   "rate": 55000
+  }
+ ],
+ "mineNames": {
+  "food": "Đại Điền Trang",
+  "wood": "Đại Lâm Trường",
+  "gold": "Đại Mỏ Vàng",
+  "gem": "Mỏ Kim Cương"
+ },
+ "gather": {
+  "rate": [
+   4000,
+   4300,
+   4700,
+   5000,
+   5400,
+   6200,
+   7900,
+   10500,
+   15000,
+   21000,
+   30000,
+   42000
+  ],
+  "weight": {
+   "food": 1,
+   "wood": 1,
+   "gold": 4
+  },
+  "minSec": 8,
+  "mins": [
+   2.5,
+   6
+  ],
+  "distLv": 900,
+  "wagon": 20,
+  "hours": 4,
+  "refillHours": 12,
+  "gemDay": 60,
+  "gemRefill": 1,
+  "slots": [
+   7,
+   18,
+   30
+  ],
+  "limits": [
+   15,
+   30,
+   60,
+   120
+  ],
+  "upMax": 10,
+  "upRate": 0.15,
+  "upCap": 0.25,
+  "upCost": [
+   12,
+   1.5
   ]
  },
  "mid": {
@@ -7267,6 +9092,166 @@
      "v": 0.02
     },
     "lore": "Trái tim lò rèn của Vyrmax còn đập."
+   },
+   "panther": {
+    "name": "Hắc Báo Ngọc Thạch",
+    "img": "x_panther",
+    "hp": 0.9,
+    "atk": 1.12,
+    "cast": 0.35,
+    "mark": "burn",
+    "moves": [
+     "Vồ Mồi",
+     "Ánh Ngọc Nguyền"
+    ],
+    "weak": "infantry",
+    "seal": {
+     "cls": "cavalry",
+     "stat": "hp",
+     "v": 0.02
+    },
+    "lore": "Mặt nạ ngọc có trước cả con báo.",
+    "land": "jungle"
+   },
+   "crab": {
+    "name": "Cua Đế San Hô",
+    "img": "x_crab",
+    "hp": 1.22,
+    "atk": 0.92,
+    "cast": 0.3,
+    "mark": "chill",
+    "moves": [
+     "Càng Nghiền",
+     "Sóng Dội"
+    ],
+    "weak": "mage",
+    "seal": {
+     "cls": "infantry",
+     "stat": "def",
+     "v": 0.02
+    },
+    "lore": "Trên lưng nó là cả một rạn san hô.",
+    "land": "coast"
+   },
+   "worm": {
+    "name": "Trùng Vương Cát",
+    "img": "x_worm",
+    "hp": 1.1,
+    "atk": 1.08,
+    "cast": 0.45,
+    "mark": "burn",
+    "moves": [
+     "Nuốt Chửng",
+     "Địa Chấn Cát"
+    ],
+    "weak": "archer",
+    "seal": {
+     "cls": "mage",
+     "stat": "hp",
+     "v": 0.02
+    },
+    "lore": "Nơi nó đi qua, đồi cát đổi chỗ.",
+    "land": "desert"
+   },
+   "fox": {
+    "name": "Hồ Ly Chín Đuôi",
+    "img": "x_fox",
+    "hp": 0.88,
+    "atk": 1.14,
+    "cast": 0.55,
+    "mark": "burn",
+    "moves": [
+     "Cắn Bóng",
+     "Hồ Hoả Lam"
+    ],
+    "weak": "cavalry",
+    "seal": {
+     "cls": "archer",
+     "stat": "hp",
+     "v": 0.02
+    },
+    "lore": "Mỗi chiếc đuôi giữ một lời hứa.",
+    "land": "autumn"
+   },
+   "mammoth": {
+    "name": "Ma Mút Cổ Băng",
+    "img": "x_mammoth",
+    "hp": 1.25,
+    "atk": 0.95,
+    "cast": 0.3,
+    "mark": "chill",
+    "moves": [
+     "Húc Ngà Băng",
+     "Dậm Tuyết Lở"
+    ],
+    "weak": "archer",
+    "seal": {
+     "cls": "infantry",
+     "stat": "hp",
+     "v": 0.02
+    },
+    "lore": "Phù văn trên trán vẫn nhớ tên chủ cũ.",
+    "land": "tundra"
+   },
+   "stag": {
+    "name": "Lộc Vương Pha Lê",
+    "img": "x_stag",
+    "hp": 1.0,
+    "atk": 1.05,
+    "cast": 0.55,
+    "mark": "heal",
+    "moves": [
+     "Gạc Xuyên",
+     "Mưa Pha Lê"
+    ],
+    "weak": "infantry",
+    "seal": {
+     "cls": "all",
+     "stat": "def",
+     "v": 0.01
+    },
+    "lore": "Cỏ mọc thành pha lê dưới móng nó.",
+    "land": "crystal"
+   },
+   "toad": {
+    "name": "Cóc Vương Hầu Lửa",
+    "img": "x_toad",
+    "hp": 1.2,
+    "atk": 1.0,
+    "cast": 0.5,
+    "mark": "heal",
+    "moves": [
+     "Lưỡi Quất",
+     "Ợ Dung Nham"
+    ],
+    "weak": "mage",
+    "seal": {
+     "cls": "all",
+     "stat": "hp",
+     "v": 0.01
+    },
+    "lore": "Nó nuốt mặt trời lặn và chưa nhả ra.",
+    "land": "swamp"
+   },
+   "phoenix": {
+    "name": "Bạch Phượng Hoàng",
+    "img": "x_phoenix",
+    "hp": 1.05,
+    "atk": 1.15,
+    "cast": 0.6,
+    "mark": "burn",
+    "moves": [
+     "Vũ Kiếm Quang",
+     "Tái Sinh Bạch Hoả"
+    ],
+    "weak": "archer",
+    "seal": {
+     "cls": "all",
+     "stat": "atk",
+     "v": 0.01
+    },
+    "lore": "Chưa ai thấy nó già đi.",
+    "land": "sky"
    }
   },
   "seals": [
@@ -7624,8 +9609,10 @@
   }
  ],
  "world": {
-  "w": 6600,
-  "h": 3900,
+  "w": 9900,
+  "h": 7800,
+  "baseW": 6600,
+  "baseH": 3900,
   "home": [
    725,
    1325
@@ -7634,7 +9621,7 @@
   "minMarch": 4,
   "gatherSec": 12,
   "levelDist": 390,
-  "v": 3,
+  "v": 4,
   "campRespawnSec": 45,
   "campCount": 42,
   "nodeCount": 28,

@@ -6,7 +6,7 @@ INV = r"""()=>{const s=G.s,bad=[],chk=(o,p)=>{for(const k in o){const v=o[k];if(
 chk({res:s.res,troops:s.troops,bag:s.bag,b:s.b,gems:s.gems,stats:s.stats,live:s.live,shop:s.shop,vip:s.vip,hunt:s.hunt},'');
 for(const k in s.res)if(s.res[k]<0)bad.push('âm res.'+k+'='+s.res[k]);for(const k in s.troops)if(s.troops[k]<0||s.troops[k]%1)bad.push('quân '+k+'='+s.troops[k]);for(const k in s.bag)if(s.bag[k]<0||s.bag[k]%1)bad.push('túi '+k+'='+s.bag[k]);
 if(s.gems<0||s.gems%1)bad.push('gems='+s.gems);if(s.live&&s.live.hol&&(s.live.hol.cur<0||s.live.hol.cur%1))bad.push('hol='+s.live.hol.cur);
-if(s.queue.length>F.builders())bad.push('hàng xây vượt thợ '+s.queue.length+'>'+F.builders());if(s.marches.length>F.maxMarches()+1)bad.push('quá số đoàn '+s.marches.length);
+if(s.queue.length>F.builders())bad.push('hàng xây vượt thợ '+s.queue.length+'>'+F.builders());if(G.marchUsed()>F.maxMarches()+1||G.mineUsed()>F.mineSlots())bad.push('quá số đoàn '+s.marches.length);
 for(const id in s.b)if(s.b[id]>D_(id))bad.push(id+' vượt cấp tối đa');function D_(id){return G.D.buildings[id].max}
 for(const m of s.marches)if((m.phase=='go'&&m.arrive<G.now()-15000)||(m.phase=='back'&&m.home<G.now()-15000))bad.push('đoàn kẹt '+m.phase+' '+m.name);
 if(s.queue.some(q=>q.end<G.now()-5000))bad.push('xây kẹt');if(s.items.length>G.D.gear.invMax+3)bad.push('kho đồ tràn '+s.items.length);
