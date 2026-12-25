@@ -1226,6 +1226,7 @@
     },
     // mẹo hiện một lần khi tính năng vừa mở; mở đúng bảng hoặc bấm "ẩn" là xong
     TIPS: [
+      { id: 'land', el: '#lbar [data-l="map"]', say: 'Trinh sát báo về: ngoài kia còn tám vùng đất. Phá cửa ải để có mỏ lớn, sinh vật lạ và sức mạnh vĩnh viễn.', when: () => (G.s.b.castle || 1) >= 7 },
       { id: 'nk', el: '#lbar [data-l="nk"]', say: 'Bảy ngày Tân Vương bắt đầu! Mỗi ngày năm việc nhỏ, quà cuối là khung vàng độc quyền.', when: () => G.nkOn && G.nkOn() },
       { id: 'ev', el: '#btn-ev', say: 'Trung Tâm Sự Kiện đã mở! Cứ 4 giờ có một cuộc đua mới, làm việc thường ngày cũng có rương.', when: () => G.liveOn && G.liveOn() },
       { id: 'exp', el: '#lbar [data-l="exp"]', say: 'Đội anh hùng có thể tự viễn chinh. Rương quà đầy dần cả khi Điện hạ nghỉ ngơi.', when: () => G.expOpen && G.expOpen() },

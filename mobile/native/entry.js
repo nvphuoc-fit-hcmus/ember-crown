@@ -29,6 +29,7 @@ async function schedule() {
   if (!on || !window.G || !G.s) return;
   const pend = await LocalNotifications.getPending(); if (pend.notifications.length) await LocalNotifications.cancel(pend);
   if (!G.s.notify) return; const s = G.s, t = Date.now(), out = [], add = (at, title, body) => { if (at > t + 60000) out.push({ id: out.length + 1, title, body, schedule: { at: new Date(at), allowWhileIdle: true } }); };
+  s.marches.filter(m => m.kind === 'mine' && m.plan).forEach(m => add(m.gatherEnd, 'Đại mỏ đào xong!', `${m.name}: đoàn xe đang chở hàng về thành.`));
   const D = G.D; s.queue.forEach(q => add(q.end, 'Xây xong!', `${D.buildings[q.id].name} đã lên cấp ${q.to}.`));
   if (s.train) add(s.train.end, 'Quân đã sẵn sàng', `${s.train.n} ${D.troops[s.train.id].name} chờ lệnh xuất chinh.`);
   if (s.rq) add(s.rq.end, 'Nghiên cứu xong', D.research[s.rq.id].name);
