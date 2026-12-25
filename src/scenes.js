@@ -545,7 +545,7 @@
       this.tokens = {};
       this.add.particles(0, 0, 'spark', { x: { min: BW * 0.6, max: BW }, y: { min: 0, max: BH }, lifespan: 3500, speedY: { min: -30, max: -10 }, scale: { start: 0.5, end: 0 }, tint: [0xff7a20, 0xffb040], blendMode: 'ADD', frequency: 90 }).setDepth(9500);
       this.build();
-      this._h = [['world', () => this.build()], ['march', () => { }], ['land', () => this.lockLands()]];
+      this._h = [['world', () => this.build()], ['march', () => { }], ['worldSoft', () => { this.dirty = true; }], ['land', () => this.lockLands()]];
       this._h.forEach(([e, f]) => G.on(e, f));
       this.events.once('shutdown', () => { this._h.forEach(([e, f]) => { G.listeners[e] = (G.listeners[e] || []).filter(x => x !== f); }); Scenes.world = null; });
     }
@@ -563,9 +563,15 @@
     // vật ngoài khung nhìn không gửi cho GPU
     cull(now) {
       if (now - (this._ct || 0) < 180) return; this._ct = now; const v = this.cameras.main.worldView, p = 420; if (!v.width) return; const x0 = v.x - p, x1 = v.right + p, y0 = v.y - p, y1 = v.bottom + p;
+      const b = this._b; if (b && (v.x - 260 < b.x0 && b.x0 > 0 || v.right + 260 > b.x1 && b.x1 < D.world.w || v.y - 260 < b.y0 && b.y0 > 0 || v.bottom + 260 > b.y1 && b.y1 < D.world.h)) return this.build();   // sắp ra khỏi phần đã dựng
+      if (this.dirty && now - this._bt > 1500 && !this._dragged) { this.dirty = false; if (G.s.world.camps.concat(G.s.world.nodes, G.hs().beasts).some(c => c.fresh && this.near(c.x, c.y))) return this.build(); }
       for (const o of this.layer.list) { if (o.type === 'ParticleEmitter') continue; const s = o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1; if (o.visible !== s) o.visible = s; }
     }
+    near(x, y) { const b = this._b; return x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1; }
     build() {
+      // chỉ dựng vật trong khung nhìn + lề rộng; trước đây dựng cả thế giới mỗi lần có thay đổi (185ms) và để lại tween của vật đã xoá
+      const cam = this.cameras.main, w = cam.width / cam.zoom, h = cam.height / cam.zoom, mx = cam.scrollX + cam.width / 2, my = cam.scrollY + cam.height / 2, pw = w / 2 + 1000, ph = h / 2 + 800; this._b = { x0: Math.max(0, mx - pw), x1: Math.min(D.world.w, mx + pw), y0: Math.max(0, my - ph), y1: Math.min(D.world.h, my + ph) }; this._bt = this.time.now;
+      const old = new Set(this.layer.list); if (old.size) for (const t of this.tweens.getTweens()) if (t.targets && t.targets.some(o => old.has(o))) t.remove();
       this.layer.removeAll(true); this._ct = 0;
       this.camps = {};
       const add = (o) => { this.layer.add(o); return o; };
@@ -602,7 +608,7 @@
       }
       this.bounty = null;
       for (const c of G.s.world.camps) {
-        let glow = null;
+        if (!this.near(c.x, c.y)) continue; let glow = null;
         if (c.bounty) {
           glow = add(this.add.ellipse(c.x, c.y + 6, 220, 90, 0xff2a10, 0.28).setStrokeStyle(4, 0xff5a3a, 0.9).setBlendMode('ADD'));
           this.tweens.add({ targets: glow, alpha: 0.4, scaleX: 1.12, scaleY: 1.12, yoyo: true, repeat: -1, duration: 650 });
@@ -625,6 +631,7 @@
         if (c.fresh) { im.setAlpha(0); badge.setAlpha(0); this.tweens.add({ targets: [im, badge], alpha: 1, duration: 800 }); c.fresh = false; if (c.bounty) Snd.play('roar', 0.4); }
       }
       for (const r of D.ruins) {
+        if (!this.near(r.pos[0], r.pos[1])) continue;
         const done = (G.s.ruins || {})[r.id];
         const im = add(this.add.image(r.pos[0], r.pos[1], 'm_ruin').setOrigin(0.5, 0.7)); im.setScale(140 / im.width);
         if (done) im.setTint(0x888888).setAlpha(0.75);
@@ -633,6 +640,7 @@
         clickable(this, im, () => UI.openTarget('ruin', r.id));
       }
       for (const n of G.s.world.nodes) {
+        if (!this.near(n.x, n.y)) continue;
         const lv = n.lv || 1, im = add(this.add.image(n.x, n.y, D.nodes[n.type].img).setOrigin(0.5, 0.7)); im.setScale((100 + lv * 6) / im.width);
         add(label(this, n.x, n.y + 42 + lv, `${{ food: '🌾', wood: '🪵', gold: '🪙' }[n.type]} ${lv} · ${fmt(n.amount)}`, { size: 17, bg: ['#00000099', '#1d4a1ccc', '#1d3a6acc', '#5a1d7acc'][Math.min(3, Math.floor((lv - 1) / 3))], stroke: 2 }));
         clickable(this, im, () => UI.openTarget('node', n.id));

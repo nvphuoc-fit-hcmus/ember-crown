@@ -114,7 +114,7 @@
       while (h.beasts.length < want) { if (!this.spawnBeast()) break; add = true; }
       // thợ săn lên cấp: thay dần những con quá yếu
       const mx = this.huntMax(), weak = h.beasts.find(b => b.lv < mx - 5 && !this.s.marches.some(m => m.tid === b.id)); if (weak) { h.beasts = h.beasts.filter(b => b !== weak); add = true; }
-      if (add) this.emit('world');
+      if (add) this.emit('worldSoft');
     },
     // vẽ quái thú + hang ổ lên bản đồ thế giới
     huntDraw(sc, add, kit) {
@@ -126,7 +126,7 @@
         add(label(sc, x, y + 78, `${open ? (rd ? '🚩' : '💤') : '🔒'} ${L[0]}${open && rd ? ' · ' + this.lairLevel(i) : ''}`, { size: 20, bg: '#5a0e2ae6', stroke: 3 })); clickable(sc, im, () => UI.openTarget('lair', String(i)));
       });
       for (const b of h.beasts) {
-        const sp = H.species[b.sp], hot = b.lv > mx;
+        if (sc.near && !sc.near(b.x, b.y)) continue; const sp = H.species[b.sp], hot = b.lv > mx;
         const sh = add(sc.add.ellipse(b.x, b.y + 4, 150, 46, 0x000000, 0.42)), im = add(sc.add.image(b.x, b.y + 14, sp.img).setOrigin(0.5, 0.97)); const k = 178 / im.height; im.setScale(k); Rig.attach(im, sp.img, { q: 14 });
         sc.tweens.add({ targets: im, scaleY: k * 1.035, scaleX: k * 0.985, yoyo: true, repeat: -1, duration: 1100 + (b.x % 5) * 90, ease: 'Sine.inOut' });
         const bg = add(label(sc, b.x, b.y + 36, `${hot ? '🔒 ' : ''}${b.lv}`, { size: 22, bg: hot ? '#333333e6' : b.lv === mx ? '#b0181ce6' : '#6a2a9ae6', stroke: 3 })); clickable(sc, im, () => UI.openTarget('beast', b.id)); if (hot) im.setTint(0x999999);
@@ -263,7 +263,7 @@
       const m = this.m = this.boss ? this.boss.m : G.s.marches.find(x => x.id === this.mid); if (!m) { G._fight = null; return Scenes.go(this.back); }
       const S = this.sim = this.boss ? G.bossSim(this.boss, G.s.huntAuto) : G.huntSim(m, G.s.huntAuto), sp = S.sp, R = GFX.R, W = this.W = this.scale.width / R, HH = this.HH = this.scale.height / R, port = this.port = HH > W;
       SceneKit.logicCam(this); this.cam0 = [this.cameras.main.scrollX, this.cameras.main.scrollY];
-      const bg = this.add.image(W / 2, HH / 2, 'bg_battle'); bg.setScale(Math.max(W / bg.width, HH / bg.height) * 1.06); if (S.o.sp === 'frost') bg.setTint(0xa8c8f0); if (S.o.sp === 'treant' || S.o.sp === 'hydra') bg.setTint(0xb8d8a8);
+      const bg = this.add.image(W / 2, HH / 2, 'bg_battle'); bg.setScale(Math.max(W / bg.width, HH / bg.height) * 1.06); if (S.o.sp === 'frost') bg.setTint(0xa8c8f0); if (S.o.sp === 'treant' || S.o.sp === 'hydra') bg.setTint(0xb8d8a8); { const c = { panther: 0xa8e0a0, crab: 0xa0dcf0, worm: 0xffe0a0, fox: 0xffc890, mammoth: 0xb0d0ff, stag: 0xd0b8ff, toad: 0xc0d088, phoenix: 0xfff0d0 }[S.o.sp]; if (c) bg.setTint(c); }
       const bh = this.bh = port ? Math.min(HH * 0.36, W * 0.8) : Math.min(HH * 0.68, W * 0.42), bx = this.bx = port ? W * 0.56 : W * 0.7, by = this.by = port ? HH * 0.5 : HH * 0.86;
       this.shadow = this.add.ellipse(bx, by - 4, bh * 0.8, bh * 0.17, 0x000000, 0.45);
       this.beast = this.add.image(bx, by, sp.img).setOrigin(0.5, 0.98).setDepth(by); this.bs = bh / this.beast.height; this.beast.setScale(this.bs); Rig.attach(this.beast, sp.img, { q: 18 });

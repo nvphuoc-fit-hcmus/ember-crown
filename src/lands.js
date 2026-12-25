@@ -64,7 +64,7 @@
       const ty = ['food', 'wood', 'gold']; for (let k = ns.length; k < 6 && add < n; k++) { const p = this.landSpot(l); if (!p) break; const t = ty.slice().sort((a, b) => ns.filter(x => x.type === a).length - ns.filter(x => x.type === b).length)[0], o = Object.assign(this.newNode(s, p[0], p[1], t, ri(l.nodes[0], l.nodes[1]), Math.random()), { land: id, fresh: true }); W.nodes.push(o); ns.push(o); add++; }
       return add;
     },
-    landTick(t) { const s = this.s; if (!s.lands || !s.world) return; let ch = 0; for (const id in s.lands) { const x = s.lands[id]; if (t < (x.next || 0)) { if (x.next - t > 6e4) x.next = t; continue; } const n = this.landFill(id, 1); ch += n; x.next = t + (n ? 20000 : 5000); } if (ch) this.emit('world'); },
+    landTick(t) { const s = this.s; if (!s.lands || !s.world) return; let ch = 0; for (const id in s.lands) { const x = s.lands[id]; if (t < (x.next || 0)) { if (x.next - t > 6e4) x.next = t; continue; } const n = this.landFill(id, 1); ch += n; x.next = t + (n ? 20000 : 5000); } if (ch) this.emit('worldSoft'); },
     // ---- 3 sao khám phá ----
     landStars(id) { const s = this.s, l = byId(id), x = (s.lands || {})[id]; if (!x) return null; const k = ((this.hs().kills || {})[l.beast] || 0) - (x.kills0 || 0), g = (s.landMine || {})[id] || 0; return [{ ic: '🚩', t: 'Phá cửa ải', have: 1, need: 1 }, { ic: '🐾', t: `Hạ ${H.species[l.beast].name}`, have: Math.min(k, l.stars.hunt), need: l.stars.hunt }, { ic: '⛏️', t: 'Khai thác đại mỏ', have: Math.min(Math.floor(g), l.stars.mine), need: l.stars.mine }]; },
     landReady(id) { const x = (this.s.lands || {})[id], q = x && !x.got && this.landStars(id); return !!q && q.every(o => o.have >= o.need); },
@@ -148,12 +148,12 @@
   const hd0 = G.huntDraw; G.huntDraw = function (sc, add, kit) {
     const { label, clickable } = kit; if (hd0) hd0.call(this, sc, add, kit);
     for (const m of M) {
-      const open = this.mineOpen(m); if (m.land && !open) continue; const [x, y] = m.pos, st = this.mineState(m), k = st.left / this.mineCap(m); const gl = add(sc.add.ellipse(x, y + 6, 330, 130, m.type === 'gem' ? 0x5ac8ff : 0xffd34a, .22).setBlendMode('ADD')); if (open) sc.tweens.add({ targets: gl, alpha: .06, yoyo: true, repeat: -1, duration: 1300 });
+      const open = this.mineOpen(m); if (m.land && !open) continue; const [x, y] = m.pos; if (sc.near && !sc.near(x, y)) continue; const st = this.mineState(m), k = st.left / this.mineCap(m); const gl = add(sc.add.ellipse(x, y + 6, 330, 130, m.type === 'gem' ? 0x5ac8ff : 0xffd34a, .22).setBlendMode('ADD')); if (open) sc.tweens.add({ targets: gl, alpha: .06, yoyo: true, repeat: -1, duration: 1300 });
       const im = add(sc.add.image(x, y, 'm_big_' + m.type).setOrigin(.5, .62)); im.setScale(290 / im.width); if (!open) im.setTint(0x888888); clickable(sc, im, () => UI.openTarget('mine', m.id));
       add(label(sc, x, y + 100, open ? `${IC[m.type]} ${m.type === 'gem' ? Math.floor(st.left) : fmt(st.left)}` : `🔒 ${m.castle}`, { size: 20, bg: open ? (k > .3 ? '#1d4a1cdd' : '#6a4a10dd') : '#000000aa', stroke: 3 }));
     }
     for (const l of L) {
-      const on = this.landOn(l.id), e = this.landReq(l), [x, y] = l.pass.pos; const im = add(sc.add.image(x, y, 'm_pass').setOrigin(.5, .72)); im.setScale((on ? 210 : 280) / im.width); if (on) im.setAlpha(.85); else if (e) im.setTint(0x9a9a9a);
+      const on = this.landOn(l.id), e = this.landReq(l), [x, y] = l.pass.pos; if (sc.near && !sc.near(x, y)) continue; const im = add(sc.add.image(x, y, 'm_pass').setOrigin(.5, .72)); im.setScale((on ? 210 : 280) / im.width); if (on) im.setAlpha(.85); else if (e) im.setTint(0x9a9a9a);
       if (!on && !e) { const g = add(sc.add.ellipse(x, y + 12, 380, 150, 0xffb040, .3).setBlendMode('ADD')); sc.tweens.add({ targets: g, alpha: .08, scaleX: 1.12, scaleY: 1.12, yoyo: true, repeat: -1, duration: 850 }); }
       if (!on) add(label(sc, x, y + 84, `${e ? '🔒' : '⚔️'} ${l.name}${e ? ' · 🏰' + l.castle : ''}`, { size: 24, bg: e ? '#000000b8' : '#8e2414ee', stroke: 3 })); clickable(sc, im, () => UI.openTarget('pass', l.id));
     }
