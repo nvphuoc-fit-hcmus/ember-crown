@@ -43,4 +43,18 @@ Chỉ mượn cơ chế. Tên, tranh, sinh vật là bản gốc.
 - `tools/make_lands.py` ghép tranh, uốn đường biên theo nhiễu, tìm chỗ trống (không nước, không vách đá) để đặt trại và mỏ.
 - `tools/make_v5.py` tách nền sinh vật từ hai ảnh chụp trên nền sáng và nền đen, cho viền lông và lửa chính xác.
 - `src/lands.js` chứa toàn bộ luật và giao diện. `tools/land_data.py` chứa số liệu.
-- `tools/qa_land.py`: 32 kiểm tra.
+- `tools/qa_land.py`: 34 kiểm tra.
+- Bản đồ mở đủ 8 vùng: JS mỗi khung khoảng 1,5 ms, mỗi lần dựng lại 47 ms (trước khi tối ưu là 185 ms). Bản đồ lần đầu trên 4G chờ 2,2 giây, trước là 3,8 giây.
+
+## Thú đồng hành có tài riêng
+Mỗi con thêm một chỉ số ngoài +3% công chung. Ví dụ Trùng Vương Cát khai mỏ +15%, Bạch Phượng Hoàng công +5%, Ma Mút sức chứa +4%.
+
+## Lỗi tìm thấy khi làm v5.0
+| Mã | Lỗi | Bắt bằng |
+|---|---|---|
+| V5-01 | Mỗi lần dựng lại bản đồ để lại chuyển động của vật đã xoá, càng chơi lâu càng nặng (có từ trước v5) | đo hiệu năng |
+| V5-02 | Mép tranh cắt thẳng ở biên giới bản đồ cũ | xem ảnh chụp |
+| V5-03 | Băng báo đột kích quá dài, che bảng và nút | xem ảnh chụp |
+
+## Hình ảnh
+12 lượt Figma AI: 8 nền, 2 tấm sinh vật (8 con), 1 tấm đại mỏ (4 loại), 1 cửa ải. File Figma: "Ember Crown – Vùng Đất Mới v5" trong tài khoản cá nhân.

@@ -19,6 +19,7 @@ def main():
     for n, (c, r) in CELLS.items():
         x0, y0 = c * CW - M, r * CH - M; a, b = max(0, x0), max(0, y0); x1, y1 = min(W, c * CW + CW + M), min(H, r * CH + CH + M); xx, yy = (max(a, 6600) if r * CH < 3900 else a), (max(b, 3900) if c * CW < 6600 else b); C[yy:y1, xx:x1] = L[n][yy - y0:y1 - y0, xx - x0:x1 - x0]
     for n, (c, r) in CELLS.items(): C[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW] = L[n][M:M + CH, M:M + CW]
+    C[:3900, :6600] = old
     q = 4; nz = (noise(W // q, H // q, 90) * .62 + noise(W // q, H // q, 34) * .30 + noise(W // q, H // q, 7) * .16) * 125; X, Y = np.meshgrid(np.arange(W // q, dtype=np.float32) * q, np.arange(H // q, dtype=np.float32) * q)
     for n, (c, r) in CELLS.items():
         rd = np.minimum(np.minimum(X - c * CW if c else X + 9e3, (c + 1) * CW - X if c < 2 else X + 9e3), np.minimum(Y - r * CH if r else Y + 9e3, (r + 1) * CH - Y if r < 3 else Y + 9e3)); nn = nz * (1 if (c + r) % 2 else -1); d = np.minimum(rd + 140 + nn, rd + M - 55 + nn * .25)   # luôn lấn sang láng giềng 15–265px để không lộ mép thẳng
