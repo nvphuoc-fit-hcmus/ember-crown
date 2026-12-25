@@ -631,7 +631,7 @@ hunt["need"] = hunt_need()
 import live_data  # LiveOps + cửa hàng (v4.0)
 frames += live_data.frames
 import land_data  # Vùng Đất Mới (v5.0)
-hunt["species"].update(land_data.species); live_data.boss["list"] += land_data.bosses
+hunt["species"].update(land_data.species); hunt["pet"]["perk"] = land_data.PETS; live_data.boss["list"] += land_data.bosses
 achievements += [{"id": "a_land1", "name": "Người Mở Cõi", "icon": "🗺️", "desc": "Khai phá 1 vùng đất mới", "stat": "lands", "need": 1, "gold": 8000}, {"id": "a_land4", "name": "Bá Chủ Bốn Phương", "icon": "🏔️", "desc": "Khai phá 4 vùng đất", "stat": "lands", "need": 4, "gold": 60000}, {"id": "a_land8", "name": "Chủ Nhân Đại Lục", "icon": "🌏", "desc": "Khai phá cả 8 vùng đất", "stat": "lands", "need": 8, "gold": 500000},
     {"id": "a_mine", "name": "Vua Mỏ", "icon": "⛏️", "desc": "Hoàn thành 20 chuyến khai thác đại mỏ", "stat": "mineTrips", "need": 20, "gold": 40000}]
 sidequests += [_sq("s_mine1", "Tiếng cuốc đầu tiên", "Gửi quân khai thác một đại mỏ.", "mineTrips", 1, 7), _sq("s_land1", "Bên kia cửa ải", "Khai phá 1 vùng đất mới.", "lands", 1, 8), _sq("s_land3", "Ba phương trời", "Khai phá 3 vùng đất mới.", "lands", 3, 13), _sq("s_mine10", "Đoàn xe quặng", "Hoàn thành 10 chuyến đại mỏ.", "mineTrips", 10, 12)]

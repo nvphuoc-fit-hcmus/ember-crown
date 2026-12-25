@@ -44,6 +44,9 @@ species = {
     "toad": {"name": "Cóc Vương Hầu Lửa", "img": "x_toad", "hp": 1.2, "atk": 1.0, "cast": .5, "mark": "heal", "moves": ["Lưỡi Quất", "Ợ Dung Nham"], "weak": "mage", "seal": S("all", "hp", .01), "lore": "Nó nuốt mặt trời lặn và chưa nhả ra."},
     "phoenix": {"name": "Bạch Phượng Hoàng", "img": "x_phoenix", "hp": 1.05, "atk": 1.15, "cast": .6, "mark": "burn", "moves": ["Vũ Kiếm Quang", "Tái Sinh Bạch Hoả"], "weak": "archer", "seal": S("all", "atk", .01), "lore": "Chưa ai thấy nó già đi."},
 }
+# tài riêng của từng thú đồng hành (ngoài +3% công chung)
+PETS = {"treant": {"hp": .03}, "scorpion": {"atk": .03}, "griffin": {"speed": .10}, "frost": {"def": .04}, "hydra": {"hp": .04}, "golem": {"def": .05},
+        "panther": {"atk": .04}, "crab": {"gather": .10}, "worm": {"gather": .15}, "fox": {"prod": .04}, "mammoth": {"cap": .04}, "stag": {"prod": .05}, "toad": {"hp": .05}, "phoenix": {"atk": .05}}
 for l in lands: species[l["beast"]]["land"] = l["id"]
 bosses = [
     {"sp": "worm", "name": "Thôn Thiên Trùng", "img": "x_worm", "hp": 1, "atk": 1.0, "cast": .4, "mark": "burn", "moves": ["Nuốt Chửng", "Bão Cát Đen"], "weak": "archer", "color": "#5a3a08", "fx": "firefly", "lore": "Sa mạc chỉ là lớp da nó thay."},

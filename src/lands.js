@@ -3,7 +3,8 @@
   const { D, F, fmt, fmtT, fmtN } = G, L = D.lands, M = D.mines, A = D.gather, byId = id => L.find(l => l.id === id), mById = id => M.find(m => m.id === id), H = D.hunt, HR = 36e5;
   if (!G.hs) G.hs = () => ({ kills: {}, beasts: [] });   // chạy mô phỏng không có phần săn quái
   const perk = k => { const o = (G.s && G.s.lands) || {}; let v = 0; for (const l of L) if (o[l.id] && l.perk[k]) v += l.perk[k]; return v; };
-  const eco0 = F.eco; F.eco = k => eco0(k) + perk(k);
+  const pet = k => { const h = G.s && G.s.hunt; return (h && h.pet && (H.pet.perk[h.pet] || {})[k]) || 0; };
+  const eco0 = F.eco; F.eco = k => eco0(k) + perk(k) + pet(k);
   F.gspd = () => 1 + F.eco('gather');
   F.mineSlots = () => A.slots.filter(x => (G.s.b.castle || 1) >= x).length;
   const teamCap = () => F.marchCap(Object.keys(G.s.heroes)[0] || null);
@@ -75,7 +76,7 @@
     if (kind === 'pass') { const l = byId(id); if (!l) return null; const c = D.camps[l.pass.level - 1], army = {}, r = {}; for (const e in c.army) army[e] = Math.round(c.army[e] * 1.15); for (const k in c.reward) r[k] = Math.round(c.reward[k] * 3); return { kind, id, pos: l.pass.pos, level: l.pass.level, name: `Cửa Ải ${l.name}`, army, mult: c.statMult, reward: r, land: l, hold: { id, img: 'm_pass', story: l.lore } }; }
     return t0.call(this, kind, id);
   };
-  const sb0 = G.sealBuffs; G.sealBuffs = function () { const o = sb0 ? sb0.call(this) : []; for (const k of ['atk', 'def', 'hp']) { const v = perk(k); if (v) o.push({ cls: 'all', stat: k, v, src: 'land' }); } return o; };
+  const sb0 = G.sealBuffs; G.sealBuffs = function () { const o = sb0 ? sb0.call(this) : []; for (const k of ['atk', 'def', 'hp']) { const v = perk(k); if (v) o.push({ cls: 'all', stat: k, v, src: 'land' }); const w = pet(k); if (w) o.push({ cls: 'all', stat: k, v: w, src: 'pet' }); } return o; };
   const lt0 = G.liveTick; G.liveTick = function (t) { lt0.call(this, t); this.landTick(t); };
   // quái đặc hữu chỉ sống trong vùng của nó
   const base = Object.keys(H.species).filter(k => !H.species[k].land); G.spAvail = () => base.concat(L.filter(l => G.landOn(l.id)).map(l => l.beast));
@@ -89,6 +90,7 @@
   // ======================= GIAO DIỆN =======================
   const { IMG, esc, snd } = UI, IC = { food: '🌾', wood: '🪵', gold: '🪙', gem: '💎' }, PK = { prod: ['🌾', 'Sản lượng'], speed: ['🐎', 'Tốc độ hành quân'], gather: ['⛏️', 'Tốc độ khai mỏ'], def: ['🛡️', 'Thủ toàn quân'], cap: ['⚑', 'Sức chứa quân'], atk: ['⚔️', 'Công toàn quân'], hp: ['❤️', 'Máu toàn quân'] };
   const perkHtml = l => Object.keys(l.perk).map(k => `<span class="pkc" title="${PK[k][1]}">${PK[k][0]} <b>+${Math.round(l.perk[k] * 100)}%</b></span>`).join('');
+  UI.petPerk = sp => { const o = H.pet.perk[sp] || {}; return Object.keys(o).map(k => `<span class="pkc sm" title="${PK[k][1]}">${PK[k][0]} <b>+${Math.round(o[k] * 100)}%</b></span>`).join(''); };
   const goSee = (x, y, fn) => { UI.close(); const go = () => { if (!Scenes.world) return; Scenes.world.cameras.main.pan(x, y, 600, 'Sine.easeInOut'); if (fn) setTimeout(fn, 680); }; if (UI.mode !== 'world') { Scenes.go('World'); setTimeout(go, 600); } else go(); };
   const ot0 = UI.openTarget; UI.openTarget = function (kind, id) {
     if (kind !== 'mine' && kind !== 'pass' && kind !== 'node') return ot0.call(UI, kind, id); snd('click');

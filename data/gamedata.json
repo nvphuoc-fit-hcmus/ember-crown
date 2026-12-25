@@ -9396,7 +9396,51 @@
    "cd": 15,
    "dmg": 1.5,
    "poise": 14,
-   "atk": 0.03
+   "atk": 0.03,
+   "perk": {
+    "treant": {
+     "hp": 0.03
+    },
+    "scorpion": {
+     "atk": 0.03
+    },
+    "griffin": {
+     "speed": 0.1
+    },
+    "frost": {
+     "def": 0.04
+    },
+    "hydra": {
+     "hp": 0.04
+    },
+    "golem": {
+     "def": 0.05
+    },
+    "panther": {
+     "atk": 0.04
+    },
+    "crab": {
+     "gather": 0.1
+    },
+    "worm": {
+     "gather": 0.15
+    },
+    "fox": {
+     "prod": 0.04
+    },
+    "mammoth": {
+     "cap": 0.04
+    },
+    "stag": {
+     "prod": 0.05
+    },
+    "toad": {
+     "hp": 0.05
+    },
+    "phoenix": {
+     "atk": 0.05
+    }
+   }
   },
   "need": [
    154,
