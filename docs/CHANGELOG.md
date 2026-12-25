@@ -1,5 +1,10 @@
 # CHANGELOG — Ember Crown
 
+## v5.1.0 — Tám bộ tộc (25/12/2026)
+- **Mỗi vùng có kiểu trại địch riêng:** Bộ Lạc Mặt Nạ, Hải Tặc San Hô, Đạo Phỉ Cát, Lục Lâm Lá Đỏ, Man Tộc Băng, Tà Giáo Pha Lê, Phù Thủy Đầm Lầy, Hộ Vệ Sa Ngã.
+- **8 nhiệm vụ mở cõi**, có nút đi thẳng tới cửa ải.
+- Biên giới các vùng và màn sương chuyển mềm, hết đường cắt thẳng; tuyết không lấn sang rừng nhiệt đới.
+
 ## v5.0.0 — Vùng Đất Mới (25/12/2026)
 - **Bản đồ rộng gấp 3:** từ 6600×3900 lên 9900×7800, thêm 8 vùng: Rừng Ngọc Xanh, Vịnh San Hô, Sa Mạc Hoàng Kim, Cao Nguyên Lá Đỏ, Băng Nguyên Vĩnh Dạ, Thung Lũng Pha Lê, Đầm Lầy U Hồn, Thánh Địa Mây Trắng. Mỗi vùng có thời tiết riêng.
 - **Cửa ải:** phá ải để mở vùng và nhận sức mạnh vĩnh viễn. Mỗi vùng có 3 mục tiêu khám phá và rương quà.

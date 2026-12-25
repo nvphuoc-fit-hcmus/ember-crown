@@ -809,7 +809,7 @@
             <div class="actions">${going ? '<span class="sub">Đang có quân tại đây</span>' : '<button class="btn green" id="btn-act">Thu thập</button>'}</div></div></div>`;
         }
         const h = tg.hold, locked = kind === 'hold' && G.holdLocked(h), cleared = kind === 'hold' && G.s.cleared[h.id];
-        const img = kind === 'camp' ? 'm_camp' : h.img;
+        const img = kind === 'camp' ? (tg.land ? 'm_camp_' + tg.land : 'm_camp') : h.img;
         return `<h3>${tg.name}</h3><div class="sub">${kind === 'trial' ? `🔥 Thử Thách Tro Tàn · kỷ lục: đợt ${G.s.stats.bestWave || 0}${tg.wave % D.trial.bossEvery === 0 ? ' · <b style="color:#ff9a7a">Đợt trùm!</b>' : ''}` : tg.bounty ? `<span style="color:#ff9a7a">☠️ Mục tiêu truy nã cấp ${tg.level} · rời đi sau ${fmtT((tg.expires - G.now()) / 1000)} · thưởng ×${D.bounty.rewardMult}</span>` : kind === 'camp' ? `Trại quái cấp ${tg.level}` : `Thành trì · cấp ${tg.level}`}${cleared ? ' · ✅ Đã chinh phục' : ''}</div>
           <div class="row"><div class="art">${Rig.html(img, '', 3000)}</div><div style="flex:1;min-width:0">
           ${h ? `<div class="sub" style="color:#e8dcc0">${h.story}</div>` : ''}
@@ -1035,12 +1035,13 @@
         return `<h3>Nhiệm vụ</h3>${tabs}<div class="sub">Nhiệm vụ phụ chạy song song với cốt truyện. Đã xong ${done}/${D.sidequests.length}${locked ? ` · ${locked} nhiệm vụ mở thêm khi Lâu Đài lên cấp` : ''}.</div>${cats}
           <div class="list">${list.length ? list.map(({ q, a, b, ready }) => `<div class="dq"><span class="sqi">${CAT[q.cat][0]}</span><div class="dqt"><b>${esc(q.title)}</b><small style="color:var(--ink)">${esc(q.text)}</small>
             <div class="jb"><i style="width:${Math.min(100, a / b * 100)}%"></i></div><small>${fmt(a)}/${fmt(b)} · ${resHtml(q.reward)}${(q.reward.bag || []).map(x => UI.itemImg(x, 20)).join('')}</small></div>
-            ${ready ? `<button class="btn sm green pulse" data-side="${q.id}">Nhận</button>` : ''}</div>`).join('') : '<div class="sub">Không còn nhiệm vụ nào ở mục này — nâng Lâu Đài để mở thêm.</div>'}</div>`;
+            ${ready ? `<button class="btn sm green pulse" data-side="${q.id}">Nhận</button>` : q.goal.type === 'land' ? `<button class="btn sm" data-sland="${q.goal.id}">Đi ➜</button>` : ''}</div>`).join('') : '<div class="sub">Không còn nhiệm vụ nào ở mục này — nâng Lâu Đài để mở thêm.</div>'}</div>`;
       });
       UI.cur.bind = p => {
         p.querySelectorAll('[data-qtab]').forEach(b => b.onclick = () => { snd('click'); st.tab = b.dataset.qtab; UI.rerender(); });
         p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { snd('click'); st.cat = b.dataset.cat; UI.rerender(); });
         p.querySelectorAll('[data-chore]').forEach(b => b.onclick = () => { G.claimChore(+b.dataset.chore); UI.rerender(); });
+        p.querySelectorAll('[data-sland]').forEach(b => b.onclick = () => { snd('click'); UI.openLands(b.dataset.sland); });
         p.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { const r = G.claimSide(b.dataset.side); if (r.ok) { snd('quest'); UI.toast(`🗺️ Hoàn thành nhiệm vụ phụ — ${UI.gotHtml(r.got)}`); UI.refresh(); } UI.rerender(); });
       };
       UI.rerender();

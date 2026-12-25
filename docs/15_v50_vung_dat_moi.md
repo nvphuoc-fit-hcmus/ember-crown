@@ -57,4 +57,4 @@ Mỗi con thêm một chỉ số ngoài +3% công chung. Ví dụ Trùng Vương
 | V5-03 | Băng báo đột kích quá dài, che bảng và nút | xem ảnh chụp |
 
 ## Hình ảnh
-12 lượt Figma AI: 8 nền, 2 tấm sinh vật (8 con), 1 tấm đại mỏ (4 loại), 1 cửa ải. File Figma: "Ember Crown – Vùng Đất Mới v5" trong tài khoản cá nhân.
+14 lượt Figma AI: 8 nền, 2 tấm sinh vật (8 con), 1 tấm đại mỏ (4 loại), 1 cửa ải, 2 tấm trại (8 kiểu, v5.1). File Figma: "Ember Crown – Vùng Đất Mới v5" trong tài khoản cá nhân.
