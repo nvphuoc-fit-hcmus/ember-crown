@@ -2,7 +2,7 @@
 Mỗi vùng 3300×1950, đường biên uốn theo nhiễu nên không thấy mép vuông. Xuất ô 1650×1300 (w_rc.webp), ảnh toàn cảnh w_all.webp
 và danh sách chỗ trống (không nước, không vách đá) → data/land_spots.json để đặt trại, mỏ, quái.  python3 tools/make_lands.py [nháp]"""
 import cv2, numpy as np, os, sys, json
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); W, H, CW, CH, M = 9900, 7800, 3300, 1950, 170
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); W, H, CW, CH, M = 9900, 7800, 3300, 1950, 290
 CELLS = {'tundra': (2, 0), 'crystal': (2, 1), 'jungle': (0, 2), 'desert': (1, 2), 'swamp': (2, 2), 'coast': (0, 3), 'autumn': (1, 3), 'sky': (2, 3)}
 FLIP = {'coast', 'desert'}; rng = np.random.default_rng(11)
 def load(n):
@@ -19,10 +19,10 @@ def main():
     for n, (c, r) in CELLS.items():
         x0, y0 = c * CW - M, r * CH - M; a, b = max(0, x0), max(0, y0); x1, y1 = min(W, c * CW + CW + M), min(H, r * CH + CH + M); xx, yy = (max(a, 6600) if r * CH < 3900 else a), (max(b, 3900) if c * CW < 6600 else b); C[yy:y1, xx:x1] = L[n][yy - y0:y1 - y0, xx - x0:x1 - x0]
     for n, (c, r) in CELLS.items(): C[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW] = L[n][M:M + CH, M:M + CW]
-    q = 4; nz = (noise(W // q, H // q, 90) * .62 + noise(W // q, H // q, 34) * .38) * 120; X, Y = np.meshgrid(np.arange(W // q, dtype=np.float32) * q, np.arange(H // q, dtype=np.float32) * q)
+    q = 4; nz = (noise(W // q, H // q, 90) * .62 + noise(W // q, H // q, 34) * .30 + noise(W // q, H // q, 7) * .16) * 125; X, Y = np.meshgrid(np.arange(W // q, dtype=np.float32) * q, np.arange(H // q, dtype=np.float32) * q)
     for n, (c, r) in CELLS.items():
-        d = np.minimum(np.minimum(X - c * CW if c else X + 9e3, (c + 1) * CW - X if c < 2 else X + 9e3), np.minimum(Y - r * CH if r else Y + 9e3, (r + 1) * CH - Y if r < 3 else Y + 9e3)) + nz * (1 if (c + r) % 2 else -1)
-        al = np.clip((d + 26) / 52, 0, 1).astype(np.float32); al = al * al * (3 - 2 * al); sh = np.exp(-((d + 10) / 42.) ** 2) * .30
+        rd = np.minimum(np.minimum(X - c * CW if c else X + 9e3, (c + 1) * CW - X if c < 2 else X + 9e3), np.minimum(Y - r * CH if r else Y + 9e3, (r + 1) * CH - Y if r < 3 else Y + 9e3)); nn = nz * (1 if (c + r) % 2 else -1); d = np.minimum(rd + 140 + nn, rd + M - 55 + nn * .25)   # luôn lấn sang láng giềng 15–265px để không lộ mép thẳng
+        al = np.clip((d + 15) / 30, 0, 1).astype(np.float32); al = al * al * (3 - 2 * al); sh = np.exp(-((d + 16) / 34.) ** 2) * .34 * (d < 14)
         x0, y0 = c * CW - M, r * CH - M; a, b, x1, y1 = max(0, x0), max(0, y0), min(W, x0 + CW + 2 * M), min(H, y0 + CH + 2 * M)
         A = cv2.resize(al[b // q:-(-y1 // q), a // q:-(-x1 // q)], (x1 - a, y1 - b), interpolation=cv2.INTER_LINEAR)[..., None]; S = cv2.resize(sh[b // q:-(-y1 // q), a // q:-(-x1 // q)].astype(np.float32), (x1 - a, y1 - b), interpolation=cv2.INTER_LINEAR)[..., None]
         for t in range(b, y1, 400):   # theo dải để đỡ tốn RAM
