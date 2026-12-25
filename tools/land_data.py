@@ -47,6 +47,9 @@ species = {
 # tài riêng của từng thú đồng hành (ngoài +3% công chung)
 PETS = {"treant": {"hp": .03}, "scorpion": {"atk": .03}, "griffin": {"speed": .10}, "frost": {"def": .04}, "hydra": {"hp": .04}, "golem": {"def": .05},
         "panther": {"atk": .04}, "crab": {"gather": .10}, "worm": {"gather": .15}, "fox": {"prod": .04}, "mammoth": {"cap": .04}, "stag": {"prod": .05}, "toad": {"hp": .05}, "phoenix": {"atk": .05}}
+CAMP = {"jungle": "Bộ Lạc Mặt Nạ", "coast": "Hải Tặc San Hô", "desert": "Đạo Phỉ Cát", "autumn": "Lục Lâm Lá Đỏ", "tundra": "Man Tộc Băng", "crystal": "Tà Giáo Pha Lê", "swamp": "Phù Thủy Đầm Lầy", "sky": "Hộ Vệ Sa Ngã"}
+QT = {"jungle": "Mắt đá trong rừng", "coast": "Kho báu dưới triều", "desert": "Cát biết đi", "autumn": "Chín lời hứa", "tundra": "Phù văn ngủ quên", "crystal": "Tiếng ngân nói thật", "swamp": "Mặt trời trong bụng cóc", "sky": "Ngọn lửa đầu tiên"}
+for l in lands: l["camp"] = CAMP[l["id"]]
 for l in lands: species[l["beast"]]["land"] = l["id"]
 bosses = [
     {"sp": "worm", "name": "Thôn Thiên Trùng", "img": "x_worm", "hp": 1, "atk": 1.0, "cast": .4, "mark": "burn", "moves": ["Nuốt Chửng", "Bão Cát Đen"], "weak": "archer", "color": "#5a3a08", "fx": "firefly", "lore": "Sa mạc chỉ là lớp da nó thay."},

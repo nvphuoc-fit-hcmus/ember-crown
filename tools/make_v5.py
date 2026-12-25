@@ -22,4 +22,8 @@ def main():
     im = cv2.imread(f'{R}/raw/v5/mines.png')[6:-6, 6:-6]; q = P.key_alpha(im[..., ::-1].copy(), 'magenta')[..., [2, 1, 0, 3]]; h, w = q.shape[:2]
     for n, (y, x) in {'m_big_food': (0, 0), 'm_big_wood': (0, 1), 'm_big_gold': (1, 0), 'm_big_gem': (1, 1)}.items(): save(q[y * h // 2:(y + 1) * h // 2, x * w // 2:(x + 1) * w // 2].astype(np.float32), n, 460, 0)
     im = cv2.imread(f'{R}/raw/v5/pass.png')[6:-6, 6:-6]; save(P.key_alpha(im[..., ::-1].copy(), 'magenta')[..., [2, 1, 0, 3]].astype(np.float32), 'm_pass', 520, 0)
-if __name__ == '__main__': main()
+def camps():
+    for p, ns in (('cA', ('jungle', 'coast', 'desert', 'autumn')), ('cB', ('tundra', 'crystal', 'swamp', 'sky'))):
+        M = two(p); M[414:446, 416:438, 3] = 0; M[:5, :, 3] = M[-5:, :, 3] = 0; M[:, :5, 3] = M[:, -5:, 3] = 0
+        for i, n in enumerate(ns): y, x = (0, 402) if i < 2 else (402, 839), (0, 418) if i % 2 == 0 else (424, 839); save(M[y[0]:y[1], x[0]:x[1]], 'm_camp_' + n, 400)
+if __name__ == '__main__': camps() if 'trại' in sys.argv else main()

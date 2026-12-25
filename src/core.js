@@ -507,7 +507,7 @@
           const B = D.bounty, rw = {}; for (const r in cd.reward) rw[r] = Math.round(cd.reward[r] * (r === 'xp' ? B.xpMult : B.rewardMult));
           return { kind, id, pos: [c.x, c.y], level: c.level, name: `Truy nã: ${c.bname}`, army: cd.army, mult: +(cd.statMult * B.armyMult).toFixed(2), reward: rw, bounty: true, expires: c.expires };
         }
-        return { kind, id, pos: [c.x, c.y], level: c.level, name: cd.name, army: cd.army, mult: cd.statMult, reward: cd.reward, land: c.land };
+        return { kind, id, pos: [c.x, c.y], level: c.level, name: c.land ? `${D.lands.find(l => l.id === c.land).camp} cấp ${c.level}` : cd.name, army: cd.army, mult: cd.statMult, reward: cd.reward, land: c.land };
       }
       if (kind === 'node') { const n = s.world.nodes.find(x => x.id === id); if (!n) return null; return { kind, id, pos: [n.x, n.y], name: D.nodes[n.type].name, type: n.type, amount: n.amount, lv: n.lv || 1 }; }
       if (kind === 'ruin') {
@@ -1086,6 +1086,7 @@
         case 'stronghold': return [s.cleared[g.id] ? 1 : 0, 1];
         case 'trainId': return [Math.min(s.stats.trained[g.id] || 0, g.count), g.count];
         case 'stat': return [Math.min(this.achStat(g.stat), g.count), g.count];
+        case 'land': return [(s.lands || {})[g.id] ? 1 : 0, 1];
       }
       return [0, 1];
     },

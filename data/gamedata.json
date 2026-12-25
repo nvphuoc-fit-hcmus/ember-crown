@@ -2512,6 +2512,166 @@
      "sp60"
     ]
    }
+  },
+  {
+   "id": "s_l_jungle",
+   "cat": "exp",
+   "title": "Mắt đá trong rừng",
+   "text": "Phá cửa ải, khai phá Rừng Ngọc Xanh.",
+   "goal": {
+    "type": "land",
+    "id": "jungle"
+   },
+   "castle": 8,
+   "reward": {
+    "food": 8580,
+    "wood": 8580,
+    "gold": 2570,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_l_coast",
+   "cat": "exp",
+   "title": "Kho báu dưới triều",
+   "text": "Phá cửa ải, khai phá Vịnh San Hô.",
+   "goal": {
+    "type": "land",
+    "id": "coast"
+   },
+   "castle": 11,
+   "reward": {
+    "food": 22540,
+    "wood": 22540,
+    "gold": 6760,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_l_desert",
+   "cat": "exp",
+   "title": "Cát biết đi",
+   "text": "Phá cửa ải, khai phá Sa Mạc Hoàng Kim.",
+   "goal": {
+    "type": "land",
+    "id": "desert"
+   },
+   "castle": 13,
+   "reward": {
+    "food": 42930,
+    "wood": 42930,
+    "gold": 12880,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_l_autumn",
+   "cat": "exp",
+   "title": "Chín lời hứa",
+   "text": "Phá cửa ải, khai phá Cao Nguyên Lá Đỏ.",
+   "goal": {
+    "type": "land",
+    "id": "autumn"
+   },
+   "castle": 16,
+   "reward": {
+    "food": 112830,
+    "wood": 112830,
+    "gold": 33850,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_l_tundra",
+   "cat": "exp",
+   "title": "Phù văn ngủ quên",
+   "text": "Phá cửa ải, khai phá Băng Nguyên Vĩnh Dạ.",
+   "goal": {
+    "type": "land",
+    "id": "tundra"
+   },
+   "castle": 19,
+   "reward": {
+    "food": 296530,
+    "wood": 296530,
+    "gold": 88960,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_l_crystal",
+   "cat": "exp",
+   "title": "Tiếng ngân nói thật",
+   "text": "Phá cửa ải, khai phá Thung Lũng Pha Lê.",
+   "goal": {
+    "type": "land",
+    "id": "crystal"
+   },
+   "castle": 23,
+   "reward": {
+    "food": 1075430,
+    "wood": 1075430,
+    "gold": 322630,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_l_swamp",
+   "cat": "exp",
+   "title": "Mặt trời trong bụng cóc",
+   "text": "Phá cửa ải, khai phá Đầm Lầy U Hồn.",
+   "goal": {
+    "type": "land",
+    "id": "swamp"
+   },
+   "castle": 27,
+   "reward": {
+    "food": 3900310,
+    "wood": 3900310,
+    "gold": 1170090,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
+  },
+  {
+   "id": "s_l_sky",
+   "cat": "exp",
+   "title": "Ngọn lửa đầu tiên",
+   "text": "Phá cửa ải, khai phá Thánh Địa Mây Trắng.",
+   "goal": {
+    "type": "land",
+    "id": "sky"
+   },
+   "castle": 31,
+   "reward": {
+    "food": 14145400,
+    "wood": 14145400,
+    "gold": 4243620,
+    "bag": [
+     "stam",
+     "sp60"
+    ]
+   }
   }
  ],
  "cityZones": [
@@ -6836,7 +6996,8 @@
     ],
     "xp": 20,
     "medal": 10
-   }
+   },
+   "camp": "Bộ Lạc Mặt Nạ"
   },
   {
    "id": "coast",
@@ -7020,7 +7181,8 @@
     ],
     "xp": 20,
     "medal": 11
-   }
+   },
+   "camp": "Hải Tặc San Hô"
   },
   {
    "id": "desert",
@@ -7204,7 +7366,8 @@
     ],
     "xp": 20,
     "medal": 12
-   }
+   },
+   "camp": "Đạo Phỉ Cát"
   },
   {
    "id": "autumn",
@@ -7392,7 +7555,8 @@
     ],
     "xp": 20,
     "medal": 14
-   }
+   },
+   "camp": "Lục Lâm Lá Đỏ"
   },
   {
    "id": "tundra",
@@ -7564,7 +7728,8 @@
     ],
     "xp": 20,
     "medal": 15
-   }
+   },
+   "camp": "Man Tộc Băng"
   },
   {
    "id": "crystal",
@@ -7732,7 +7897,8 @@
     ],
     "xp": 20,
     "medal": 17
-   }
+   },
+   "camp": "Tà Giáo Pha Lê"
   },
   {
    "id": "swamp",
@@ -7904,7 +8070,8 @@
     ],
     "xp": 20,
     "medal": 19
-   }
+   },
+   "camp": "Phù Thủy Đầm Lầy"
   },
   {
    "id": "sky",
@@ -8057,7 +8224,8 @@
     ],
     "xp": 20,
     "medal": 21
-   }
+   },
+   "camp": "Hộ Vệ Sa Ngã"
   }
  ],
  "mines": [

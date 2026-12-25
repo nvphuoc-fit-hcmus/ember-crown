@@ -635,6 +635,8 @@ hunt["species"].update(land_data.species); hunt["pet"]["perk"] = land_data.PETS;
 achievements += [{"id": "a_land1", "name": "Người Mở Cõi", "icon": "🗺️", "desc": "Khai phá 1 vùng đất mới", "stat": "lands", "need": 1, "gold": 8000}, {"id": "a_land4", "name": "Bá Chủ Bốn Phương", "icon": "🏔️", "desc": "Khai phá 4 vùng đất", "stat": "lands", "need": 4, "gold": 60000}, {"id": "a_land8", "name": "Chủ Nhân Đại Lục", "icon": "🌏", "desc": "Khai phá cả 8 vùng đất", "stat": "lands", "need": 8, "gold": 500000},
     {"id": "a_mine", "name": "Vua Mỏ", "icon": "⛏️", "desc": "Hoàn thành 20 chuyến khai thác đại mỏ", "stat": "mineTrips", "need": 20, "gold": 40000}]
 sidequests += [_sq("s_mine1", "Tiếng cuốc đầu tiên", "Gửi quân khai thác một đại mỏ.", "mineTrips", 1, 7), _sq("s_land1", "Bên kia cửa ải", "Khai phá 1 vùng đất mới.", "lands", 1, 8), _sq("s_land3", "Ba phương trời", "Khai phá 3 vùng đất mới.", "lands", 3, 13), _sq("s_mine10", "Đoàn xe quặng", "Hoàn thành 10 chuyến đại mỏ.", "mineTrips", 10, 12)]
+for _l in land_data.lands:   # mỗi vùng một nhiệm vụ mở cõi
+    _q = _sq("s_l_" + _l["id"], land_data.QT[_l["id"]], f"Phá cửa ải, khai phá {_l['name']}.", "lands", 2, _l["castle"]); _q["goal"] = {"type": "land", "id": _l["id"]}; sidequests.append(_q)
 research["mining"] = {"name": "Khai Khoáng", "icon": "⛏️", "max": 15, "castle": 7, "eco": {"gather": 0.05}, "desc": "Khai thác mỏ nhanh hơn 5% mỗi cấp"}
 
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,

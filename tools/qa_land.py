@@ -52,6 +52,7 @@ async def main():
             await ev("(Scenes.go('City'),1)"); await W(1500); ck('D-29 rời bản đồ trả bộ nhớ', await ev("Object.keys(Scenes.game.textures.list).filter(k=>/^w_\\d\\d$/.test(k)).length") <= 4); await g.reload(); await g.wait_for_selector('#title:not(.hidden)', timeout=60000); ck('D-30 tải lại giữ vùng đã mở', await ev("G.landCount()") == 8)
             # bản lưu cũ
             await ev("(()=>{G.frozen=true;const k=G.saveKey(),s=JSON.parse(localStorage.getItem(k));s.worldV=3;delete s.lands;delete s.mines;s.world.nodes.forEach(n=>{delete n.lv});s.marches=[{id:'m1',kind:'node',tid:'n999',pos:[1000,1000],name:'x',army:{infantry:50},hero:null,start:Date.now()-9e4,arrive:Date.now()-8e4,phase:'gather',gatherEnd:Date.now()-7e4}];localStorage.setItem(k,JSON.stringify(s));return 1})()"); await g.reload(); await g.wait_for_selector('#title:not(.hidden)', timeout=60000); ck('D-31 bản lưu v4 lên v5: không mất gì, đoàn quân cũ về được', await ev("(()=>{G.warp=6e5;G.tick();return G.s.marches.length==0&&G.s.world.nodes.every(n=>n.lv>=1)&&G.s.b.castle==40})()"))
+            ck('D-35 mỗi vùng có trại và nhiệm vụ riêng', await ev("G.D.lands.every(l=>l.camp&&G.D.sidequests.some(q=>q.goal.type=='land'&&q.goal.id==l.id))&&(()=>{const q={goal:{type:'land',id:'jungle'}},a=G.questProgress(q)[0];G.landOpen('jungle');return a==0&&G.questProgress(q)[0]==1})()"))
             ck('D-32 không lỗi console', not errs, str(errs[:3])); await b.close()
     print(f'KẾT {sum(R)}/{len(R)}'); return 0 if all(R) else 1
 sys.exit(asyncio.run(main()))
