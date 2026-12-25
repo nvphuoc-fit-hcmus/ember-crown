@@ -208,7 +208,7 @@ async def main():
         await ev("UI.close()")
         # v2.2 S3: bản đồ mở rộng
         r = await ev("[GAME_DATA.world.w, GAME_DATA.world.h, G.s.world.camps.filter(c=>c.level>10).length, G.s.world.camps.length, GAME_DATA.strongholds.filter(h=>h.late).length, GAME_DATA.ruins.length, G.s.worldV]")
-        check('S33-1 bản đồ 6600×3900: trại cấp cao ở vùng xa, 3 thành trì & 9 di tích', r[0] == 6600 and r[2] >= 5 and r[4] == 3 and r[5] == 9 and r[6] == 3, str(r))
+        check('S33-1 bản đồ 9900×7800: trại cấp cao ở vùng xa, 3 thành trì & 9 di tích', r[0] == 9900 and r[2] >= 5 and r[4] == 3 and r[5] == 9 and r[6] == 4, str(r))
         await ev("UI.close(); Scenes.go('World')"); await page.wait_for_timeout(1200)
         await ev("const c=Scenes.world.cameras.main; c.setZoom(Scenes.world._minZoom); c.centerOn(3300,1950); void 0"); await page.wait_for_timeout(800); await shot('17w_world_full')
         await ev("const c=Scenes.world.cameras.main; c.setZoom(0.55); c.centerOn(5300,1800); void 0"); await page.wait_for_timeout(800); await shot('17x_world_east')
@@ -299,7 +299,7 @@ async def main():
         r = await ev("(()=>{const b=G.s.b.hospital; G.s.b.hospital=40; const w=G.wounded(); G.s.b.forge=40; const f=G.fuseCost('epic'); G.s.b.hospital=b; return [w,f,GAME_DATA.forgeCost.epic]})()")
         check('V2-5 trần Bệnh Viện ≤ 90% & phí rèn > 0 ở cấp 40', r[0] <= 0.9 and r[1] > 0, str(r))
         r = await ev("(()=>{G.s.b.warehouse=20; return [F.vault(), F.cap(), GAME_DATA.camps.length, Object.keys(GAME_DATA.research).length]})()")
-        check('V2-6 Kho Ngầm bảo vệ tài nguyên, 30 cấp trại, 8 nghiên cứu', r[0] > 0 and r[0] < r[1] and r[2] == 30 and r[3] == 8, str(r))
+        check('V2-6 Kho Ngầm bảo vệ tài nguyên, 30 cấp trại, 9 nghiên cứu', r[0] > 0 and r[0] < r[1] and r[2] == 30 and r[3] == 9, str(r))
         await ev("UI.close(); G.s.stats.campMax=24; G.s.world.camps.push({id:'cqa',x:1300,y:1500,level:25}); Scenes.go('World')"); await page.wait_for_timeout(1200)
         await ev("Scenes.world && Scenes.world.cameras.main.centerOn(1300,1500); void 0"); await page.wait_for_timeout(500); await shot('17h_camp25')
         await ev("UI.openTarget('camp','cqa')"); await page.wait_for_timeout(400); await shot('17i_camp25_panel')

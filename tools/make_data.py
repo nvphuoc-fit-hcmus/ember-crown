@@ -465,7 +465,7 @@ ruins = [
 nodes = {"food": {"name": "Cánh Đồng Hoang", "img": "m_node_food", "amount": [1500, 9000]},
          "wood": {"name": "Rừng Cổ Thụ", "img": "m_node_wood", "amount": [1500, 9000]},
          "gold": {"name": "Mạch Vàng", "img": "m_node_gold", "amount": [500, 3000]}}
-world = {"w": 6600, "h": 3900, "home": [725, 1325], "speed": 260, "minMarch": 4, "gatherSec": 12, "levelDist": 390, "v": 3,
+world = {"w": 9900, "h": 7800, "baseW": 6600, "baseH": 3900, "home": [725, 1325], "speed": 260, "minMarch": 4, "gatherSec": 12, "levelDist": 390, "v": 4,
          "campRespawnSec": 45, "campCount": 42, "nodeCount": 28, "exploreSec": 8,
          "outerFrom": 3600, "outerPerLevel": 110, "oldW": 4600}
 
@@ -630,11 +630,17 @@ hunt["need"] = hunt_need()
 
 import live_data  # LiveOps + cửa hàng (v4.0)
 frames += live_data.frames
+import land_data  # Vùng Đất Mới (v5.0)
+hunt["species"].update(land_data.species); hunt["pet"]["perk"] = land_data.PETS; live_data.boss["list"] += land_data.bosses
+achievements += [{"id": "a_land1", "name": "Người Mở Cõi", "icon": "🗺️", "desc": "Khai phá 1 vùng đất mới", "stat": "lands", "need": 1, "gold": 8000}, {"id": "a_land4", "name": "Bá Chủ Bốn Phương", "icon": "🏔️", "desc": "Khai phá 4 vùng đất", "stat": "lands", "need": 4, "gold": 60000}, {"id": "a_land8", "name": "Chủ Nhân Đại Lục", "icon": "🌏", "desc": "Khai phá cả 8 vùng đất", "stat": "lands", "need": 8, "gold": 500000},
+    {"id": "a_mine", "name": "Vua Mỏ", "icon": "⛏️", "desc": "Hoàn thành 20 chuyến khai thác đại mỏ", "stat": "mineTrips", "need": 20, "gold": 40000}]
+sidequests += [_sq("s_mine1", "Tiếng cuốc đầu tiên", "Gửi quân khai thác một đại mỏ.", "mineTrips", 1, 7), _sq("s_land1", "Bên kia cửa ải", "Khai phá 1 vùng đất mới.", "lands", 1, 8), _sq("s_land3", "Ba phương trời", "Khai phá 3 vùng đất mới.", "lands", 3, 13), _sq("s_mine10", "Đoàn xe quặng", "Hoàn thành 10 chuyến đại mỏ.", "mineTrips", 10, 12)]
+research["mining"] = {"name": "Khai Khoáng", "icon": "⛏️", "max": 15, "castle": 7, "eco": {"gather": 0.05}, "desc": "Khai thác mỏ nhanh hơn 5% mỗi cấp"}
 
 data = {"version": 1, "resources": resources, "start": start, "buildings": buildings, "growth": growth,
         "builders": builders, "builderUnlocks": builderUnlocks, "castleLooks": castleLooks, "castleReq": castleReq, "castleReward": castleReward, "forgeCost": forgeCost, "harvest": harvest, "tiers": tiers, "troopTier": {"unlock": troopTier["unlock"], "stat": troopTier["stat"]}, "speedup": speedup, "troops": troops, "counter": counter, "combat": combat,
         "enemies": enemies, "heroes": heroes, "heroXp": heroXp, "research": research, "consumables": consumables, "bag": bag, "events": events, "sidequests": sidequests, "cityZones": cityZones, "vip": vip, "gems": gems, "topup": topup, "gemShop": gemShop, "avatars": avatars, "frames": frames, "badges": badges, "achievements": achievements, "bounty": bounty, "raid": raid, "chores": chores, "trial": trial, "gear": gear, "researchCost": researchCost, "camps": camps, "strongholds": strongholds,
-        "live": live_data.live, "shop": live_data.shop, "expedition": live_data.expedition, "star": live_data.star, "arena": live_data.arena, "boss": live_data.boss, "mid": live_data.mid, "newking": live_data.newking, "hunt": hunt, "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
+        "live": live_data.live, "shop": live_data.shop, "expedition": live_data.expedition, "star": live_data.star, "arena": live_data.arena, "boss": live_data.boss, "lands": land_data.lands, "mines": land_data.mines, "mineNames": land_data.mineNames, "gather": land_data.gather, "mid": live_data.mid, "newking": live_data.newking, "hunt": hunt, "nodes": nodes, "regions": regions, "fog": fog, "ruins": ruins, "world": world, "quests": quests}
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

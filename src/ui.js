@@ -185,7 +185,7 @@
         if (!rb) { rb = document.createElement('div'); rb.id = 'raidbar'; document.getElementById('ui').appendChild(rb); }
         const home = Object.values(s.troops).reduce((a, b) => a + b, 0);
         const sc = G.lv('watch') ? ' · 🗼 trinh sát: ' + Object.entries(D.camps[s.raid.level - 1].army).map(([k, n]) => `${fmt(n)} ${D.enemies[k].name}`).join(', ') : '';
-        rb.innerHTML = `⚠️ ${esc(s.raid.name)} đột kích sau <b>${fmtT((s.raid.at - G.now()) / 1000)}</b> · quân phòng thủ: ${fmt(home)}${sc}`;
+        rb.innerHTML = `⚠️ Đột kích <b>${fmtT((s.raid.at - G.now()) / 1000)}</b> · 🛡️ ${fmt(home)}`; rb.title = `${s.raid.name}${sc.replace(/<[^>]+>/g, '')}`;
       } else if (rb) rb.remove(); { UI._qc = G.s.questClaim; UI.renderQuest(); }
       UI.updateTut();
     },
@@ -840,7 +840,7 @@
         const tg = G.target(kind, id);
         return Combat.battle(D, { army, heroId: st.hero, heroLevel: st.hero ? s.heroes[st.hero].lv : 1, enemyArmy: tg.army, enemyMult: tg.mult, research: s.research, extraBuffs: G.battleBuffs(st.hero) });
       };
-      const isH = kind === 'beast' || kind === 'lair', isW = kind === 'node' || kind === 'ruin';
+      const isH = kind === 'beast' || kind === 'lair', isW = kind === 'node' || kind === 'ruin' || kind === 'mine', isG = kind === 'node' || kind === 'mine';
       st.chain = 1;
       const suggest = () => {
         const tg = G.target(kind, id); if (!tg || isW) return;
@@ -897,16 +897,16 @@
           const busy = h && G.heroBusy(h);
           return `<div class="card ${st.hero === h ? 'sel' : ''} ${busy ? 'lock' : ''}" data-h="${h || ''}" style="padding:6px">${h ? `<img src="${IMG(D.heroes[h].img)}" style="height:70px"><div class="nm" style="font-size:12.5px">${D.heroes[h].name}</div><div class="st">Cấp ${s.heroes[h].lv}${busy ? ' · bận' : ''}</div>` : `<div style="height:70px;display:grid;place-items:center;font-size:30px;opacity:.6">—</div><div class="nm" style="font-size:12.5px">Không anh hùng</div>`}</div>`;
         }).join('');
-        return `<h3>${kind === 'node' ? 'Thu thập' : kind === 'ruin' ? 'Thám hiểm' : 'Xuất chinh'} → ${tg.name}</h3><div class="sub">Đường đi ${fmtT(F.marchTime(tg.pos))} · Đoàn quân ${s.marches.length}/${F.maxMarches()}</div>
+        return `<h3>${isG ? 'Khai thác' : kind === 'ruin' ? 'Thám hiểm' : 'Xuất chinh'} → ${tg.name}</h3><div class="sub">Đường đi ${fmtT(F.marchTime(tg.pos))} · ${kind === 'mine' ? `Đội khai mỏ ${G.mineUsed()}/${F.mineSlots()}` : `Đoàn quân ${G.marchUsed()}/${F.maxMarches()}`}</div>${isG ? UI.gatherHint(kind, id, st) : ''}
           <div class="sub" style="margin:8px 0 4px">Chọn anh hùng dẫn đầu</div><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${hs}</div>
           <div class="sub" style="margin:12px 0 0">Chọn quân · <b id="tot">${tot}/${cap}</b></div>${sl}
-          <div class="actions">${kind !== 'node' && kind !== 'ruin' ? `<button class="btn blue sm" id="btn-suggest">⚡ Đề xuất đội hình</button>` : ''}${[25, 50].map(q => `<button class="btn ghost sm" data-pct="${q}">${q}%</button>`).join('')}<button class="btn ghost sm" id="btn-fill">Tối đa</button><button class="btn ghost sm" id="btn-clear">Bỏ chọn</button><span id="pv">${preview()}</span></div>
+          <div class="actions">${!isW ? `<button class="btn blue sm" id="btn-suggest">⚡ Đề xuất đội hình</button>` : ''}${[25, 50].map(q => `<button class="btn ghost sm" data-pct="${q}">${q}%</button>`).join('')}<button class="btn ghost sm" id="btn-fill">Tối đa</button><button class="btn ghost sm" id="btn-clear">Bỏ chọn</button><span id="pv">${preview()}</span></div>
           <div class="fslots">${[0, 1, 2].map(i => { const f = (s.forms || [])[i]; return `<button class="fslot ${f ? '' : 'empty'}" data-fm="${i}" title="${f ? 'Dùng đội hình ' + (i + 1) : 'Lưu đội hình đang chọn'}">${f ? (f.hero ? `<img src="${IMG(D.heroes[f.hero].img)}">` : '⚔️') + `<b>${i + 1}</b><small>${fmt(Object.values(f.army).reduce((a, b) => a + b, 0))}</small>` : '＋ Lưu'}</button>${f ? `<button class="fdel" data-fd="${i}" title="Xóa">✕</button>` : ''}`; }).join('')}</div>
-          ${UI.quickBuffs(kind !== 'node' && kind !== 'ruin' ? ['atk', 'def', 'hp', 'speed'] : ['speed'])}
+          ${UI.quickBuffs(!isW ? ['atk', 'def', 'hp', 'speed'] : ['speed'])}
           ${kind === 'camp' && !tg.bounty ? `<div class="tabs" style="margin-top:8px"><span class="sub" style="margin:0 6px 0 0">Liên hoàn</span>${D.hunt.chain.map(n => `<button class="tab ${st.chain === n ? 'on' : ''}" data-ch="${n}">${n === 1 ? '1 trại' : '×' + n}</button>`).join('')}</div>` : ''}
           ${!isW && !isH ? `<div class="sub" style="margin-top:6px">${UI.counterHint(tg)}${st.suggested ? ' · <b style="color:#9fd88a">Đã chọn đội hình tối ưu theo mô phỏng</b>' : ''}</div>` : ''}
           ${err ? `<div class="warn">${err}</div>` : ''}
-          <div class="actions"><button class="btn ${kind === 'node' || kind === 'ruin' ? 'green' : 'red'} big ${err ? 'off' : ''}" id="btn-go">${kind === 'node' ? 'Đi thu thập' : kind === 'ruin' ? 'Đi thám hiểm' : kind === 'lair' ? '🚩 Phất cờ hội quân' : isH ? '🐾 Đi săn' : 'Hành quân!'}</button></div>`;
+          <div class="actions"><button class="btn ${isW ? 'green' : 'red'} big ${err ? 'off' : ''}" id="btn-go">${isG ? '⛏️ Đi khai thác' : kind === 'ruin' ? 'Đi thám hiểm' : kind === 'lair' ? '🚩 Phất cờ hội quân' : isH ? '🐾 Đi săn' : 'Hành quân!'}</button></div>`;
       };
       UI.open(render, { live: false });
       UI.cur.bind = p => {
@@ -920,6 +920,7 @@
           };
           r.onchange = () => UI.rerender();
         });
+        p.querySelectorAll('[data-lim]').forEach(b => b.onclick = () => { snd('click'); st.mins = +b.dataset.lim || 0; UI.rerender(); });
         p.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { snd('click'); st.chain = +b.dataset.ch; UI.rerender(); });
         p.querySelectorAll('[data-pct]').forEach(b => b.onclick = () => { snd('click'); fill(); for (const t in st.army) st.army[t] = Math.floor(st.army[t] * b.dataset.pct / 100); st.suggested = false; UI.rerender(); });
         p.querySelectorAll('[data-fd]').forEach(b => b.onclick = () => { snd('click'); s.forms[+b.dataset.fd] = null; G.save(); UI.rerender(); });
@@ -933,7 +934,7 @@
         p.querySelector('#btn-clear').onclick = () => { st.army = {}; UI.rerender(); };
         p.querySelector('#btn-go').onclick = () => {
           const army = {}; for (const k in st.army) if (st.army[k] > 0) army[k] = st.army[k];
-          const r = G.march(G.target(kind, id), army, st.hero, { chain: st.chain });
+          const r = G.march(G.target(kind, id), army, st.hero, { chain: st.chain, mins: st.mins });
           if (!r.ok) return UI.toast(r.msg, true);
           snd('march'); UI.close(); UI.toast(kind === 'lair' ? `🚩 Phất cờ hội quân! Đồng minh đang kéo tới…` : `🚩 Đoàn quân lên đường tới ${r.m.name}`);
         };
@@ -1225,6 +1226,7 @@
     },
     // mẹo hiện một lần khi tính năng vừa mở; mở đúng bảng hoặc bấm "ẩn" là xong
     TIPS: [
+      { id: 'land', el: '#lbar [data-l="map"]', say: 'Trinh sát báo về: ngoài kia còn tám vùng đất. Phá cửa ải để có mỏ lớn, sinh vật lạ và sức mạnh vĩnh viễn.', when: () => (G.s.b.castle || 1) >= 7 },
       { id: 'nk', el: '#lbar [data-l="nk"]', say: 'Bảy ngày Tân Vương bắt đầu! Mỗi ngày năm việc nhỏ, quà cuối là khung vàng độc quyền.', when: () => G.nkOn && G.nkOn() },
       { id: 'ev', el: '#btn-ev', say: 'Trung Tâm Sự Kiện đã mở! Cứ 4 giờ có một cuộc đua mới, làm việc thường ngày cũng có rương.', when: () => G.liveOn && G.liveOn() },
       { id: 'exp', el: '#lbar [data-l="exp"]', say: 'Đội anh hùng có thể tự viễn chinh. Rương quà đầy dần cả khi Điện hạ nghỉ ngơi.', when: () => G.expOpen && G.expOpen() },

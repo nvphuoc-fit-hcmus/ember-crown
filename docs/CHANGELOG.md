@@ -1,5 +1,16 @@
 # CHANGELOG — Ember Crown
 
+## v5.0.0 — Vùng Đất Mới (25/12/2026)
+- **Bản đồ rộng gấp 3:** từ 6600×3900 lên 9900×7800, thêm 8 vùng: Rừng Ngọc Xanh, Vịnh San Hô, Sa Mạc Hoàng Kim, Cao Nguyên Lá Đỏ, Băng Nguyên Vĩnh Dạ, Thung Lũng Pha Lê, Đầm Lầy U Hồn, Thánh Địa Mây Trắng. Mỗi vùng có thời tiết riêng.
+- **Cửa ải:** phá ải để mở vùng và nhận sức mạnh vĩnh viễn. Mỗi vùng có 3 mục tiêu khám phá và rương quà.
+- **8 sinh vật mới**, chỉ sống trong vùng của mình, thuần hóa được. Trùm Thế Giới thêm 4 trùm, vòng xoay thành 8 tuần.
+- **Mỏ có 12 cấp:** thời gian đào tính theo lượng mang về, không còn 12 giây cho mọi mỏ. Rút sớm vẫn giữ phần đã đào.
+- **19 đại mỏ:** một chuyến khoảng 25–75 phút, đào cả khi tắt game, trữ lượng thật và hồi trong 12 giờ, nâng tới cấp 10. Có đội khai mỏ riêng, không chiếm lượt hành quân.
+- **Mỏ Kim Cương:** tối đa 60 mỗi ngày.
+- **Bảng Đại Lục:** xem cả thế giới, gửi đội đào nhanh từ một chỗ.
+- Thêm nghiên cứu Khai Khoáng, 4 thành tựu, 4 nhiệm vụ phụ.
+- Nhẹ hơn: nền chỉ tải phần đang nhìn, vật ngoài màn hình không vẽ.
+
 ## v4.4.0 — Tân Vương 7 Ngày (25/12/2026)
 - **Tân Vương 7 Ngày:** sự kiện một lần cho người chơi mới. Mỗi ngày mở 5 việc, gom 33 trong 35 ấn để nhận Khung Tân Vương, trang bị Sử thi và 300 kim cương.
 - Người đang chơi có lâu đài từ cấp 20 trở xuống cũng được tham gia. Quà quên nhận gửi về Hòm thư.

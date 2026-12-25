@@ -2,7 +2,7 @@
 global.window = global; global.GAME_DATA = require('../data/gamedata.json');
 const store = {}; global.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
 global.Combat = require('../src/combat.js');
-require('../src/core.js');
+require('../src/core.js'); require('../src/lands.js');
 const LIVE = process.argv.includes('live'); if (LIVE) { global.LiveCal = null; require('../src/live.js'); }
 const G = global.G, D = G.D, F = G.F;
 G.load();
